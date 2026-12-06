@@ -499,3 +499,8 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 /* 3-4: the second line comes in as the lamp lights, about 4.5 s into the scene */
 .caption.later.on > p { animation: caption-later 5s linear both; }
 @keyframes caption-later { 0%, 90% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: none; } }
+
+/* Round 6: four more examples */
+.code .dot.yaml { background: #cb171e; }
+.sheet[data-layout='full'] .scene > .rv > .lead { font-size: 40px; margin-top: 18px; }
+.sheet[data-layout='full'] .scene > .rv > .lead.amber { border-left-color: var(--amber); }

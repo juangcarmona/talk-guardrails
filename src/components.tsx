@@ -6,6 +6,7 @@ import javascript from 'highlight.js/lib/languages/javascript'
 import json from 'highlight.js/lib/languages/json'
 import markdown from 'highlight.js/lib/languages/markdown'
 import xml from 'highlight.js/lib/languages/xml'
+import yaml from 'highlight.js/lib/languages/yaml'
 
 // Current step inside the scene. Elements reveal when the step reaches their `at`.
 export const StepContext = createContext(0)
@@ -37,8 +38,9 @@ hljs.registerLanguage('json', json)
 hljs.registerLanguage('csharp', csharp)
 hljs.registerLanguage('markdown', markdown)
 hljs.registerLanguage('bash', bash)
+hljs.registerLanguage('yaml', yaml)
 
-export type Lang = 'xml' | 'javascript' | 'json' | 'csharp' | 'markdown' | 'bash' | 'console'
+export type Lang = 'xml' | 'javascript' | 'json' | 'csharp' | 'markdown' | 'bash' | 'yaml' | 'console'
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

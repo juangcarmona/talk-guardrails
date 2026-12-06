@@ -322,6 +322,44 @@ export const scenes: Scene[] = [
     </>,
   },
   {
+    id: 'banned', act: 3, kind: 'slide', title: ['3-2 · Banned APIs', '3-2 · APIs prohibidas'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-2 · Banned APIs', '3-2 · APIs prohibidas')}</h2>
+      <Code lang="console" file="src/BannedSymbols.txt" lines={[
+        'P:System.DateTime.Now;Use TimeProvider',
+        'P:System.DateTime.UtcNow;Use TimeProvider',
+      ]} />
+      <Code lang="bash" file="src/.editorconfig" lines={['dotnet_diagnostic.RS0030.severity = error']} />
+      <At at={1}>
+        <Code lang="console" file="terminal" className="wrap" lines={[
+          '$ dotnet build src/Orders.Api',
+          "src\\Orders.Api\\OrderService.cs(9,16): error RS0030: The symbol '[[DateTime.Now]]' is banned in this project: Use TimeProvider",
+          'Build FAILED.',
+        ]} />
+      </At>
+    </>,
+  },
+  {
+    id: 'nullable', act: 3, kind: 'slide', title: ['3-2 · Null warnings as errors', '3-2 · Los null, como error'], steps: 2, layout: 'full',
+    content: t => <>
+      <h2>{t('3-2 · Null warnings as errors', '3-2 · Los null, como error')}</h2>
+      <Code lang="xml" file={t('src/Directory.Build.props (excerpt)', 'src/Directory.Build.props (fragmento)')} className="big" lines={[
+        '<Nullable>enable</Nullable>',
+        '<WarningsAsErrors>nullable</WarningsAsErrors>',
+      ]} />
+      <At at={1}>
+        <Code lang="console" file="terminal" className="wrap" lines={[
+          '$ dotnet build src/Orders.Api',
+          'src\\Orders.Api\\OrderService.cs(10,16): error [[CS8602]]: Dereference of a possibly null reference.',
+          'Build FAILED.',
+        ]} />
+      </At>
+      <At at={2}>
+        <p className="lead amber">{t('Got round with', 'Se salta con')} <code>order!.Customer</code>{t(', and it builds.', ', y compila.')}</p>
+      </At>
+    </>,
+  },
+  {
     id: 'steel', act: 3, kind: 'scene', title: ['3-3 · CI: steel', '3-3 · CI: la barrera metálica'], steps: 0, layout: 'caption',
     shot: () => ({ form: 'barrierScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-3 · CI: steel', '3-3 · CI: la barrera metálica')]]} />,
@@ -343,6 +381,25 @@ export const scenes: Scene[] = [
           'Failed Orders.ArchTests.ControllerRules.Controllers_no_dependen_de_EF_Core',
           'Assert.Empty() Failure: Collection was not empty',
           'Collection: ["Orders.Api.Controllers.OrdersController"]',
+        ]} />
+      </At>
+    </>,
+  },
+  {
+    id: 'migrations', act: 3, kind: 'slide', title: ['3-3 · Migrations up to date', '3-3 · Migraciones al día'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-3 · Migrations up to date', '3-3 · Migraciones al día')}</h2>
+      <Code lang="yaml" file={t('.github/workflows/ci.yml (excerpt)', '.github/workflows/ci.yml (fragmento)')} mark={[3]} lines={[
+        '- run: dotnet tool restore',
+        '- name: Migrations up to date',
+        '  run: dotnet ef migrations has-pending-model-changes',
+        '       --project src/Orders.Infrastructure',
+      ]} />
+      <At at={1}>
+        <Code lang="console" file="terminal" className="wrap" mark={[2]} lines={[
+          '$ dotnet ef migrations has-pending-model-changes --project src/Orders.Infrastructure',
+          'Changes have been made to the model since the last migration. Add a new migration.',
+          'exit 1',
         ]} />
       </At>
     </>,
@@ -402,6 +459,39 @@ export const scenes: Scene[] = [
           '$ set -o pipefail && dotnet test | tail -5',
           'exit 0',
         ]} />
+      </At>
+    </>,
+  },
+  {
+    id: 'stop-hook', act: 3, kind: 'slide', title: ['3-4 · A Stop hook', '3-4 · Un hook Stop'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('3-4 · A Stop hook', '3-4 · Un hook Stop')}</h2>
+      <Code lang="javascript" file={t('.claude/hooks/tests-before-done.mjs (no imports)', '.claude/hooks/tests-before-done.mjs (sin los import)')} mark={[4, 6]} lines={[
+        "const { stop_hook_active } = JSON.parse(readFileSync(0, 'utf8'));",
+        'if (stop_hook_active) process.exit(0);',
+        "const tests = spawnSync('dotnet', ['test'], { encoding: 'utf8' });",
+        'if (tests.status !== 0) {',
+        "  console.error('dotnet test is failing. Fix it before you finish.');",
+        '  process.exit(2);',
+        '}',
+      ]} />
+    </>,
+  },
+  {
+    id: 'stop-console', act: 3, kind: 'slide', title: ['3-4 · It can’t finish with failing tests', '3-4 · Con tests en rojo no termina'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-4 · It can’t finish with failing tests', '3-4 · Con tests en rojo no termina')}</h2>
+      <Code lang="console" file={t('BLOCKED · the agent keeps working', 'BLOQUEADO · el agente sigue trabajando')} className="blocked" mark={[2]} lines={[
+        '$ echo \'{"stop_hook_active":false}\' | node tests-before-done.mjs',
+        'dotnet test is failing. Fix it before you finish.',
+        'exit 2',
+      ]} />
+      <At at={1}>
+        <Code lang="console" file={t('IT LETS IT STOP · the second time round', 'LE DEJA PARAR · a la segunda')} className="slips" lines={[
+          '$ echo \'{"stop_hook_active":true}\' | node tests-before-done.mjs',
+          'exit 0',
+        ]} />
+        <p className="small-note">{t('Without that line, a test that can’t pass keeps the agent in a loop.', 'Sin esa línea, un test que no puede pasar deja al agente en bucle.')}</p>
       </At>
     </>,
   },

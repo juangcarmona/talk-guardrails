@@ -97,6 +97,18 @@ Each rule's severity is set in .editorconfig, and you can change it tomorrow. MO
 If you don't want to write an analyzer, MSBuild already lets you do something similar. On screen is only the end of a target that runs before project references are resolved. Before this Error, an ItemGroup takes the module name from the project name and keeps the ProjectReferences that point at another module; if there are any, the build fails. The full target is in the talk's repo.
 [click] This is the real output from a sample project in the talk's repo. Orders.Api references Billing.Infrastructure and the build fails with the message we wrote, before compiling a single line. Because it lives in Directory.Build.targets, it applies to every project without touching any of them.
 
+## banned
+
+Another analyzer, a ready-made one this time: Microsoft's BannedApiAnalyzers. You give it a file with the APIs you don't want in the project and the reason. Here, DateTime.Now and UtcNow, because we want TimeProvider so time can be tested. By default it warns; with this editorconfig line it breaks the build. The package and the file go in Directory.Build.props, so it covers every project.
+[click] Real output from the sample project. The agent writes DateTime.Now, which it has seen in thousands of repos, and the build tells it what to use instead. That message is what the agent reads: write it with the agent in mind.
+
+## nullable
+
+The .NET classic. With nullable on, the compiler warns when you might be using a null. A warning, again, that nobody looks at. With WarningsAsErrors nullable, all of those warnings are errors.
+[click] Real output: the repository can return null and the service uses the order without checking. The build fails.
+[click] And here's the trick: the exclamation mark tells the compiler "trust me", and it builds. It's a very short way from red to green, and an agent finds it [confirm whether you've seen it in ds-connect]. The compiler doesn't stop this; whoever reviews the diff does, or an analyzer that bans the operator if you really care.
+
+
 ## steel
 
 ▶ Third stage, CI. A steel barrier.
@@ -105,6 +117,12 @@ If you don't want to write an analyzer, MSBuild already lets you do something si
 
 Who should have stopped the controller from the start? This. It's a NetArchTest test: types in the controllers namespace can't depend on Microsoft.EntityFrameworkCore.
 [click] And this is the real dotnet test output against the OrdersController from the start. It names the class that breaks the rule. It runs in CI as a required check on a protected branch, so the agent can't switch it off from its machine.
+
+## migrations
+
+One for CI that isn't a test. You change the EF Core model and forget the migration: it builds, the in-memory tests pass, and it fails on deploy. Since EF Core 8 there's a command for that: has-pending-model-changes compares the model with the last migration.
+[click] Real output: I added a Total field to the order with no migration. The command says so and exits with 1, so the check fails and the merge doesn't go in. An agent changes the model without blinking, and it can forget the migration [confirm whether this has happened in ds-connect].
+
 
 ## in-car
 
@@ -124,6 +142,16 @@ The second is a check before every manoeuvre: a PreToolUse hook. Claude Code run
 
 And the third, a warning lamp nobody can cover. With a pipe, the exit code the agent sees is tail's. The agent sees the last five lines, sees the command exited with zero and tells you everything passes, and what it sees is true. It's putting tape over the red light on the dashboard.
 [click] With pipefail, the exit code comes from the tests and the hook lets it through. PowerShell has no pipefail: check $LASTEXITCODE right after dotnet test, without a pipe.
+
+## stop-hook
+
+The fourth thing in the car: we don't let it say it's finished. Claude Code runs Stop hooks when the agent is about to call the work done. This one runs dotnet test; if it fails, it exits with code 2, and on a 2 Claude Code won't let the agent stop: it passes it the message and the agent keeps working. It's registered in .claude/settings.json, under hooks, Stop.
+
+## stop-console
+
+This is how the hook answers with the sample project's tests failing: the message and code 2. The agent reads it and goes back to the tests.
+[click] The hook's second line is there for this. When the agent is already working because a Stop hook stopped it, Claude Code tells it with stop_hook_active. If you don't check it and the test can't pass, the agent never finishes. This way, the second time round, we let it stop and say what it couldn't fix.
+
 
 ## gaming
 

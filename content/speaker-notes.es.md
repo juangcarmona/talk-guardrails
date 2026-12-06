@@ -101,6 +101,18 @@ La severidad de cada regla se decide en el .editorconfig, y se puede cambiar ma�
 Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. En pantalla está solo el final de un target que corre antes de resolver las referencias entre proyectos. Antes de este Error, un ItemGroup saca el nombre del módulo del nombre del proyecto y se queda con los ProjectReference que apuntan a otro módulo; si hay alguno, la build falla. El target completo está en el repo de la charla.
 [click] Esta es la salida real con un proyecto de ejemplo que está en el repo de la charla. Orders.Api referencia a Billing.Infrastructure y la build falla con el mensaje que hemos escrito, antes de compilar una línea. Como está en Directory.Build.targets, se aplica a todos los proyectos sin tocar ninguno.
 
+## banned
+
+Otro analizador, este ya hecho: BannedApiAnalyzers, de Microsoft. Le dais un fichero con las APIs que no queréis en el proyecto y el motivo. Aquí, DateTime.Now y UtcNow, porque queremos TimeProvider para poder probar el tiempo. Por defecto avisa; con esta línea del editorconfig, rompe la build. El paquete y el fichero van en Directory.Build.props, así que vale para todos los proyectos.
+[click] Salida real con el proyecto de ejemplo. El agente escribe DateTime.Now, que es lo que ha visto en miles de repos, y la build le dice qué usar en su lugar. Ese mensaje es lo que lee el agente: escribidlo pensando en él.
+
+## nullable
+
+El clásico de .NET. Con nullable activado, el compilador avisa cuando podéis estar usando un null. Un warning, otra vez, que nadie mira. Con WarningsAsErrors nullable, todos esos avisos son errores.
+[click] Salida real: el repositorio puede devolver null y el servicio usa el pedido sin mirar. La build falla.
+[click] Y aquí está la trampa: el operador de exclamación le dice al compilador «confía en mí», y compila. Es una forma muy corta de pasar de rojo a verde, y un agente la encuentra [confirmar si lo habéis visto en ds-connect]. Esto no lo para el compilador; lo para quien revisa el diff, o un analizador que prohíba el operador si de verdad os importa.
+
+
 ## steel
 
 ▶ Tercera etapa, CI. Barrera metálica.
@@ -109,6 +121,12 @@ Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. E
 
 ¿Quién tenía que haber parado el controlador del principio? Esto. Es un test con NetArchTest: los tipos del namespace de controladores no pueden depender de Microsoft.EntityFrameworkCore.
 [click] Y esta es la salida real de dotnet test contra el OrdersController del principio. Nombra la clase que rompe la regla. Corre en CI como check obligatorio sobre una rama protegida, así que el agente no puede desactivarlo desde su máquina.
+
+## migrations
+
+Uno de CI que no es un test. Cambiáis el modelo de EF Core y os olvidáis de la migración: compila, los tests en memoria pasan, y falla al desplegar. Desde EF Core 8 hay un comando para eso: has-pending-model-changes compara el modelo con la última migración.
+[click] Salida real: he añadido un campo Total al pedido sin migración. El comando lo dice y sale con 1, así que el check falla y el merge no entra. Un agente cambia el modelo sin pestañear, y la migración se le puede olvidar [confirmar si os ha pasado en ds-connect].
+
 
 ## in-car
 
@@ -128,6 +146,16 @@ Lo segundo es un chequeo antes de cada maniobra: un hook PreToolUse. Claude Code
 
 Y lo tercero, un testigo de avería que no se puede tapar. Con una tubería, el código de salida que ve el agente es el de tail. El agente ve las últimas cinco líneas, ve que el comando ha salido con cero y te dice que todo pasa, y lo que ve es verdad. Es poner cinta encima de la luz roja del salpicadero.
 [click] Con pipefail, el código de salida lo dan los tests y el hook lo deja pasar. En PowerShell no hay pipefail: miráis $LASTEXITCODE justo después de dotnet test, sin tubería.
+
+## stop-hook
+
+Lo cuarto del coche: no le dejamos decir que ha terminado. Claude Code ejecuta los hooks Stop cuando el agente va a dar por acabado el trabajo. Este lanza dotnet test; si falla, sale con código 2, y con un 2 Claude Code no deja parar al agente: le pasa el mensaje y sigue trabajando. Se registra en .claude/settings.json, en hooks, Stop.
+
+## stop-console
+
+Así responde el hook con los tests en rojo del proyecto de ejemplo: el mensaje y el código 2. El agente lo lee y vuelve a ponerse con los tests.
+[click] La segunda línea del hook está por esto. Cuando el agente ya está trabajando porque un hook Stop le paró, Claude Code se lo dice con stop_hook_active. Si no lo miráis y el test no puede pasar, el agente no termina nunca. Así, a la segunda, le dejamos parar y que cuente lo que no ha podido arreglar.
+
 
 ## gaming
 
@@ -167,5 +195,7 @@ Esta frase la escribí para la primera versión de esta charla. Nuestro script d
 - `title`: si Andoni llega, cómo nos repartimos (las notas están escritas para una sola voz).
 - `soft-code`: que el caso de `OrdersController` y el `GetById` que faltaba es real, y en qué contexto pasó.
 - `soft-practice`: cuántos warnings tiene la build de ds-connect, o quitar la frase.
+- `nullable`: si un agente ha usado el `!` para pasar la build en ds-connect.
+- `migrations`: si a un agente se le ha olvidado una migración en ds-connect.
 - `gaming`: cuáles de las cuatro formas de saltarse lo duro hemos visto de verdad.
 - `takeaway`: que el nombre `validate-design-system.sh` y la historia de los MOD00x se pueden contar en público.
