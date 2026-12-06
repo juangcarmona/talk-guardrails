@@ -90,7 +90,7 @@ These are the husky hooks we have in ds-connect. In pre-commit, CSharpier format
 
 ## build
 
-Three lines you can switch on tomorrow. TreatWarningsAsErrors in the Directory.Build.props under src turns any warning into a build failure. MOD002 is a Roslyn analyzer we wrote ourselves that forbids references between modules; it's set to error. I leave CA1848 as a warning on purpose, because not everything has to be hard.
+Each rule's severity is set in .editorconfig, and you can change it tomorrow. MOD002 is a Roslyn analyzer we wrote ourselves that forbids references between modules; it's set to error. I leave CA1848 as a warning on purpose, because not everything has to be hard. If you turn on TreatWarningsAsErrors, that warning breaks the build too, unless you exclude it with WarningsNotAsErrors.
 
 ## build-console
 

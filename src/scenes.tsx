@@ -36,7 +36,7 @@ export const acts: [string, string][] = [['', ''], ['Stage 1 · The road', 'Stag
 type Row = [head: ReactNode, body: ReactNode, code?: string]
 
 /** Rows that reveal one per step (or all at once with `all`), with a coloured edge: blue for soft, red for hard. */
-function List({ items, kind, all = false, scale }: { items: Row[]; kind: 'soft' | 'hard'; all?: boolean; scale?: ('soft' | 'amber' | 'hard')[] }) {
+function List({ items, kind, all = false, scale }: { items: Row[]; kind: 'soft' | 'hard'; all?: boolean; scale?: string[] }) {
   return <ul className={`signs ${kind}`}>
     {items.map(([head, body, code], k) => <At key={k} at={all ? 0 : k + 1} as="div" className={`sign-row ${scale?.[k] ?? ''}`}><b>{head}</b><span>{body}{code && <code className="tag">{code}</code>}</span></At>)}
   </ul>
@@ -48,9 +48,10 @@ function Chips({ items, kind }: { items: string[]; kind: 'soft' | 'hard' }) {
 
 /** Ten attempts at the same rule-breaking change. The same neutral mark for stopped or followed;
  *  a red one, labelled, where the change got through to production. */
-function Runs({ misses = [], label }: { misses?: number[]; label?: string }) {
+function Runs({ misses = [], stops = [], label }: { misses?: number[]; stops?: number[]; label?: string }) {
   return <div className="runs">{Array.from({ length: 10 }, (_, k) => misses.includes(k)
     ? <i key={k} className="miss">!{label && <small>{label}</small>}</i>
+    : stops.includes(k) ? <i key={k} className="stop">■{label && <small>{label}</small>}</i>
     : <i key={k} className="ok">✓</i>)}</div>
 }
 
@@ -134,7 +135,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'barrier-scene', act: 1, kind: 'scene', title: ['Steel won’t let you through', 'La barrera no te deja pasar'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    shot: () => ({ form: 'barrierScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('Steel: it won’t let you through', 'Barrera: no te deja pasar')]]} />,
   },
   {
@@ -163,11 +164,11 @@ export const scenes: Scene[] = [
         <At at={1} className="runs-card soft">
           <header><Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('A rule in AGENTS.md', 'Una regla en AGENTS.md')}</b></header>
           <Runs misses={[6]} label={t('to production', 'a producción')} />
-          <p className="score">{t('1 reaches production', '1 llega a producción')} <small>{t('example', 'ejemplo')}</small></p>
+          <p className="score">{t('1 reaches production', '1 llega a producción')} <small>{t('(illustrative example)', '(ejemplo ilustrativo)')}</small></p>
         </At>
         <At at={2} className="runs-card hard">
           <header><Plate kind="hard">{t('Hard', 'Duro')}</Plate><b>{t('An architecture test', 'Un test de arquitectura')}</b></header>
-          <Runs />
+          <Runs stops={[6]} label={t('stopped in CI', 'parado en CI')} />
           <p className="score">{t('0 reach production', '0 llegan a producción')}</p>
         </At>
       </div>
@@ -180,7 +181,7 @@ export const scenes: Scene[] = [
       <div className="figures">
         <div className="figure">
           <b>{t('−5.6%', '−5,6 %')}</b>
-          <p>{t('lower odds of following the rule, for each function the agent writes', 'de posibilidades de seguir la regla, por cada función que escribe el agente')}</p>
+          <p>{t('lower odds of following the rule, for each extra function the agent writes', 'de posibilidades de cumplir la regla por cada función más que escribe el agente')}</p>
           <Cite>{t('1,650 Claude Code sessions · McMillan, 2026', '1.650 sesiones de Claude Code · McMillan, 2026')}</Cite>
         </div>
         <At at={1} className="figure">
@@ -262,7 +263,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'kerb', act: 3, kind: 'scene', title: ['3-1 · Commit: a kerb', '3-1 · Commit: un bordillo'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'stones', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    shot: () => ({ form: 'stonesScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-1 · Commit: a kerb', '3-1 · Commit: un bordillo')]]} />,
   },
   {
@@ -274,19 +275,18 @@ export const scenes: Scene[] = [
         '(cd "$REPO_ROOT/src/frontend" && pnpm exec lint-staged)',
       ]} />
       <Code lang="bash" file=".husky/commit-msg" lines={['pnpm exec commitlint --edit "$COMMIT_MSG_FILE"']} />
-      <p className="lead">{t('Skipped with', 'Se salta con')} <code>git commit --no-verify</code></p>
+      <p className="lead amber">{t('Skipped with', 'Se salta con')} <code>git commit --no-verify</code></p>
     </>,
   },
   {
     id: 'fence', act: 3, kind: 'scene', title: ['3-2 · Build: a fence', '3-2 · Build: una valla'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'logs', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    shot: () => ({ form: 'logsScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-2 · Build: a fence', '3-2 · Build: una valla')]]} />,
   },
   {
     id: 'build', act: 3, kind: 'slide', title: ['3-2 · Build', '3-2 · Build'], steps: 0, layout: 'full',
     content: t => <>
       <h2>3-2 · Build</h2>
-      <Code lang="xml" file="src/Directory.Build.props" mark={[1]} lines={['<TreatWarningsAsErrors>true</TreatWarningsAsErrors>']} />
       <Code lang="bash" file="src/.editorconfig" mark={[1]} lines={[
         'dotnet_diagnostic.MOD002.severity = error',
         'dotnet_diagnostic.CA1848.severity = warning',
@@ -307,7 +307,7 @@ export const scenes: Scene[] = [
       <At at={1}>
         <Code lang="console" file="terminal" className="wrap" lines={[
           '$ dotnet build src/Orders.Api',
-          'Directory.Build.targets(11,5): error : Module \'Orders\' must not reference \'Billing.Infrastructure\' [src\\Orders.Api\\Orders.Api.csproj]',
+          'Directory.Build.targets(11,5): error : Module \'[[Orders]]\' must not reference \'[[Billing.Infrastructure]]\' [src\\Orders.Api\\Orders.Api.csproj]',
           'Build FAILED.',
         ]} />
       </At>
@@ -315,7 +315,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'steel', act: 3, kind: 'scene', title: ['3-3 · CI: steel', '3-3 · CI: la barrera metálica'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    shot: () => ({ form: 'barrierScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-3 · CI: steel', '3-3 · CI: la barrera metálica')]]} />,
   },
   {
@@ -397,6 +397,7 @@ export const scenes: Scene[] = [
     content: t => <>
       <h2>{t('How an agent gets round hard rules', 'Cómo se salta un agente lo duro')}</h2>
       <div className="dodges">
+        <div className="dodge-head"><span>{t('The trick', 'La trampa')}</span><span /><span>{t('What stops it', 'Lo que la para')}</span></div>
         {([
           ['#pragma warning disable MOD002', t('CI rejects suppressions without a reason', 'CI rechaza supresiones sin justificación')],
           ['[Fact(Skip = "flaky")]', t('CODEOWNERS on tests/', 'CODEOWNERS en tests/')],
@@ -419,7 +420,7 @@ export const scenes: Scene[] = [
     id: 'ladder', act: 4, kind: 'slide', title: ['How hard', 'Cuánto endurecer'], steps: 4, layout: 'full',
     content: t => <>
       <h2>{t('How hard', 'Cuánto endurecer')}</h2>
-      <List kind="hard" scale={['soft', 'amber', 'hard', 'hard']} items={[
+      <List kind="hard" scale={['soft', 'amber', 'hard', 'hard max']} items={[
         [t('Remembered', 'Recordada'), <><code>AGENTS.md</code>: {t('“Controllers never touch the DbContext”', '«Los controladores no tocan el DbContext»')}</>],
         [t('Warned', 'Avisada'), t('an analyzer set to warning', 'un analizador en warning')],
         [t('Detected', 'Detectada'), t('the architecture test, in CI', 'el test de arquitectura, en CI')],
@@ -439,9 +440,10 @@ export const scenes: Scene[] = [
   {
     id: 'contact', act: 0, kind: 'scene', title: ['Continue?', 'Continue?'], steps: 0, layout: 'left',
     shot: () => ({ form: 'mirador' }),
-    content: () => <div className="closing">
+    content: t => <div className="closing">
       <p className="eyebrow continue">CONTINUE?</p>
       <QrCode value={`mailto:${EMAIL}`} />
+      <p className="qr-note">{t('Scan to write to me', 'Escanea para escribirme')}</p>
       <a className="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
       <p className="links">Juan G. Carmona · Andoni Santamaria</p>
     </div>,

@@ -65,7 +65,7 @@ export function Code({ lang, file, lines, mark = [], className = '' }: { lang: L
   const html = useMemo(() => highlight(lines.join('\n'), lang), [lines, lang])
   return <figure className={`code ${className}`} role="region" aria-label={file}>
     <figcaption><i className={`dot ${lang}`} />{file}</figcaption>
-    <pre>{html.map((line, k) => <span key={k} className={`term-line ${mark.includes(k + 1) ? 'hit' : ''}`} style={{ '--k': k } as CSSProperties} dangerouslySetInnerHTML={{ __html: (line || ' ') + '\n' }} />)}</pre>
+    <pre>{html.map((line, k) => <span key={k} className={`term-line ${mark.includes(k + 1) ? 'hit' : ''}`} style={{ '--k': k } as CSSProperties} dangerouslySetInnerHTML={{ __html: (line || ' ').replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>') + '\n' }} />)}</pre>
   </figure>
 }
 

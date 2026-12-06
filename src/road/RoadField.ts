@@ -382,7 +382,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   land.sort((a, b) => b.z - a.z)
 
   // Oncoming traffic, far to near, and a shudder when the lorry goes by close.
-  const traffic = TRAFFIC.map(car => ({ car, z: Z_MIN + (((car.s0 - travel * 1.9) % car.period) + car.period) % car.period }))
+  const traffic = f.alone > .5 ? [] : TRAFFIC.map(car => ({ car, z: Z_MIN + (((car.s0 - travel * 1.9) % car.period) + car.period) % car.period }))
   if (hero.lorry && hero.lorry.z > Z_MIN) traffic.push({ car: LORRY, z: hero.lorry.z })
   const near = traffic.filter(c => c.z < LENGTH).sort((a, b) => b.z - a.z)
   const lights: (() => void)[] = []
@@ -890,7 +890,7 @@ function drawHud(ctx: CanvasRenderingContext2D, hud: Hud, alpha: number) {
   ctx.strokeStyle = color.amber; ctx.lineWidth = 1.5; ctx.stroke()
   ctx.fillStyle = color.amber; ctx.font = `800 ${Math.round(tr * .2)}px ${mono}`
   ctx.fillText(String(hud.gear + 1), tx, ty + tr * .305)
-  drawLamp(ctx, 1420, 930, hud.warn ?? 0)
+  if ((hud.warn ?? 0) > .01) drawLamp(ctx, 1420, 930, hud.warn ?? 0)
   drawAlarm(ctx, 640, 560, hud.warn ?? 0)
   ctx.restore()
 }
@@ -932,8 +932,15 @@ function drawAlarm(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: nu
   ctx.beginPath(); ctx.moveTo(cx, cy - r * .66); ctx.lineTo(cx + r * .7, cy + r * .52); ctx.lineTo(cx - r * .7, cy + r * .52); ctx.closePath(); ctx.stroke()
   ctx.font = `900 ${Math.round(r * .78)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillText('!', cx, cy + r * .1)
+  const word = document.documentElement.lang === 'en' ? 'BLOCKED' : 'BLOQUEADO'
   ctx.font = `800 52px ui-monospace, Menlo, Consolas, monospace`; ctx.textBaseline = 'top'
-  ctx.fillText(document.documentElement.lang === 'en' ? 'BLOCKED' : 'BLOQUEADO', cx, cy + r + 26)
+  const ww = ctx.measureText(word).width
+  ctx.shadowBlur = 0
+  ctx.fillStyle = 'rgb(10 3 5 / .9)'; ctx.beginPath(); ctx.roundRect(cx - ww / 2 - 26, cy + r + 14, ww + 52, 122, 10); ctx.fill()
+  ctx.fillStyle = '#ff4a4a'; ctx.shadowColor = 'rgb(255 60 60)'; ctx.shadowBlur = 18
+  ctx.fillText(word, cx, cy + r + 26)
+  ctx.shadowBlur = 0; ctx.fillStyle = '#f2f4f7'; ctx.font = `700 28px ui-monospace, Menlo, Consolas, monospace`
+  ctx.fillText('git push --force', cx, cy + r + 90)
   ctx.restore()
 }
 
@@ -1163,7 +1170,7 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
 }
 
 const GO_X = 1300
-const GO_Y = 690
+const GO_Y = 560
 /** The arcade card after we go over: GAME OVER, then a countdown to try again. */
 function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
   const show = smooth((c - 1.4) / .3) * (1 - smooth((c - 4.1) / .3))
@@ -1555,6 +1562,7 @@ export class RoadField {
    */
   setScene(cues: Cue[] = [], end?: End, hold = false) {
     this.held = hold
+    this.warn = 0
     if (hold) return
     // Leaving a frozen GAME OVER: pick the car up again before the next scene plays.
     if (this.crashAt >= 0) this.respawn()
@@ -1562,7 +1570,8 @@ export class RoadField {
     this.end = end
     this.frozen = false
     this.passedAt = -1
-    this.warn = 0
+    this.lorry = null
+    this.armed = true
     this.sheetAt = this.clock
     this.fired = 0
   }

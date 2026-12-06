@@ -28,7 +28,7 @@ Timing: opening to 3:00, Stage 1 to 13:00, Stage 2 to 18:00, Stage 3 to 34:00, S
 | 16 | `kerb` | ▶ | 3 | `stones`, a scrape |
 | 17 | `commit` | slide | 3 | Real `.husky` hooks from ds-connect; skipped with `--no-verify` |
 | 18 | `fence` | ▶ | 3 | `logs`, a scrape |
-| 19 | `build` | slide | 3 | `TreatWarningsAsErrors`, `MOD002` error, `CA1848` warning |
+| 19 | `build` | slide | 3 | `.editorconfig`: `MOD002` error, `CA1848` warning |
 | 20 | `build-console` | slide | 3 | The `<Error/>` of the MSBuild reference guard, then the real `dotnet build` output (the ItemGroup is in the notes) |
 | 21 | `steel` | ▶ | 3 | `barrier`, a scrape |
 | 22 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |

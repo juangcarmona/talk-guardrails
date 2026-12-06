@@ -26,9 +26,11 @@ export type Form = {
   stones: number
   /** Level 2 of hard: a mountain fence of timber rails on wooden posts. */
   logs: number
+  /** 1 clears the oncoming cars: only the scene's own lorry comes down the road. */
+  alone: number
 }
 
-const base: Form = { paint: 1, dash: 1, rail: 1, chevron: 1, land: 1, sky: 1, head: 1, coverage: .35, speed: 7, paintTint: 0, stop: 0, gravel: 0, car: 1, stones: 0, logs: 0, bay: 0, intro: 0 }
+const base: Form = { paint: 1, dash: 1, rail: 1, chevron: 1, land: 1, sky: 1, head: 1, coverage: .35, speed: 7, paintTint: 0, stop: 0, gravel: 0, car: 1, stones: 0, logs: 0, bay: 0, intro: 0, alone: 0 }
 
 export const FORMS = {
   /** Where the talk starts: a track of loose gravel along the drop. No lines, no signs, no barrier. */
@@ -46,6 +48,10 @@ export const FORMS = {
   paint: { ...base, coverage: 0, head: .6, paintTint: 1 },
   /** Hard, level 1: a raised kerb along the edge. Low, but it throws the wheel back. */
   stones: { ...base, paint: .3, dash: .3, coverage: .7, head: .5, rail: 0, stones: 1 },
+  /** The scenes of stage 3: the same protection along the whole edge, and nobody but the lorry. */
+  stonesScene: { ...base, paint: .3, dash: .3, coverage: 1.05, head: .5, rail: 0, stones: 1, alone: 1 },
+  logsScene: { ...base, paint: .3, dash: .3, coverage: 1.05, head: .5, rail: 0, logs: 1, alone: 1 },
+  barrierScene: { ...base, paint: .3, dash: .3, coverage: 1.05, head: .5, alone: 1 },
   /** Hard, level 2: a timber fence, the mountain-road kind. */
   logs: { ...base, paint: .3, dash: .3, coverage: .7, head: .5, rail: 0, logs: 1 },
   /** Hard, level 3: the steel W-beam barrier on every bend that matters; paint fades. */

@@ -94,7 +94,7 @@ Estos son los hooks de husky que tenemos en ds-connect. En el pre-commit, CSharp
 
 ## build
 
-Tres líneas que se pueden activar mañana. TreatWarningsAsErrors en el Directory.Build.props de src convierte cualquier warning en un fallo de build. MOD002 es un analizador de Roslyn que escribimos nosotros y que prohíbe referencias entre módulos; está en error. CA1848 la dejo en warning a propósito, porque no todo tiene que ser duro.
+La severidad de cada regla se decide en el .editorconfig, y se puede cambiar mañana. MOD002 es un analizador de Roslyn que escribimos nosotros y que prohíbe referencias entre módulos; está en error. CA1848 la dejo en warning a propósito, porque no todo tiene que ser duro. Si activáis TreatWarningsAsErrors, ese warning también rompe la build, salvo que lo saquéis con WarningsNotAsErrors.
 
 ## build-console
 
