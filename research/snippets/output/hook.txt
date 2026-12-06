@@ -1,0 +1,6 @@
+$ dotnet test | tail -5
+The exit code comes from tail, not from the tests. Use set -o pipefail.
+exit 2
+
+$ set -o pipefail && dotnet test | tail -5
+exit 0

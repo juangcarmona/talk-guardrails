@@ -362,3 +362,39 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 
 /* Closing: the contact on its own panel, so the road markings don't run through the names */
 .sheet[data-layout='left'] .closing { padding: 40px 48px; background: rgb(8 9 11 / 80%); border-left: 8px solid var(--amber); }
+
+/* Full screen, one click: the F key needs the page to have focus, the button does not */
+.fs-button { position: fixed; right: 12px; top: 12px; z-index: 5; padding: 6px 14px; font: 700 15px var(--mono); letter-spacing: .1em; color: var(--paper); background: var(--amber); border: 0; border-radius: 3px; cursor: pointer; opacity: .85; }
+.fs-button:hover { opacity: 1; }
+
+/* NetCoreConf 2026 rewrite: arcade captions, figures, the two axes, the ways round */
+.caption p { font: 800 54px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px var(--c), 0 0 2px var(--c); }
+.cite { margin: 0; font: 22px var(--mono); color: var(--muted); }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 20px; }
+.figure { display: grid; gap: 18px; align-content: start; padding: 36px 40px; background: rgb(13 15 18 / 92%); border-top: 8px solid var(--amber); }
+.figure b { font: 800 128px/1 var(--mono); color: var(--amber); letter-spacing: -.03em; }
+.figure p { margin: 0; font-size: 36px; line-height: 1.3; }
+.figure .cite { font-size: 22px; }
+.axes { display: grid; grid-template-columns: 330px 1fr 1fr; grid-auto-rows: minmax(190px, auto); gap: 14px; }
+.axes .axis { font: 700 26px var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .1em; color: var(--amber); align-self: end; padding: 0 6px 6px; }
+.axes .axis.row { align-self: center; }
+.axes > i:first-child { grid-row: span 1; }
+.axes { grid-template-rows: auto; }
+.cell { display: grid; gap: 12px; align-content: center; padding: 26px 32px; background: rgb(13 15 18 / 92%); border-left: 10px solid var(--c); }
+.cell.soft { --c: var(--soft); }
+.cell.hard { --c: var(--hard); }
+.cell.odd { --c: var(--hard); border-left-style: dashed; box-shadow: inset 0 0 0 2px rgb(242 56 79 / 40%); }
+.cell b { font-size: 36px; line-height: 1.2; }
+.cell code { font-size: 28px; color: #ffcb6b; }
+.dodges { display: grid; gap: 18px; }
+.dodge { display: grid; grid-template-columns: 720px 50px 1fr; align-items: center; padding: 22px 30px; background: rgb(13 15 18 / 92%); border-left: 8px solid var(--hard); }
+.dodge code { font-size: 30px; color: #ffcb6b; }
+.dodge span { font-size: 36px; color: var(--muted); }
+.dodge b { font-size: 34px; }
+.rules td.who.none { color: var(--hard); }
+.code.wrap pre { white-space: pre-wrap; }
+.code.wrap .term-line { padding-left: 24px; }
+.runs-card .score small { margin-left: 14px; font: 600 20px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.stack .runs-card { gap: 18px; padding: 30px 34px; }
+.closing .eyebrow.continue { font: 800 72px var(--mono); letter-spacing: .08em; color: var(--amber); text-shadow: 0 0 24px var(--amber); }
+.scene > .code + .code { margin-top: -6px; }

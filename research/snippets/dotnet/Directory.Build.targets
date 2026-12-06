@@ -1,0 +1,14 @@
+<Project>
+  <!-- A module (Orders.*, Billing.*) may only reference its own projects. -->
+  <Target Name="ArchVerifyModuleReferences" BeforeTargets="ResolveProjectReferences">
+    <PropertyGroup>
+      <_ArchModule>$(MSBuildProjectName.Split('.')[0])</_ArchModule>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ArchIllegalRef Include="@(ProjectReference->'%(Filename)')"
+                       Condition="!$([System.String]::Copy('%(Filename)').StartsWith('$(_ArchModule).'))" />
+    </ItemGroup>
+    <Error Condition="'@(_ArchIllegalRef)' != ''"
+           Text="Module '$(_ArchModule)' must not reference '@(_ArchIllegalRef)'" />
+  </Target>
+</Project>

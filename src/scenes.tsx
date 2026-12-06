@@ -4,12 +4,10 @@ import { QrCode } from './QrCode'
 import type { T } from './i18n'
 import type { Cue, End, FormName } from './road/forms'
 
-// The sheet list mirrors content/outline.md. It started from the first Soft & Hard
-// Guardrails deck in juangcarmona/presentations (commit 56b7388, the DevEx Chapter
-// Roundtable) and was rewritten for clarity: determinism, worked examples, real code.
-// For NetCoreConf Barcelona 2026 it splits into two kinds of sheet: short animated
-// scenes, which play once and hold their last frame, and slides, read over the road
-// held still and blurred behind them.
+// The sheet list mirrors content/outline.md. NetCoreConf Barcelona 2026, 45 minutes:
+// short scenes on the road (they play once and hold their last frame) and slides read
+// over the road held still. Every piece of code and console output on screen comes from
+// research/snippets, run for real.
 
 /** What a scene shows on the road at one step: the form, the lorries it sends and when it stops. */
 export type Shot = {
@@ -33,14 +31,14 @@ export type Scene = {
   content: (t: T) => ReactNode
 }
 
-export const acts: [string, string][] = [['', ''], ['I · The road', 'I · La carretera'], ['II · Paint', 'II · Pintura'], ['III · Barrier', 'III · Barrera'], ['IV · Black spot', 'IV · Punto negro']]
+export const acts: [string, string][] = [['', ''], ['Stage 1 · The road', 'Stage 1 · La carretera'], ['Stage 2 · Paint', 'Stage 2 · Pintura'], ['Stage 3 · Barrier', 'Stage 3 · Barrera'], ['Stage 4 · Black spot', 'Stage 4 · Punto negro']]
 
-type Row = [head: string, body: ReactNode, code?: string]
+type Row = [head: ReactNode, body: ReactNode, code?: string]
 
-/** Rows that reveal one per step, each with a coloured edge: blue for soft, red for hard. */
-function List({ items, kind }: { items: Row[]; kind: 'soft' | 'hard' }) {
+/** Rows that reveal one per step (or all at once with `all`), with a coloured edge: blue for soft, red for hard. */
+function List({ items, kind, all = false }: { items: Row[]; kind: 'soft' | 'hard'; all?: boolean }) {
   return <ul className={`signs ${kind}`}>
-    {items.map(([head, body, code], k) => <At key={head} at={k + 1} as="div" className="sign-row"><b>{head}</b><span>{body}{code && <code className="tag">{code}</code>}</span></At>)}
+    {items.map(([head, body, code], k) => <At key={k} at={all ? 0 : k + 1} as="div" className="sign-row"><b>{head}</b><span>{body}{code && <code className="tag">{code}</code>}</span></At>)}
   </ul>
 }
 
@@ -55,15 +53,20 @@ function Runs({ kind, misses = [] }: { kind: 'soft' | 'hard'; misses?: number[] 
     : misses.includes(k) ? <i key={k} className="miss">!</i> : <i key={k} className="ok">✓</i>)}</div>
 }
 
-/** The one line a scene puts over the road; one per step when it has steps. */
+/** The one arcade line a scene puts over the road; one per step when it has steps. */
 function Caption({ lines }: { lines: [kind: 'none' | 'soft' | 'hard', text: string][] }) {
   return <>{lines.map(([kind, text], k) => <At key={k} at={k} until={lines.length > 1 ? k + 1 : undefined} className={`caption ${kind}`}><p>{text}</p></At>)}</>
+}
+
+/** Where a figure comes from: author and year, small, at the foot of the slide. */
+function Cite({ children }: { children: ReactNode }) {
+  return <p className="cite">{children}</p>
 }
 
 const es = (t: T) => t('en', 'es') === 'es'
 
 export const scenes: Scene[] = [
-  // Opening: the game shows soft and hard before any slide names them.
+  // Opening: the case, before any theory.
   {
     id: 'title', act: 0, kind: 'scene', title: ['OutRun: guardrails for coding agents', 'OutRun: guardarraíles para agentes de código'], steps: 0, layout: 'cover',
     shot: () => ({ form: 'start', end: 10 }),
@@ -72,7 +75,7 @@ export const scenes: Scene[] = [
         <p className="eyebrow">NetCoreConf Barcelona 2026</p>
         <h1>OutRun</h1>
         <p className="h1-sub">{t('Guardrails for coding agents', 'Guardarraíles para agentes de código')}</p>
-        <p className="subtitle">{t('Asking is not enough.', 'Pedírselo no basta.')} <span className="w-hard">{t('Make it.', 'Hay que obligarle.')}</span></p>
+        <p className="subtitle"><span className="w-soft">{t('What guides.', 'Lo que guía.')}</span> <span className="w-hard">{t('What blocks.', 'Lo que bloquea.')}</span></p>
       </div>
       <dl className="title-block">
         <div><dt>{t('Speakers', 'Ponentes')}</dt><dd>Juan G. Carmona · Andoni Santamaria</dd></div>
@@ -82,119 +85,12 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'no-rails', act: 1, kind: 'scene', title: ['Nothing at the edge', 'Nada en el borde'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'gravel', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' }),
-    content: t => <Caption lines={[['none', t('Nothing at the edge', 'Nada en el borde')]]} />,
-  },
-  {
-    id: 'definition', act: 1, kind: 'slide', title: ['What is a guardrail?', '¿Qué es un guardarraíl?'], steps: 0, layout: 'center',
-    content: t => <div className="statement">
-      <p className="eyebrow">{t('What is a guardrail?', '¿Qué es un guardarraíl?')}</p>
-      <h2 className="mid">{t('Anything that keeps a change from leaving the road', 'Todo lo que evita que un cambio se salga de la carretera')}</h2>
-      <p className="lead muted">{t('Some point the way. Others close it when you get it wrong.', 'Unos te indican el camino. Otros te lo cierran si te equivocas.')}</p>
-    </div>,
-  },
-  {
-    id: 'paint-scene', act: 1, kind: 'scene', title: ['Paint warns you', 'La pintura te avisa'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'hold' }], end: 'pass' }),
-    content: t => <Caption lines={[['soft', t('Paint: it warns you', 'Pintura: te avisa')]]} />,
-  },
-  {
-    id: 'barrier-scene', act: 1, kind: 'scene', title: ['Steel won’t let you through', 'La bionda no te deja pasar'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
-    content: t => <Caption lines={[['hard', t('Steel: it won’t let you through', 'Bionda: no te deja pasar')]]} />,
-  },
-  {
-    id: 'two-kinds', act: 1, kind: 'slide', title: ['Two kinds of guardrails', 'Dos tipos de guardarraíles'], steps: 2, layout: 'left',
-    content: t => <>
-      <h2 className="one-line">{t('Two kinds of guardrails', 'Dos tipos de guardarraíles')}</h2>
-      <div className="stack">
-        <At at={1} className="kind-card soft">
-          <Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('Shows you the way', 'Te dice por dónde ir')}</b>
-          <span>{es(t)
-            ? <>La regla está escrita, pero <strong>nada te impide saltártela</strong>. Alguien tiene que <strong>decidir cumplirla</strong>.</>
-            : <>The rule is written down, but <strong>nothing stops you ignoring it</strong>. Someone has to <strong>choose to follow it</strong>.</>}</span>
-          <Chips kind="soft" items={['Warnings', t('Docs', 'Documentación'), 'ADRs', 'AGENTS.md', t('Checklists', 'Checklists')]} />
-        </At>
-        <At at={2} className="kind-card hard">
-          <Plate kind="hard">{t('Hard', 'Duro')}</Plate><b>{t('Won’t let you through', 'No te deja pasar')}</b>
-          <span>{es(t)
-            ? <>Si rompes la regla, <strong>la herramienta se para</strong>. No hace falta que <strong>nadie se dé cuenta</strong> ni que nadie esté de acuerdo.</>
-            : <>Break the rule and <strong>the tool stops</strong>. <strong>Nobody has to notice</strong>, and nobody has to agree.</>}</span>
-          <Chips kind="hard" items={[t('Compiler', 'Compilador'), t('Analyzers', 'Analizadores'), 'Hooks', t('CI checks', 'Checks de CI'), t('Harness policies', 'Políticas del harness')]} />
-        </At>
-      </div>
-    </>,
-  },
-  {
-    id: 'determinism', act: 1, kind: 'slide', title: ['Deterministic or not', 'Determinista o no'], steps: 2, layout: 'left',
-    content: t => <>
-      <h2 className="one-line">{t('Same change, ten times', 'El mismo cambio, diez veces')}</h2>
-      <div className="stack">
-        <At at={1} className="runs-card soft">
-          <header><Plate kind="soft">{t('Asked', 'Pedido')}</Plate><b>{t('An instruction the agent reads', 'Una instrucción que el agente lee')}</b></header>
-          <p>{es(t)
-            ? <>«Nunca accedas a la base de datos desde un controlador», en <code>AGENTS.md</code>. Pongamos que el agente lo respeta <strong>nueve de cada diez veces</strong>.</>
-            : <>“Never touch the database from a controller”, in <code>AGENTS.md</code>. Say the agent respects it <strong>nine times out of ten</strong>.</>}</p>
-          <Runs kind="soft" misses={[6]} />
-          <p className="score">{es(t) ? <>9 de 10. <em>La décima llega a producción</em></> : <>9 of 10. <em>The tenth one reaches production</em></>}</p>
-        </At>
-        <At at={2} className="runs-card hard">
-          <header><Plate kind="hard">{t('Enforced', 'Obligado')}</Plate><b>{t('A test the build runs', 'Un test que ejecuta la build')}</b></header>
-          <p>{es(t)
-            ? <>Un test de arquitectura prohíbe esa dependencia. <strong>Falla cada vez</strong> que alguien la mete: una persona, un agente o tú un viernes a las siete.</>
-            : <>An architecture test forbids that dependency. It <strong>fails every time</strong> someone adds it: a person, an agent, or you at seven on a Friday.</>}</p>
-          <Runs kind="hard" />
-          <p className="score">{t('10 of 10. Same input, same answer', '10 de 10. Misma entrada, misma respuesta')}</p>
-        </At>
-      </div>
-    </>,
-  },
-  {
-    id: 'thesis', act: 1, kind: 'slide', title: ['Asking is not enough', 'Pedírselo no basta'], steps: 1, layout: 'center',
-    content: t => <div className="statement">
-      <p className="eyebrow">{t('Working with agents', 'Trabajando con agentes')}</p>
-      <h2>{t('Asking is not enough.', 'Pedírselo no basta.')}<br /><span className="w-hard">{t('Make it.', 'Oblígale.')}</span></h2>
-      <At at={1}><p className="lead">{t('A prompt can only ask. A gate can refuse.', 'Un prompt solo puede pedir. Una puerta puede negarse.')}</p></At>
-    </div>,
-  },
-
-  // II · Paint: what we ask for.
-  {
-    id: 'soft-examples', act: 2, kind: 'slide', title: ['What we ask for', 'Lo que pedimos'], steps: 4, layout: 'left',
-    content: t => <>
-      <h2 className="one-line">{t('What we ask for', 'Lo que pedimos')}</h2>
-      <List kind="soft" items={[
-        [t('Repository instructions', 'Instrucciones del repositorio'), <><code>AGENTS.md</code> · <code>CLAUDE.md</code> · <code>copilot-instructions.md</code>. {t('How work is done here.', 'Cómo se trabaja aquí.')}</>],
-        [t('Architecture docs', 'Docs de arquitectura'), t('ADRs, specs. What was decided. Nothing checks it still holds.', 'ADR, specs. Qué se decidió. Nada comprueba que se siga cumpliendo.')],
-        [t('Rules set to warning', 'Reglas en modo warning'), t('In yellow, and the build carries on.', 'En amarillo, y la build sigue.')],
-        [t('Prompts & skills', 'Prompts y skills'), t('If the agent reads them, and remembers them when it matters.', 'Si el agente las lee, y se acuerda cuando toca.')],
-      ]} />
-    </>,
-  },
-  {
-    id: 'soft-practice', act: 2, kind: 'slide', title: ['Who checks the rule?', '¿Quién comprueba la regla?'], steps: 1, layout: 'full',
-    content: t => <>
-      <h2>{t('Who checks the rule?', '¿Quién comprueba la regla?')}</h2>
-      <table className="rules soft wide big">
-        <thead><tr><th>{t('Where', 'Dónde')}</th><th>{t('Rule', 'Regla')}</th><th>{t('Who checks it', 'Quién lo comprueba')}</th></tr></thead>
-        <tbody>
-          <tr><td><code>AGENTS.md</code></td><td>{t('“Never touch the database directly”', '«Nunca toques la base de datos directamente»')}</td><td className="who">{t('Nobody', 'Nadie')}</td></tr>
-          <tr><td>ADR</td><td>{t('“Modules talk through contracts”', '«Los módulos se hablan por contratos»')}</td><td className="who">{t('The reviewer, if they remember', 'Quien revisa, si se acuerda')}</td></tr>
-          <tr><td>{t('Linter', 'Linter')}</td><td>{t('Rule set to', 'Regla en')} <code>warn</code></td><td className="who">{t('Nobody: it’s a warning', 'Nadie: es un aviso')}</td></tr>
-          <tr><td>{t('PR checklist', 'Checklist de PR')}</td><td>{t('“Add tests for what you change”', '«Añade tests de lo que cambies»')}</td><td className="who">{t('The reviewer, if there’s time', 'Quien revisa, si hay tiempo')}</td></tr>
-        </tbody>
-      </table>
-      <At at={1}><p className="punch">{t('All of it documented.', 'Todo documentado.')} <span className="w-hard">{t('None of it guaranteed.', 'Nada garantizado.')}</span></p></At>
-    </>,
-  },
-  {
-    id: 'soft-code', act: 2, kind: 'slide', title: ['The rule was written down', 'La regla estaba escrita'], steps: 2, layout: 'left',
+    id: 'soft-code', act: 0, kind: 'slide', title: ['The rule was written down', 'La regla estaba escrita'], steps: 2, layout: 'left',
     content: t => <>
       <h2 className="one-line">{t('The rule was written down', 'La regla estaba escrita')}</h2>
       <div className="stack-code">
         <Code lang="markdown" file="AGENTS.md" lines={es(t)
-          ? ['## Reglas', '- Los controladores nunca tocan el `DbContext`.']
+          ? ['## Reglas', '- Los controladores no tocan el `DbContext`.']
           : ['## Rules', '- Controllers never touch the `DbContext`.']} mark={[2]} />
         <At at={1}>
           <Code lang="csharp" file="OrdersController.cs" mark={[3, 4]} lines={[
@@ -207,224 +103,364 @@ export const scenes: Scene[] = [
           ]} />
         </At>
       </div>
-      <At at={2}>
-        <div className="pipeline"><i>build ✔</i><i>tests ✔</i><i>review ✔</i><i>merge ✔</i></div>
-        <p className="punch verdict panel">{t('The rule lived in a file that nothing runs.', 'La regla vivía en un fichero que nada ejecuta.')}</p>
-      </At>
+      <At at={2}><div className="pipeline"><i>build ✔</i><i>tests ✔</i><i>review ✔</i><i>merge ✔</i></div></At>
     </>,
   },
   {
-    id: 'all-green', act: 2, kind: 'scene', title: ['All green, and over the edge', 'Todo en verde, y al barranco'], steps: 0, layout: 'caption',
+    id: 'all-green', act: 0, kind: 'scene', title: ['Perfect paint, all green', 'Pintura perfecta, todo en verde'], steps: 0, layout: 'caption',
     shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' }),
     content: t => <Caption lines={[['soft', t('Perfect paint. All green.', 'Pintura perfecta. Todo en verde.')]]} />,
   },
 
-  // III · Barrier: what we enforce.
+  // Stage 1 · The road: the two kinds, and why they behave differently with agents.
   {
-    id: 'refuses', act: 3, kind: 'slide', title: ['When the tool says no', 'Cuando la herramienta dice que no'], steps: 1, layout: 'center',
+    id: 'definition', act: 1, kind: 'slide', title: ['Guardrail', 'Guardarraíl'], steps: 0, layout: 'center',
     content: t => <div className="statement">
-      <p className="eyebrow"><Plate kind="soft">{t('Soft', 'Blando')}</Plate> → <Plate kind="hard">{t('Hard', 'Duro')}</Plate></p>
-      <h2>{t('When the tool says no', 'Cuando la herramienta dice que no')}</h2>
-      <p className="lead">{t('The rule becomes part of the process: if it isn’t met, the process stops.', 'La regla pasa a formar parte del proceso: si no se cumple, el proceso se para.')}</p>
-      <At at={1}><p className="lead muted">{t('It doesn’t depend on someone remembering, or on the model paying attention.', 'No depende de que alguien se acuerde ni de que el modelo esté atento.')}</p></At>
+      <p className="eyebrow">{t('Guardrail', 'Guardarraíl')}</p>
+      <h2 className="mid">{t('Whatever keeps a change within acceptable limits', 'Lo que mantiene un cambio dentro de los límites aceptables')}</h2>
+      <p className="lead"><span className="w-soft">{t('Some guide.', 'Unos guían.')}</span> <span className="w-hard">{t('Others block.', 'Otros bloquean.')}</span></p>
     </div>,
   },
   {
-    id: 'surfaces', act: 3, kind: 'slide', title: ['Four places to say no', 'Cuatro sitios donde decir que no'], steps: 5, layout: 'full',
-    content: t => <>
-      <h2>{t('Four places to say no', 'Cuatro sitios donde decir que no')}</h2>
-      <ol className="surfaces">
-        {([
-          ['1 · Commit', t('The commit is never created', 'El commit no llega a crearse'), t('Pre-commit hooks, commitlint, secret scanning.', 'Hooks de pre-commit, commitlint, detección de secretos.')],
-          ['2 · CI / Merge', t('The change doesn’t get in', 'El cambio no entra'), t('Required checks, adoption gates, coverage floors.', 'Checks obligatorios, puertas de adopción, cobertura mínima.')],
-          ['3 · Build', t('It doesn’t compile', 'No compila'), t('Analyzers as errors, reference guards, architecture tests.', 'Analizadores como error, guardas de referencias, tests de arquitectura.')],
-          [t('4 · Agent harness', '4 · Harness del agente'), t('The agent is stopped', 'Al agente se le para'), t('Hooks that block commands, verdict checks, push gates.', 'Hooks que bloquean comandos, comprobación de veredictos, bloqueo de push.')],
-        ] as const).map(([pk, head, body], k) => <At key={k} at={k + 1} as="div" className={`surface ${k === 3 ? 'agent' : ''}`}><small>{pk}</small><b>{head}</b><span>{body}</span></At>)}
-      </ol>
-      <At at={5} className="callout bottom">
-        {es(t)
-          ? <p>Las etapas 1 a 3 paran el <b>código</b>. La 4 le para los pies al <b className="w-hard">agente</b>.</p>
-          : <p>Stages 1 to 3 stop bad <b>code</b>. Stage 4 stops the <b className="w-hard">agent</b>.</p>}
-      </At>
-    </>,
+    id: 'no-rails', act: 1, kind: 'scene', title: ['Nothing at the edge', 'Sin nada en el borde'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'gravel', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' }),
+    content: t => <Caption lines={[['none', t('Stage 1 · Nothing at the edge', 'Stage 1 · Sin nada en el borde')]]} />,
   },
   {
-    id: 'kerb', act: 3, kind: 'scene', title: ['1 · Commit and 2 · CI on the road', '1 · Commit y 2 · CI en la carretera'], steps: 1, layout: 'caption',
-    shot: step => ({ form: step ? 'logs' : 'stones', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
-    content: t => <Caption lines={[['hard', t('1 · Commit: a kerb', '1 · Commit: un bordillo')], ['hard', t('2 · CI: a fence', '2 · CI: una valla')]]} />,
+    id: 'paint-scene', act: 1, kind: 'scene', title: ['Paint warns', 'La pintura avisa'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'hold' }], end: 'pass' }),
+    content: t => <Caption lines={[['soft', t('Paint: it warns', 'Pintura: avisa')]]} />,
   },
   {
-    id: 'commit-ci', act: 3, kind: 'slide', title: ['1 · Commit & 2 · CI', '1 · Commit y 2 · CI'], steps: 2, layout: 'full',
+    id: 'barrier-scene', act: 1, kind: 'scene', title: ['Steel won’t let you through', 'La barrera no te deja pasar'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    content: t => <Caption lines={[['hard', t('Steel: it won’t let you through', 'Barrera: no te deja pasar')]]} />,
+  },
+  {
+    id: 'two-kinds', act: 1, kind: 'slide', title: ['Two kinds of guardrail', 'Dos tipos de guardarraíl'], steps: 2, layout: 'left',
     content: t => <>
-      <h2>{t('1 · Commit & 2 · CI', '1 · Commit y 2 · CI')}</h2>
-      <div className="pair">
-        <At at={1}>
-          <table className="rules hard list big">
-            <thead><tr><th>{t('Commit · before it exists', 'Commit · antes de que exista')}</th></tr></thead>
-            <tbody>
-              <tr><td>{t('Formatting', 'Formato')} · <code>csharpier</code></td></tr>
-              <tr><td>{t('Zero-warning lint', 'Lint sin warnings')} · <code>--max-warnings=0</code></td></tr>
-              <tr><td>{t('Commit messages', 'Mensajes de commit')} · <code>commitlint</code></td></tr>
-              <tr><td>{t('Secret detection', 'Detección de secretos')}</td></tr>
-            </tbody>
-          </table>
+      <h2 className="one-line">{t('Two kinds of guardrail', 'Dos tipos de guardarraíl')}</h2>
+      <div className="stack">
+        <At at={1} className="kind-card soft">
+          <Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('Guides', 'Guía')}</b>
+          <span>{t('It is written down. Following it depends on whoever reads it.', 'Está escrita. Cumplirla depende de quien la lee.')}</span>
+          <Chips kind="soft" items={['AGENTS.md', 'ADR', 'warnings', 'checklists', 'skills']} />
         </At>
-        <At at={2}>
-          <table className="rules hard list big">
-            <thead><tr><th>{t('CI · before it gets in', 'CI · antes de que entre')}</th></tr></thead>
-            <tbody>
-              <tr><td>{t('Tests and architecture checks', 'Tests y validación de arquitectura')}</td></tr>
-              <tr><td>{t('Spec conformance', 'Conformidad con la spec')} · <code>openspec validate</code></td></tr>
-              <tr><td>{t('Security scanning', 'Análisis de seguridad')}</td></tr>
-              <tr><td>{t('Required checks, branch protection', 'Checks obligatorios, protección de rama')}</td></tr>
-            </tbody>
-          </table>
+        <At at={2} className="kind-card hard">
+          <Plate kind="hard">{t('Hard', 'Duro')}</Plate><b>{t('Blocks', 'Bloquea')}</b>
+          <span>{t('It is in the execution path. If it isn’t met, the process stops.', 'Está en el camino de ejecución. Si no se cumple, el proceso para.')}</span>
+          <Chips kind="hard" items={[t('compiler', 'compilador'), t('analyzers', 'analizadores'), 'tests', 'hooks', t('required checks', 'checks obligatorios')]} />
         </At>
       </div>
     </>,
   },
   {
-    id: 'adoption-console', act: 3, kind: 'slide', title: ['A <button> the design system never saw', 'Un <button> que el design system nunca vio'], steps: 0, layout: 'full',
+    id: 'determinism', act: 1, kind: 'slide', title: ['The same change, ten times', 'El mismo cambio, diez veces'], steps: 2, layout: 'left',
     content: t => <>
-      <h2>{t('A ', 'Un ')}<code>&lt;button&gt;</code>{t(' the design system never saw', ' que el design system nunca vio')}</h2>
-      <Code lang="javascript" file="scripts/check-adoption.mjs" mark={[4, 8]} lines={[
-        "const RAW_NATIVE = ['button', 'select', 'input[type=date]'];",
-        '',
-        'for (const node of templateNodes) {',
-        "  if (RAW_NATIVE.includes(node.tag) && !node.line.includes('adoption-allow'))",
-        '    violations.push(`${node.file}:${node.line}  <${node.tag}> instead of ds-*`);',
-        '}',
-        '',
-        t('if (violations.length) process.exit(1); // CI goes red', 'if (violations.length) process.exit(1); // CI en rojo'),
-      ]} />
-      <p className="lead">{t('A bare <button> is forbidden: you use the design-system one.', 'Un <button> a pelo está prohibido: se usa el del design system.')}<br /><span className="muted">{t('CI rejects it unless you mark the exception on purpose.', 'CI lo rechaza salvo que marques la excepción a propósito.')}</span></p>
+      <h2 className="one-line">{t('The same change, ten times', 'El mismo cambio, diez veces')}</h2>
+      <div className="stack">
+        <At at={1} className="runs-card soft">
+          <header><Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('A rule in AGENTS.md', 'Una regla en AGENTS.md')}</b></header>
+          <Runs kind="soft" misses={[6]} />
+          <p className="score">{t('9 of 10', '9 de 10')} <small>{t('example', 'ejemplo')}</small></p>
+        </At>
+        <At at={2} className="runs-card hard">
+          <header><Plate kind="hard">{t('Hard', 'Duro')}</Plate><b>{t('An architecture test', 'Un test de arquitectura')}</b></header>
+          <Runs kind="hard" />
+          <p className="score">{t('10 of 10', '10 de 10')}</p>
+        </At>
+      </div>
     </>,
   },
   {
-    id: 'steel', act: 3, kind: 'scene', title: ['3 · Build on the road', '3 · Build en la carretera'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
-    content: t => <Caption lines={[['hard', t('3 · Build: steel', '3 · Build: la bionda')]]} />,
+    id: 'evidence', act: 1, kind: 'slide', title: ['Two measurements', 'Dos mediciones'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('Two measurements', 'Dos mediciones')}</h2>
+      <div className="figures">
+        <div className="figure">
+          <b>{t('−5.6%', '−5,6 %')}</b>
+          <p>{es(t) ? <>en las <i>odds</i> de cumplir una instrucción de <code>CLAUDE.md</code>, por cada función más en la sesión</> : <>in the odds of following a <code>CLAUDE.md</code> instruction, for each extra function in the session</>}</p>
+          <Cite>{t('1,650 Claude Code sessions · McMillan, 2026', '1.650 sesiones de Claude Code · McMillan, 2026')}</Cite>
+        </div>
+        <At at={1} className="figure">
+          <b>{t('80 / 1,000', '80 / 1.000')}</b>
+          <p>{t('different answers to the same prompt at temperature 0', 'respuestas distintas al mismo prompt con temperatura 0')}</p>
+          <Cite>Qwen3-235B · Thinking Machines, 2025</Cite>
+        </At>
+      </div>
+    </>,
   },
   {
-    id: 'build', act: 3, kind: 'slide', title: ['3 · Build: it doesn’t compile', '3 · Build: no compila'], steps: 0, layout: 'full',
+    id: 'two-axes', act: 1, kind: 'slide', title: ['Blocking and deciding the same way', 'Bloquear y decidir siempre igual'], steps: 4, layout: 'full',
     content: t => <>
-      <h2>{t('3 · Build: it doesn’t compile', '3 · Build: no compila')}</h2>
-      <table className="rules hard big">
-        <thead><tr><th>{t('Rule', 'Regla')}</th><th>{t('What happens', 'Qué pasa')}</th></tr></thead>
+      <h2>{t('Blocking and deciding the same way', 'Bloquear y decidir siempre igual')}</h2>
+      <div className="axes">
+        <i />
+        <i className="axis">{t('guides', 'guía')}</i>
+        <i className="axis">{t('blocks', 'bloquea')}</i>
+        <i className="axis row">{t('deterministic', 'determinista')}</i>
+        <At at={1} className="cell soft"><b>{t('Analyzer warning', 'Warning del analizador')}</b><code>CA1848 = warning</code></At>
+        <At at={2} className="cell hard"><b>{t('Compiler, architecture test, hook with exit 2', 'Compilador, test de arquitectura, hook con exit 2')}</b></At>
+        <i className="axis row">{t('depends on a model', 'depende de un modelo')}</i>
+        <At at={3} className="cell soft"><b>AGENTS.md, skills</b></At>
+        <At at={4} className="cell odd"><b>{t('AI reviewer as a required check', 'Revisor IA como check obligatorio')}</b></At>
+      </div>
+      <Cite>{t('Computational and inferential controls · Böckeler, 2026', 'Controles computacionales e inferenciales · Böckeler, 2026')}</Cite>
+    </>,
+  },
+  {
+    id: 'thesis', act: 1, kind: 'slide', title: ['If the rule matters, make it executable', 'Si la regla importa, hazla ejecutable'], steps: 0, layout: 'center',
+    content: t => <div className="statement">
+      <h2>{t('If the rule matters, make it executable.', 'Si la regla importa, hazla ejecutable.')}</h2>
+    </div>,
+  },
+
+  // Stage 2 · Paint.
+  {
+    id: 'soft-examples', act: 2, kind: 'slide', title: ['Paint in a .NET repo', 'Pintura en un repo .NET'], steps: 4, layout: 'left',
+    content: t => <>
+      <h2 className="one-line">{t('Paint in a .NET repo', 'Pintura en un repo .NET')}</h2>
+      <List kind="soft" items={[
+        [t('Repository instructions', 'Instrucciones del repositorio'), <><code>AGENTS.md</code> · <code>CLAUDE.md</code> · <code>copilot-instructions.md</code></>],
+        [t('ADRs and specs', 'ADR y specs'), t('What was decided, and why.', 'Qué se decidió y por qué.')],
+        [t('Rules set to warning', 'Reglas en warning'), <code>dotnet_diagnostic.CA1848.severity = warning</code>],
+        [t('Prompts and skills', 'Prompts y skills'), t('What the agent loads when it needs them.', 'Lo que el agente carga cuando las necesita.')],
+      ]} />
+    </>,
+  },
+  {
+    id: 'soft-practice', act: 2, kind: 'slide', title: ['Who checks each rule', 'Quién comprueba cada regla'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('Who checks each rule', 'Quién comprueba cada regla')}</h2>
+      <table className="rules soft wide big">
+        <thead><tr><th>{t('Where', 'Dónde')}</th><th>{t('Rule', 'Regla')}</th><th>{t('Who checks it', 'Quién la comprueba')}</th></tr></thead>
         <tbody>
-          <tr><td><code>&lt;TreatWarningsAsErrors&gt;</code></td><td>{t('The soft warning now stops the build', 'El warning blando ahora para la build')}</td></tr>
-          <tr><td><code>MOD002.severity = error</code></td><td>{t('A Roslyn analyzer fails the build when code crosses a module boundary', 'Un analizador de Roslyn rompe la build si el código cruza la frontera de un módulo')}</td></tr>
-          <tr><td>NetArchTest</td><td>{t('Breaking the architecture fails the build; it doesn’t wait for review', 'Romper la arquitectura rompe la build; no espera a la revisión')}</td></tr>
+          <tr><td><code>AGENTS.md</code></td><td>{t('“Controllers never touch the DbContext”', '«Los controladores no tocan el DbContext»')}</td><td className="who none">{t('Nobody', 'Nadie')}</td></tr>
+          <tr><td>ADR</td><td>{t('“Modules talk through contracts”', '«Los módulos se hablan por contratos»')}</td><td className="who">{t('The reviewer, if they remember', 'Quien revisa, si se acuerda')}</td></tr>
+          <tr><td><code>.editorconfig</code></td><td><code>CA1848</code> {t('as warning', 'en warning')}</td><td className="who none">{t('Nobody', 'Nadie')}</td></tr>
+          <tr><td>{t('PR checklist', 'Checklist de PR')}</td><td>{t('“Add tests for what you change”', '«Añade tests de lo que cambies»')}</td><td className="who">{t('The reviewer, if there’s time', 'Quien revisa, si hay tiempo')}</td></tr>
         </tbody>
       </table>
     </>,
   },
   {
-    id: 'build-console', act: 3, kind: 'slide', title: ['A reference rejected before it compiles', 'Una referencia rechazada antes de compilar'], steps: 1, layout: 'full',
+    id: 'good-paint', act: 2, kind: 'slide', title: ['Paint that works', 'Pintura que funciona'], steps: 3, layout: 'left',
     content: t => <>
-      <h2>{t('A reference rejected before it compiles', 'Una referencia rechazada antes de compilar')}</h2>
-      <Code lang="xml" file="Directory.Build.props" mark={[3]} lines={[
-        '<Target Name="ArchVerifyModuleReferences"',
-        '        BeforeTargets="ResolveProjectReferences">',
-        '  <Error Condition="\'@(_ArchIllegalRef)\' != \'\'"',
-        '         Text="Module \'$(MSBuildProjectName)\' must not reference \'@(_ArchIllegalRef)\'" />',
-        '</Target>',
+      <h2 className="one-line">{t('Paint that works', 'Pintura que funciona')}</h2>
+      <List kind="soft" items={[
+        [t('Preferences and judgement', 'Preferencias y criterio'), t('Naming, style, when to stop and ask.', 'Nombres, estilo, cuándo parar y preguntar.')],
+        [t('The repo’s own tools', 'Las herramientas del repo'), t('Which command builds, which one runs the tests.', 'Qué comando compila y cuál pasa los tests.')],
+        [t('Rules you can check', 'Reglas que se pueden comprobar'), t('If you can’t write the test, it’s a preference.', 'Si no sabes escribir el test, es una preferencia.')],
+      ]} />
+    </>,
+  },
+
+  // Stage 3 · Barrier: four places to say no, ordered by who can take the barrier away.
+  {
+    id: 'surfaces', act: 3, kind: 'slide', title: ['Four places to say no', 'Cuatro sitios para decir que no'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('Four places to say no', 'Cuatro sitios para decir que no')}</h2>
+      <table className="rules hard big">
+        <thead><tr><th>{t('Stage', 'Etapa')}</th><th>{t('Stops', 'Para')}</th><th>{t('Who can remove it', 'Quién la quita')}</th></tr></thead>
+        <tbody>
+          <tr><td>3-1 · Commit</td><td>{t('the commit', 'el commit')}</td><td><code>git commit --no-verify</code></td></tr>
+          <tr><td>3-2 · Build</td><td>{t('compilation', 'la compilación')}</td><td>{t('whoever edits the .csproj, the agent included', 'quien edite el .csproj, el agente incluido')}</td></tr>
+          <tr><td>3-3 · CI</td><td>{t('the merge', 'el merge')}</td><td>{t('a repo admin', 'un admin del repo')}</td></tr>
+          <tr><td>3-4 · Harness</td><td>{t('the agent, before it acts', 'al agente, antes de actuar')}</td><td>{t('whoever manages', 'quien gestiona')} <code>managed-settings.json</code></td></tr>
+        </tbody>
+      </table>
+    </>,
+  },
+  {
+    id: 'kerb', act: 3, kind: 'scene', title: ['3-1 · Commit: a kerb', '3-1 · Commit: un bordillo'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'stones', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    content: t => <Caption lines={[['hard', t('Stage 3-1 · Commit: a kerb', 'Stage 3-1 · Commit: un bordillo')]]} />,
+  },
+  {
+    id: 'commit', act: 3, kind: 'slide', title: ['3-1 · Commit', '3-1 · Commit'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>3-1 · Commit</h2>
+      <Code lang="bash" file=".husky/pre-commit" lines={[
+        '(cd "$REPO_ROOT" && dotnet csharpier format $STAGED_CS)',
+        '(cd "$REPO_ROOT/src/frontend" && pnpm exec lint-staged)',
+      ]} />
+      <Code lang="bash" file=".husky/commit-msg" lines={['pnpm exec commitlint --edit "$COMMIT_MSG_FILE"']} />
+      <p className="lead">{t('Skipped with', 'Se salta con')} <code>git commit --no-verify</code></p>
+    </>,
+  },
+  {
+    id: 'fence', act: 3, kind: 'scene', title: ['3-2 · Build: a fence', '3-2 · Build: una valla'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'logs', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    content: t => <Caption lines={[['hard', t('Stage 3-2 · Build: a fence', 'Stage 3-2 · Build: una valla')]]} />,
+  },
+  {
+    id: 'build', act: 3, kind: 'slide', title: ['3-2 · Build', '3-2 · Build'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>3-2 · Build</h2>
+      <Code lang="xml" file="src/Directory.Build.props" mark={[1]} lines={['<TreatWarningsAsErrors>true</TreatWarningsAsErrors>']} />
+      <Code lang="bash" file="src/.editorconfig" mark={[1]} lines={[
+        'dotnet_diagnostic.MOD002.severity = error',
+        'dotnet_diagnostic.CA1848.severity = warning',
+      ]} />
+      <p className="lead">{es(t)
+        ? <><code>MOD002</code>: analizador de Roslyn propio que prohíbe referencias entre módulos.</>
+        : <><code>MOD002</code>: our own Roslyn analyzer that forbids references between modules.</>}</p>
+    </>,
+  },
+  {
+    id: 'build-console', act: 3, kind: 'slide', title: ['3-2 · References between modules', '3-2 · Referencias entre módulos'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-2 · References between modules', '3-2 · Referencias entre módulos')}</h2>
+      <Code lang="xml" file={t('Directory.Build.targets (excerpt)', 'Directory.Build.targets (fragmento)')} mark={[5, 6]} lines={[
+        '<ItemGroup>',
+        '  <_ArchIllegalRef Include="@(ProjectReference->\'%(Filename)\')"',
+        '      Condition="!$([System.String]::Copy(\'%(Filename)\').StartsWith(\'$(_ArchModule).\'))" />',
+        '</ItemGroup>',
+        '<Error Condition="\'@(_ArchIllegalRef)\' != \'\'"',
+        '       Text="Module \'$(_ArchModule)\' must not reference \'@(_ArchIllegalRef)\'" />',
       ]} />
       <At at={1}>
-        <Code lang="console" file="terminal" lines={[
-          '$ dotnet build',
-          'error : Module \'Orders\' must not reference \'Billing.Infrastructure\'',
+        <Code lang="console" file="terminal" className="wrap" lines={[
+          '$ dotnet build src/Orders.Api',
+          'Directory.Build.targets(11,5): error : Module \'Orders\' must not reference \'Billing.Infrastructure\' [src\\Orders.Api\\Orders.Api.csproj]',
           'Build FAILED.',
         ]} />
       </At>
     </>,
   },
   {
-    id: 'police', act: 3, kind: 'scene', title: ['4 · The agent is stopped', '4 · Al agente se le para'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'stop', end: 'halt' }),
-    content: t => <Caption lines={[['hard', t('4 · Harness: the agent is stopped too', '4 · Harness: al agente también se le para')]]} />,
+    id: 'steel', act: 3, kind: 'scene', title: ['3-3 · CI: steel', '3-3 · CI: la barrera metálica'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'barrier', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
+    content: t => <Caption lines={[['hard', t('Stage 3-3 · CI: steel', 'Stage 3-3 · CI: la barrera metálica')]]} />,
   },
   {
-    id: 'agent', act: 3, kind: 'slide', title: ['4 · What the harness enforces', '4 · Lo que impone el harness'], steps: 4, layout: 'left',
+    id: 'arch-test', act: 3, kind: 'slide', title: ['3-3 · An architecture test in CI', '3-3 · Test de arquitectura en CI'], steps: 1, layout: 'full',
     content: t => <>
-      <h2 className="one-line">{t('4 · What the harness enforces', '4 · Lo que impone el harness')}</h2>
-      <List kind="hard" items={[
-        [t('Freshness', 'Frescura'), t('A verification only counts for the exact tree it verified.', 'Una verificación solo vale para el árbol exacto que verificó.'), 'verify-freshness'],
-        [t('Honest verdicts', 'Veredictos honestos'), t('A failing command can’t be made to look like it passed.', 'Un comando que falla no puede parecer que pasa.'), 'no-piped-verdicts'],
-        [t('Work-in-progress limit', 'Límite de trabajo en curso'), t('At the limit, the agent can’t start anything new.', 'En el límite, el agente no puede empezar nada nuevo.'), 'wip-cap'],
-        [t('Integration gate', 'Puerta de integración'), t('Work that isn’t done can’t be integrated.', 'El trabajo sin terminar no se puede integrar.'), 'sync-refusal'],
-      ]} />
-    </>,
-  },
-  {
-    id: 'agent-hook', act: 3, kind: 'slide', title: ['A hook that says no', 'Un hook que dice que no'], steps: 1, layout: 'full',
-    content: t => <>
-      <h2>{t('A hook that says no', 'Un hook que dice que no')}</h2>
-      <Code lang="javascript" file=".claude/hooks/no-piped-verdicts.mjs" mark={[7]} lines={[
-        "const { tool_input } = JSON.parse(readFileSync(0, 'utf8'));",
-        'const runsTests = /\\b(dotnet test|pnpm test|pytest)\\b/.test(tool_input.command);',
-        'const hidesExit = /\\|\\s*(tail|head|grep)\\b/.test(tool_input.command);',
-        '',
-        'if (runsTests && hidesExit) {',
-        t("  console.error('A pipe hides the exit code. Use set -o pipefail.');", "  console.error('La tubería esconde el exit code. Usa set -o pipefail.');"),
-        t('  process.exit(2); // 2 = block: the command never runs', '  process.exit(2); // 2 = bloquear: el comando no se ejecuta'),
-        '}',
-      ]} />
-      <At at={1}><p className="lead">{es(t)
-        ? <>Un hook <code>PreToolUse</code> corre antes de cada comando del agente. <strong>Código 2: el comando no se ejecuta</strong> y el agente lee el motivo.</>
-        : <>A <code>PreToolUse</code> hook runs before every agent command. <strong>Exit 2: the command never runs</strong> and the agent reads why.</>}</p></At>
-    </>,
-  },
-  {
-    id: 'agent-console', act: 3, kind: 'slide', title: ['A red test that looks green', 'Un test en rojo que parece verde'], steps: 1, layout: 'full',
-    content: t => <>
-      <h2>{t('A red test that looks green', 'Un test en rojo que parece verde')}</h2>
-      <Code lang="console" file="terminal" mark={[2]} lines={[
-        '$ dotnet test | tail -5',
-        '✘ blocked by hooks/no-piped-verdicts.mjs · command not executed',
+      <h2>{t('3-3 · An architecture test in CI', '3-3 · Test de arquitectura en CI')}</h2>
+      <Code lang="csharp" file="ControllerRules.cs" mark={[5]} lines={[
+        '[Fact]',
+        'public void Controllers_no_dependen_de_EF_Core() =>',
+        '    Assert.Empty(Types.InAssembly(typeof(OrdersController).Assembly)',
+        '        .That().ResideInNamespace("Orders.Api.Controllers")',
+        '        .ShouldNot().HaveDependencyOn("Microsoft.EntityFrameworkCore")',
+        '        .GetResult().FailingTypeNames ?? []);',
       ]} />
       <At at={1}>
-        <Code lang="console" file="terminal" lines={[
-          '$ set -o pipefail && dotnet test | tail -5',
-          t('✔ the verdict comes from the test runner itself', '✔ el veredicto lo da el propio test'),
+        <Code lang="console" file="dotnet test" mark={[3]} lines={[
+          'Failed Orders.ArchTests.ControllerRules.Controllers_no_dependen_de_EF_Core',
+          'Assert.Empty() Failure: Collection was not empty',
+          'Collection: ["Orders.Api.Controllers.OrdersController"]',
         ]} />
       </At>
-      <p className="lead">{t('A pipeline returns the exit code of tail, not of the tests. The agent can’t hide a red test behind it.', 'Una tubería devuelve el código de salida de tail, no el de los tests. El agente no puede esconder un rojo detrás.')}</p>
     </>,
   },
   {
-    id: 'philosophy', act: 3, kind: 'slide', title: ['The thinking behind stage 4', 'La idea detrás de la etapa 4'], steps: 3, layout: 'left',
+    id: 'police', act: 3, kind: 'scene', title: ['3-4 · Harness: the agent is stopped', '3-4 · Harness: paran al agente'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'stop', end: 'halt' }),
+    content: t => <Caption lines={[['hard', t('Stage 3-4 · Harness: the agent is stopped', 'Stage 3-4 · Harness: paran al agente')]]} />,
+  },
+  {
+    id: 'deny', act: 3, kind: 'slide', title: ['3-4 · No permission', '3-4 · Sin permiso'], steps: 0, layout: 'full',
     content: t => <>
-      <h2>{t('The thinking behind stage 4', 'La idea detrás de la etapa 4')}</h2>
-      <At at={1}><blockquote>{t('“A rule an agent cannot fail is not a guard.”', '«Una regla que el agente no puede suspender no protege nada.»')}</blockquote></At>
-      <At at={2}><blockquote>{t('“Agent cooperation is not evidence.”', '«Que el agente colabore no demuestra nada.»')}</blockquote></At>
-      <At at={3}><p className="lead">{t('Enforce boundaries and evidence.', 'Impón los límites y las pruebas.')}<br /><span className="muted">{t('Leave preferences as guidance.', 'Las preferencias, déjalas como guía.')}</span></p></At>
+      <h2>{t('3-4 · No permission', '3-4 · Sin permiso')}</h2>
+      <Code lang="json" file=".claude/settings.json" mark={[4, 5]} lines={[
+        '{',
+        '  "permissions": {',
+        '    "deny": [',
+        '      "Bash(git push --force *)",',
+        '      "Bash(git commit --no-verify *)"',
+        '    ]',
+        '  }',
+        '}',
+      ]} />
+      <p className="lead">{es(t)
+        ? <>La documentación avisa: <code>git -C . push</code> se salta una regla <code>deny</code>.</>
+        : <>The docs warn that <code>git -C . push</code> gets past a <code>deny</code> rule.</>}</p>
+      <Cite>{t('Claude Code docs, permissions · OWASP LLM06:2025 Excessive Agency', 'Documentación de Claude Code, permissions · OWASP LLM06:2025 Excessive Agency')}</Cite>
+    </>,
+  },
+  {
+    id: 'agent-hook', act: 3, kind: 'slide', title: ['3-4 · A PreToolUse hook', '3-4 · Un hook PreToolUse'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('3-4 · A PreToolUse hook', '3-4 · Un hook PreToolUse')}</h2>
+      <Code lang="javascript" file={t('.claude/hooks/no-piped-verdicts.mjs (no import)', '.claude/hooks/no-piped-verdicts.mjs (sin el import)')} mark={[5, 7]} lines={[
+        "const { tool_input } = JSON.parse(readFileSync(0, 'utf8'));",
+        "const cmd = tool_input.command ?? '';",
+        'const runsTests = /\\b(dotnet test|pytest|npm test)\\b/.test(cmd);',
+        'const piped = /\\|\\s*(tail|head|grep)\\b/.test(cmd);',
+        'if (runsTests && piped && !/pipefail/.test(cmd)) {',
+        "  console.error('The exit code comes from tail, not from the tests. Use set -o pipefail.');",
+        '  process.exit(2);',
+        '}',
+      ]} />
+    </>,
+  },
+  {
+    id: 'agent-console', act: 3, kind: 'slide', title: ['3-4 · The hook, two commands', '3-4 · El hook, dos comandos'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-4 · The hook, two commands', '3-4 · El hook, dos comandos')}</h2>
+      <Code lang="console" file={t('the hook, fed what Claude Code sends', 'el hook, con la entrada que envía Claude Code')} mark={[2]} lines={[
+        '$ dotnet test | tail -5',
+        'The exit code comes from tail, not from the tests. Use set -o pipefail.',
+        'exit 2',
+      ]} />
+      <At at={1}>
+        <Code lang="console" file={t('the hook, fed what Claude Code sends', 'el hook, con la entrada que envía Claude Code')} lines={[
+          '$ set -o pipefail && dotnet test | tail -5',
+          'exit 0',
+        ]} />
+      </At>
+    </>,
+  },
+  {
+    id: 'gaming', act: 3, kind: 'slide', title: ['How an agent gets round hard rules', 'Cómo se salta un agente lo duro'], steps: 4, layout: 'full',
+    content: t => <>
+      <h2>{t('How an agent gets round hard rules', 'Cómo se salta un agente lo duro')}</h2>
+      <div className="dodges">
+        {([
+          ['#pragma warning disable MOD002', t('CI rejects suppressions without a reason', 'CI rechaza supresiones sin justificación')],
+          ['[Fact(Skip = "flaky")]', t('CODEOWNERS on tests/', 'CODEOWNERS en tests/')],
+          [t('edit ControllerRules.cs', 'editar ControllerRules.cs'), t('a human reviews the test diff', 'una persona revisa el diff de los tests')],
+          ['dotnet test | tail', t('the PreToolUse hook', 'el hook PreToolUse')],
+        ] as const).map(([dodge, fix], k) => <At key={k} at={k + 1} as="div" className="dodge"><code>{dodge}</code><span>→</span><b>{fix}</b></At>)}
+      </div>
     </>,
   },
 
-  // IV · Black spot: which soft rule becomes hard.
+  // Stage 4 · Black spot: how much to harden, and where to start.
   {
     id: 'black-spot', act: 4, kind: 'scene', title: ['The black spot', 'El punto negro'], steps: 1, layout: 'caption',
     shot: step => step
       ? { form: 'steel', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }
       : { form: 'paint', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' },
-    content: t => <Caption lines={[['soft', t('Over the edge again, on the same bend', 'Otra vez al barranco, en la misma curva')], ['hard', t('That’s where the steel goes', 'Ahí es donde se pone la bionda')]]} />,
+    content: t => <Caption lines={[['soft', t('Again, on the same bend', 'Otra vez, en la misma curva')], ['hard', t('That’s where the steel goes', 'Ahí va la barrera')]]} />,
   },
   {
-    id: 'takeaway', act: 4, kind: 'slide', title: ['Every soft guardrail is a hard one nobody has written yet', 'Cada guardarraíl blando es uno duro que nadie ha escrito todavía'], steps: 2, layout: 'center',
+    id: 'ladder', act: 4, kind: 'slide', title: ['How hard', 'Cuánto endurecer'], steps: 4, layout: 'full',
+    content: t => <>
+      <h2>{t('How hard', 'Cuánto endurecer')}</h2>
+      <List kind="hard" items={[
+        [t('Remembered', 'Recordada'), <><code>AGENTS.md</code>: {t('“Controllers never touch the DbContext”', '«Los controladores no tocan el DbContext»')}</>],
+        [t('Warned', 'Avisada'), t('an analyzer set to warning', 'un analizador en warning')],
+        [t('Detected', 'Detectada'), t('the architecture test, in CI', 'el test de arquitectura, en CI')],
+        [t('Impossible', 'Imposible'), <><code>PrivateAssets="compile"</code> {t('on EF Core: Orders.Api doesn’t compile against it', 'en EF Core: Orders.Api no compila contra él')}</>],
+      ]} />
+    </>,
+  },
+  {
+    id: 'takeaway', act: 4, kind: 'slide', title: ['Every soft guardrail is a hard one nobody has written yet', 'Cada guardarraíl blando es uno duro que nadie ha escrito todavía'], steps: 1, layout: 'center',
     content: t => <div className="statement">
       <h2 className="mid">{es(t)
-        ? <>Cada guardarraíl <span className="w-soft">blando</span> es uno <span className="w-hard">duro</span> que nadie ha escrito todavía</>
-        : <>Every <span className="w-soft">soft</span> guardrail is a <span className="w-hard">hard</span> one nobody has written yet</>}</h2>
-      <At at={1}><p className="lead">{t('Which one first? The one that keeps breaking in the same place: the black spot.', '¿Cuál primero? La que se rompe una y otra vez en el mismo sitio: el punto negro.')}</p></At>
-      <At at={2}><p className="lead">{t('With agents, asking is not enough. Make them, and check what they say they did.', 'Con agentes, pedírselo no basta. Oblígales, y comprueba lo que dicen que han hecho.')}</p></At>
+        ? <>Cada guardarraíl <span className="w-soft">blando</span> es uno <span className="w-hard">duro</span> que nadie ha escrito todavía.</>
+        : <>Every <span className="w-soft">soft</span> guardrail is a <span className="w-hard">hard</span> one nobody has written yet.</>}</h2>
+      <At at={1}><p className="lead">{t('Where to start? With the one that always breaks on the same bend.', '¿Por cuál empezar? Por el que se rompe siempre en la misma curva.')}</p></At>
     </div>,
   },
   {
-    id: 'contact', act: 0, kind: 'scene', title: ['Write to us', 'Escríbenos'], steps: 0, layout: 'left',
+    id: 'contact', act: 0, kind: 'scene', title: ['Continue?', 'Continue?'], steps: 0, layout: 'left',
     shot: () => ({ form: 'mirador' }),
-    content: t => <div className="closing">
-      <p className="eyebrow">{t('Questions, war stories, your next soft → hard candidate', 'Dudas, batallitas, tu próximo candidato blando → duro')}</p>
+    content: () => <div className="closing">
+      <p className="eyebrow continue">CONTINUE?</p>
       <QrCode value={`mailto:${EMAIL}`} />
       <a className="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
       <p className="links">Juan G. Carmona · Andoni Santamaria</p>

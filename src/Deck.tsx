@@ -111,6 +111,14 @@ export function Deck() {
   const minutes = useMinutes()
   useFit(sheet)
 
+  const [fullscreen, setFullscreen] = useState(false)
+  useEffect(() => {
+    const onChange = () => setFullscreen(!!document.fullscreenElement)
+    addEventListener('fullscreenchange', onChange)
+    return () => removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFullscreen = useCallback(() => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }, [])
+
   const extra = useCallback((action: string) => {
     if (action === 'presenter') window.open(`${location.pathname}?presenter&lang=${lang}${toHash(ref.current)}`, 'guardrails-presenter', 'width=1400,height=860')
     if (action === 'blackout') setBlackout(on => { channel?.postMessage({ type: 'blackout', on: !on } satisfies Message); return !on })
@@ -135,6 +143,7 @@ export function Deck() {
     go(event.clientX < innerWidth / 3 ? previous(ref.current) : next(ref.current))
   }}>
     <div className="fit" ref={sheet}><Stage index={position.index} step={position.step} lang={lang} minutes={minutes} onLang={setLang} /></div>
+    {!fullscreen && <button type="button" className="fs-button" onClick={toggleFullscreen} aria-label="Pantalla completa (F)">⛶ F</button>}
     {blackout && <div className="blackout" />}
     <p className="visually-hidden" role="status" aria-live="polite">{position.index + 1} / {scenes.length} · {translator(lang)(...scenes[position.index].title)}</p>
   </main>

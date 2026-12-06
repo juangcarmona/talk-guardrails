@@ -33,7 +33,7 @@ Each form says how much of the road the barrier covers, measured by how sharp th
 | `paint` | None; paint and chevrons in blue | Soft act |
 | `stones` | Hard level 1: a raised concrete kerb along the bends | Surfaces 1 · Commit, commit sheet (`dimStones`) |
 | `logs` | Hard level 2: timber fence, the mountain kind | Surfaces 2 · CI, CI sheets (`dimLogs`) |
-| `barrier` | Hard level 3: steel W-beam on every bend that matters | Surfaces 3 · Build, build sheets, refuses, philosophy |
+| `barrier` | Hard level 3: steel W-beam on every bend that matters | `barrier-scene`, `steel`, `black-spot` step 2 |
 | `stop` | Hard level 4: the officer stops us | Surfaces 4 · Agent, agent harness |
 | `steel` | The whole ravine | The black spot, after: paint became steel |
 | `dim` | As `road`, dimmed and slower | Text-heavy sheets |
@@ -75,23 +75,21 @@ From Spanish road signs, so it reads without a legend.
 
 ## The lorry script
 
-Lorries no longer come round on a loop. Each sheet lists its own in `src/scenes.tsx` (`traffic`): when the lorry appears, in seconds after the sheet opens, and how the pass ends. `crash` waits for a left-hand bend, where we are on the outside; steel never lets us over.
+Lorries no longer come round on a loop. Only scenes (▶) have them, listed in their `shot` in `src/scenes.tsx` (`traffic`): when the lorry appears, in seconds after the scene opens, and how the pass ends. `crash` waits for a left-hand bend, where we are on the outside; steel never lets us over. Slides have no traffic.
 
-| Sheet | Lorries |
-| --- | --- |
-| `title` | 15 s a scare we survive; 50 s over the edge |
-| `definition` | 4 s over the edge (it waits for the bend) |
-| `soft-examples` | 12 s a scare; 45 s over the edge |
-| `soft-code` | 14 s over the edge, right after "everything green" |
-| `refuses` | 4 s into the barrier: sparks, back in |
-| `surfaces` | 10 s a scare; 32 s into the protection |
-| `philosophy` | 10 s into the barrier |
-| `takeaway` | 8 s a scare |
-| everything else | none |
+| Scene | Lorry | Ends |
+| --- | --- | --- |
+| `title` | none | after 10 s |
+| `all-green`, `no-rails` | 1 s, over the edge | GAME OVER |
+| `paint-scene` | 1 s, a scare we survive | a beat after the lorry |
+| `barrier-scene`, `kerb`, `fence`, `steel` | 1 s, a scrape | a beat after the lorry |
+| `police` | none | when the car halts |
+| `black-spot` | 1 s, over the edge; then a scrape on steel | GAME OVER; then a beat after |
+| `contact` | none | parked at the viewpoint |
 
 ## The track
 
-`src/road/track.ts` lays the road out once from a seed, as a 3.6 km loop: long straights, single bends, S-bends and runs of tight curves (each announced by a P-14 warning triangle), and climbs and descents of 4 to 8.5 %. The car is driven with a simple model: it pulls up to 200 km/h and beyond on the long straights, brakes at 8.5 m/s² so it reaches each bend at that bend's speed (about 60 km/h in the tightest), accelerates out, loses pull on climbs and changes gear through a seven-speed box. One metre of the road on screen stands for 2.5 m of driving. Text-heavy sheets cap the top speed; the stop brings it to zero.
+`src/road/track.ts` lays the road out once from a seed, as a 3.6 km loop: long straights, single bends, S-bends and runs of tight curves (each announced by a P-14 warning triangle), and climbs and descents of 4 to 8.5 %. The car is driven with a simple model: it pulls up to 170 km/h on the long straights, brakes at 8.5 m/s² so it reaches each bend at that bend's speed (about 60 km/h in the tightest), accelerates out, loses pull on climbs and changes gear through a seven-speed box. One metre of the road on screen stands for 2.5 m of driving. Text-heavy sheets cap the top speed; the stop brings it to zero.
 
 ## Opening, stop and closing (one continuous shot)
 

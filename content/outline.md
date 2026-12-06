@@ -2,51 +2,59 @@
 
 Scene by scene. It started from the first version of the deck: `presentations` commit `56b7388` (2026-09-22), the version given at the DevEx Chapter Roundtable. On-screen wording stays close to verbatim; the Spanish is a translation of it. **Source** is the page in `talks/soft-and-hard-guardrails/deck/pages/` at that commit. Status: *content* (original text restored, drawing still to come) or *designed*.
 
-## NetCoreConf Barcelona 2026 (scenes and slides)
+## NetCoreConf Barcelona 2026 (32 sheets, 40 minutes)
 
-The deck was reworked so the road no longer moves under every sheet. **Scene** (▶): a short scripted moment on the road, with at most one line of caption; it plays once and holds its last frame. **Slide**: the road held still behind it, blurred and darkened (`.sheet[data-kind='slide'] .field`), where the slide that came before it left it. The script of each scene is its `shot` in `src/scenes.tsx`: form, lorries and `end` (`crash` holds on GAME OVER, `pass` a beat after the lorry, `halt` when the car stops, a number of seconds).
+The road no longer moves under every sheet. A scene (▶) is a short scripted moment on the road with one arcade caption; it plays once and holds its last frame. A slide keeps the road still behind it, blurred and darkened, where the previous scene left it. Each scene's script is its `shot` in `src/scenes.tsx`: form, lorries and `end` (`crash` holds on GAME OVER, `pass` a beat after the lorry, `halt` when the car stops, or a number of seconds).
 
-| PK | Sheet | Kind | Act | Road / content |
+Timing: opening to 3:00, Stage 1 to 13:00, Stage 2 to 18:00, Stage 3 to 34:00, Stage 4 to 39:00, questions until 45:00.
+
+| PK | Sheet | Kind | Stage | Road / content |
 | --- | --- | --- | --- | --- |
 | 01 | `title` | ▶ | — | `start`: parked, INSERT COIN, drives off and holds after 10 s |
-| 02 | `no-rails` | ▶ | I | `gravel`, lorry, over the edge, holds on GAME OVER |
-| 03 | `definition` | slide | I | What is a guardrail |
-| 04 | `paint-scene` | ▶ | I | `paint`, a close pass we survive |
-| 05 | `barrier-scene` | ▶ | I | `barrier`, a scrape, sparks, back on the road |
-| 06 | `two-kinds` | slide | I | Soft and hard cards |
-| 07 | `determinism` | slide | I | Same change ten times: asked vs enforced |
-| 08 | `thesis` | slide | I | New: "Asking is not enough. Make it." |
-| 09 | `soft-examples` | slide | II | Four kinds of soft guardrail (was five) |
-| 10 | `soft-practice` | slide | II | Who checks the rule (four rows, was five) |
-| 11 | `soft-code` | slide | II | AGENTS.md rule and the controller that breaks it (shorter) |
-| 12 | `all-green` | ▶ | II | `paint`, all green, over the edge anyway |
-| 13 | `refuses` | slide | III | When the tool says no |
-| 14 | `surfaces` | slide | III | Four places to say no |
-| 15 | `kerb` | ▶ | III | `stones`, then `logs` (two steps, a scrape each) |
-| 16 | `commit-ci` | slide | III | Commit and CI |
-| 17 | `adoption-console` | slide | III | The design-system adoption check (shorter) |
-| 18 | `steel` | ▶ | III | `barrier`, a scrape |
-| 19 | `build` | slide | III | Three build rules (was five) |
-| 20 | `build-console` | slide | III | MSBuild reference guard and its output |
-| 21 | `police` | ▶ | III | `stop`: the officer, we halt |
-| 22 | `agent` | slide | III | What the harness enforces |
-| 23 | `agent-hook` | slide | III | The hook script only; settings.json moved to the notes |
-| 24 | `agent-console` | slide | III | Blocked command, then the allowed one |
-| 25 | `philosophy` | slide | III | The thinking behind stage 4 |
-| 26 | `black-spot` | ▶ | IV | `paint` and over the edge, then `steel` and a scrape |
-| 27 | `takeaway` | slide | IV | "Every soft guardrail is a hard one nobody has written yet" (from the 20-minute Plain deck) |
-| 28 | `contact` | ▶ | — | `mirador`, QR and email |
+| 02 | `soft-code` | slide | — | The AGENTS.md rule, `OrdersController` going straight to `_db.Orders`, everything green. The question is left open |
+| 03 | `all-green` | ▶ | — | `paint`, lorry, over the edge. PINTURA PERFECTA. TODO EN VERDE. |
+| 04 | `definition` | slide | 1 | Guardrail: keeps a change within acceptable limits. Some guide, others block |
+| 05 | `no-rails` | ▶ | 1 | `gravel`, over the edge |
+| 06 | `paint-scene` | ▶ | 1 | `paint`, a close pass we survive |
+| 07 | `barrier-scene` | ▶ | 1 | `barrier`, a scrape, back on the road |
+| 08 | `two-kinds` | slide | 1 | Soft and hard: where the rule lives |
+| 09 | `determinism` | slide | 1 | Same change ten times; "9 of 10" labelled as an example |
+| 10 | `evidence` | slide | 1 | −5.6 % (McMillan 2026) and 80 / 1,000 (Thinking Machines 2025), with sources |
+| 11 | `two-axes` | slide | 1 | 2×2: guides/blocks × deterministic/model; AI reviewer as the odd cell (Böckeler 2026) |
+| 12 | `thesis` | slide | 1 | "If the rule matters, make it executable." |
+| 13 | `soft-examples` | slide | 2 | Instructions, ADRs, CA1848 as warning, prompts and skills |
+| 14 | `soft-practice` | slide | 2 | Who checks each rule; "Nobody" in red |
+| 15 | `good-paint` | slide | 2 | Preferences, the repo's tools, checkable rules |
+| 16 | `surfaces` | slide | 3 | Commit, Build, CI, Harness and who can remove each |
+| 17 | `kerb` | ▶ | 3 | `stones`, a scrape |
+| 18 | `commit` | slide | 3 | Real `.husky` hooks from ds-connect; skipped with `--no-verify` |
+| 19 | `fence` | ▶ | 3 | `logs`, a scrape |
+| 20 | `build` | slide | 3 | `TreatWarningsAsErrors`, `MOD002` error, `CA1848` warning |
+| 21 | `build-console` | slide | 3 | MSBuild reference guard (excerpt) and real `dotnet build` output |
+| 22 | `steel` | ▶ | 3 | `barrier`, a scrape |
+| 23 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |
+| 24 | `police` | ▶ | 3 | `stop`: the officer, we halt |
+| 25 | `deny` | slide | 3 | `permissions.deny` in `.claude/settings.json`, the docs' caveat, OWASP LLM06 |
+| 26 | `agent-hook` | slide | 3 | PreToolUse hook that blocks piped test runs without pipefail |
+| 27 | `agent-console` | slide | 3 | Real hook output: exit 2, then exit 0 with pipefail |
+| 28 | `gaming` | slide | 3 | Four ways an agent gets round hard rules, each with its countermeasure |
+| 29 | `black-spot` | ▶ | 4 | `paint` and over the edge, then `steel` and a scrape |
+| 30 | `ladder` | slide | 4 | Remembered, warned, detected, impossible (`PrivateAssets="compile"`) |
+| 31 | `takeaway` | slide | 4 | "Every soft guardrail is a hard one nobody has written yet" |
+| 32 | `contact` | ▶ | — | `mirador`, CONTINUE?, QR and email |
 
 Speaker notes: `content/speaker-notes.es.md` (main) and `speaker-notes.md`.
 
-The closing "What's our next soft → hard candidate?" scene from the concept deck was dropped: the original ends on the takeaway.
-
-An earlier draft (commit `426918d`, 2026-09-19) defined guardrails as "automated or policy-driven constraints that prevent risky actions… They function like crash barriers: only triggering when a significant deviation from safe practices occurs." Not on screen; a candidate line for the speaker notes, since it is the road metaphor in the author's own words.
-
-Concrete examples in the concept deck (`research/soft-and-hard-guardrails.txt`, from the ds-connect repo) are not on screen: `TreatWarningsAsErrors`, `MOD002` as error, NetArchTest boundary test, `eslint --max-warnings=0`, husky + commitlint, `openspec validate` in CI, and "`validate-design-system.sh` was a doc first".
+Every snippet and console output on screen was run for real. Sources and outputs are in `research/snippets/` (see its README).
 
 ## Research behind the rewrite
 
 - Claude Code docs, hooks guide: hooks give "deterministic control: certain actions always happen rather than relying on the LLM to choose to run them"; exit code 2 blocks the action. https://code.claude.com/docs/en/hooks-guide
 - Birgitta Böckeler, "Harness engineering for coding agent users", martinfowler.com, 2 April 2026: guides (feedforward) and sensors (feedback); computational controls are "deterministic and fast", inferential ones are slower and non-deterministic. https://martinfowler.com/articles/harness-engineering.html
 - "Deterministic guardrails: prompts steer, hooks enforce", dev.to: "A prompt is the channel that can only ask. A gate is the channel that can refuse." https://dev.to/reporails/deterministic-guardrails-prompts-steer-hooks-enforce-14ag
+- D. McMillan, "Instruction Adherence in Coding Agent Configuration Files", arXiv 2605.10039, May 2026: 1,650 Claude Code sessions, 16,050 observations, OR 0.944 per extra generated function. Non-monotonic and found post hoc; file size, position, conflicts and architecture had no detectable effect. https://arxiv.org/abs/2605.10039
+- Horace He and Thinking Machines, "Defeating Nondeterminism in LLM Inference", 10 September 2025: 1,000 completions at temperature 0, 80 unique, identical for 102 tokens, split at 103; cause is lack of batch invariance. https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/
+- Gloaguen et al., "Evaluating AGENTS.md…", arXiv 2602.11988, 2026: context files generally don't improve success and add more than 20% inference cost. The "2.5× tool use" figure is not in the abstract and is kept off screen. https://arxiv.org/abs/2602.11988
+- Claude Code docs, permissions: deny syntax `Bash(git push --force *)`; a deny rule is not a security boundary; managed settings override everything. https://code.claude.com/docs/en/permissions
+- OWASP Top 10 for LLM Applications 2025, LLM06 Excessive Agency. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+- GitHub Copilot hooks reference: `preToolUse` can deny. https://docs.github.com/en/copilot/reference/hooks-reference

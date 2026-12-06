@@ -1,150 +1,177 @@
 # Notas del ponente
 
-Una sección `## scene-id` por hoja; `[click]` separa lo que se dice en cada paso. ▶ marca las escenas: arrancan solas al llegar, se quedan quietas en su último fotograma y entonces se habla. Primer borrador para NetCoreConf Barcelona 2026 (45 min, 10:15–11:00): hay que pasarlo en voz alta y recortar.
+Una sección `## id` por hoja; `[click]` separa lo que digo en cada paso. ▶ marca las escenas: arrancan solas, se paran en su último fotograma y entonces hablo. NetCoreConf Barcelona 2026, de 10:15 a 11:00. Objetivo: 40 minutos de charla y 5 de preguntas.
 
-Tiempos orientativos: apertura y acto I hasta el minuto 12; acto II hasta el 20; acto III hasta el 38; cierre y preguntas, el resto.
+Tiempos de referencia: apertura hasta el 3:00, Stage 1 hasta el 13:00, Stage 2 hasta el 18:00, Stage 3 hasta el 34:00, Stage 4 hasta el 39:00.
+
+Lo que va entre [corchetes] lo tengo que completar o confirmar yo antes de subir. La lista está al final.
 
 ## title
 
-▶ Presentación. Quiénes somos (Juan, y Andoni si ha llegado). Pulsa M para echar la moneda: el coche arranca y se para a los pocos segundos. La idea de la charla en una frase: trabajando con agentes, pedirle las cosas a la IA no basta; hay que obligarla a trabajar como queremos.
-
-## no-rails
-
-▶ Una pista de grava, sin nada en el borde. Viene un camión, nos apartamos y nos vamos al barranco. GAME OVER. Así trabaja un agente al que solo le hemos dado un prompt: cuando algo le empuja, no hay nada que lo sujete.
-
-## definition
-
-Un guardarraíl es todo lo que evita que un cambio se salga de la carretera. Da igual que el cambio lo haga una persona o un agente. Hay dos maneras de hacerlo, y las vamos a ver en la carretera.
-
-## paint-scene
-
-▶ Ahora hay pintura y paneles en las curvas. El camión vuelve a invadir el carril, pisamos la línea y esta vez nos salvamos. La pintura avisa, pero no sujeta: si el coche se va, se va.
-
-## barrier-scene
-
-▶ Ahora hay bionda. El camión nos empuja, rozamos la barrera, saltan chispas y volvemos a la carretera. La barrera no pregunta y no depende de que el conductor esté atento.
-
-## two-kinds
-
-Ponemos nombre a lo que acabamos de ver.
-[click] Blando: la regla está escrita y alguien tiene que decidir cumplirla. Documentación, ADR, AGENTS.md, warnings, checklists.
-[click] Duro: si rompes la regla, la herramienta se para. Compilador, analizadores, hooks, checks de CI, políticas del harness. Nadie tiene que darse cuenta.
-
-## determinism
-
-¿Por qué importa tanto con agentes? Por el determinismo. Hacemos el mismo cambio diez veces.
-[click] Con la regla en AGENTS.md, el agente la cumple casi siempre. Pongamos nueve de diez. La décima llega a producción, y no sabes cuál será.
-[click] Con un test de arquitectura, falla las diez veces. Misma entrada, misma respuesta. Le da igual quién escriba el código.
-
-## thesis
-
-Esta es la idea de la charla. Con un agente, pedírselo no basta: hay que obligarle.
-[click] Un prompt solo puede pedir. Una puerta puede negarse. El resto de la charla va de dónde poner esas puertas.
-
-## soft-examples
-
-Primero, lo que pedimos. Repasamos lo blando que casi todos tenemos en el repo.
-[click] Las instrucciones del repositorio: AGENTS.md, CLAUDE.md, copilot-instructions.
-[click] Los ADR y las specs: cuentan qué se decidió, pero nada comprueba que se siga cumpliendo.
-[click] Las reglas en warning: salen en amarillo y la build sigue.
-[click] Los prompts y las skills: funcionan si el agente las lee y se acuerda cuando toca.
-
-## soft-practice
-
-La pregunta que importa de cada regla es quién la comprueba. En la mayoría de los casos, nadie, o quien revisa si se acuerda o si tiene tiempo.
-[click] Todo documentado, nada garantizado.
+▶ Pulso M para echar la moneda y dejo que el coche arranque. Soy Juan, trabajo en Plain Concepts [y Andoni, si ha llegado]. Trabajo en un monolito modular en .NET donde buena parte del código lo escribe un agente [desde cuándo, y qué parte del código]. Esta charla va de una pregunta: cuando le escribes una regla al agente, ¿quién comprueba que la cumple?
 
 ## soft-code
 
-Un ejemplo real. La regla está en AGENTS.md: los controladores no tocan el DbContext.
-[click] El agente escribe un controlador que lo toca, porque al repositorio le faltaba un método.
-[click] Build verde, tests verdes, review aprobada, merge. La regla vivía en un fichero que nada ejecuta.
+Un caso [confirmar que es real y en qué repo pasó]. En el repo tenemos esta regla escrita para el agente: los controladores no tocan el DbContext.
+[click] Al repositorio de pedidos le faltaba un GetById. El agente necesitaba leer un pedido y tomó el camino corto: fue directo al DbContext desde el controlador. El código compila y funciona.
+[click] La build pasó, los tests pasaron y alguien aprobó la review. Os lo pregunto a vosotros: ¿quién tenía que haberlo parado? Lo dejo abierto; vuelvo a ello en la parte de CI.
 
 ## all-green
 
-▶ La carretera está perfectamente pintada, todo en verde, y aun así nos vamos al barranco. Pasamos a lo que sí sujeta.
+▶ Así acaba una regla que solo está escrita.
 
-## refuses
+## definition
 
-Lo duro: la regla pasa a formar parte del proceso. Si no se cumple, el proceso se para.
-[click] No depende de que alguien se acuerde ni de que el modelo esté atento. Responde igual cada vez.
+Llamo guardarraíl a cualquier cosa que mantiene un cambio dentro de lo aceptable, lo haga una persona o un agente. Con agentes hay más cambios, llegan más rápido y los hace alguien que no tiene el miedo del que lleva dos años en el proyecto.
+
+## no-rails
+
+▶ Grava y nada en el borde. Llega el camión y nos vamos fuera.
+
+## paint-scene
+
+▶ El mismo camión, ahora con línea pintada. La pintura avisa, pero si te empujan, te sales.
+
+## barrier-scene
+
+▶ Y con barrera. Rozamos, saltan chispas y seguimos en la carretera. Tres finales distintos para el mismo camión.
+
+## two-kinds
+
+Les pongo nombre. Los distingo por dónde vive la regla: en un fichero que alguien lee o en algo que se ejecuta.
+[click] Lo blando está escrito. AGENTS.md, un ADR, un warning, la checklist de la PR. Que se cumpla depende de que quien lo lee le haga caso, y eso vale para una persona y para un agente.
+[click] Lo duro está en el camino por el que pasa el cambio. El compilador, un test, un hook, un check obligatorio en la rama. Si la regla no se cumple, el proceso para y nadie tiene que darse cuenta.
+
+## determinism
+
+Con agentes esta diferencia pesa más. Imaginad que pedimos el mismo cambio diez veces.
+[click] Con la regla en AGENTS.md, el agente acierta casi siempre. El nueve de diez me lo invento para la pantalla, por eso pone «ejemplo». Lo que no sabéis es en qué intento falla, y ese intento puede ser el que llega a main.
+[click] El test de arquitectura falla las diez veces que alguien mete la dependencia. Le da igual quién haya escrito el código o cuántas veces lo intente.
+
+## evidence
+
+Esto ya está medido. Un estudio de este año lanzó 1.650 sesiones de Claude Code con una instrucción trivial en CLAUDE.md: poner una anotación al principio de cada función. Cuantas más funciones genera el agente en la sesión, menos la cumple: un 5,6 % menos de odds por cada una. El efecto no es lineal y los autores lo encontraron analizando a posteriori, así que lo tomo como una señal. En el estudio, el tamaño del fichero, la posición de la regla, los conflictos entre reglas o la arquitectura del proyecto no tuvieron un efecto que se pudiera medir: escribir mejor el AGENTS.md no arregla esto.
+[click] Lo segundo es de Thinking Machines. Mandaron el mismo prompt mil veces a Qwen3-235B con temperatura cero y salieron 80 respuestas distintas. Las mil coinciden hasta el token 102 y se separan en el 103. La causa es el tamaño del lote en el servidor, que cambia con la carga: la respuesta que os da el modelo depende de con quién estéis compartiendo la GPU.
+
+## two-axes
+
+Por eso separo dos cosas: si el control bloquea o solo guía, y si decide siempre igual o depende de un modelo.
+[click] Arriba a la izquierda, un warning del analizador. Siempre sale igual, pero la build sigue.
+[click] Arriba a la derecha, lo que esta charla quiere que tengáis más: compilador, test de arquitectura, un hook que sale con código 2.
+[click] Abajo a la izquierda, AGENTS.md y las skills. Ni bloquean ni deciden siempre igual.
+[click] La casilla interesante es la última. Un revisor con IA como check obligatorio bloquea, pero no siempre de la misma manera. Usadlo, porque encuentra cosas que un linter no ve, pero no lo contéis como barrera. Birgitta Böckeler habla de controles inferenciales frente a computacionales.
+
+## thesis
+
+Si la regla importa, hazla ejecutable. Lo que queda de charla trata de dónde hacerla ejecutable en un proyecto .NET y de qué hace un agente para saltársela.
+
+## soft-examples
+
+Esto es lo blando que casi todos tenemos en un repo .NET.
+[click] Las instrucciones del repo. Cada herramienta tiene su fichero y el agente lo lee al empezar.
+[click] Los ADR y las specs. Cuentan qué se decidió y por qué, y nada comprueba que se siga cumpliendo.
+[click] Las reglas en warning. CA1848 pide usar LoggerMessage para no pagar el formateo del log; en nuestro .editorconfig está en warning, sale en amarillo y la build sigue.
+[click] Los prompts y las skills, que el agente carga cuando cree que los necesita. Si no lo cree, no los carga.
+
+## soft-practice
+
+Para cada regla, la pregunta que me hago es quién la comprueba. La del DbContext no la comprueba nadie. La del ADR, quien revisa, si se acuerda de que existe ese ADR. CA1848 en warning, nadie, porque un warning entre cuatrocientos no lo mira nadie [confirmar cuántos warnings tiene la build de ds-connect].
+
+## good-paint
+
+Lo blando no sobra. Es lo que el agente lee antes de actuar, y hay cosas que solo pueden ir ahí.
+[click] Las preferencias y el criterio: cómo nombramos las cosas, qué estilo seguimos, cuándo tiene que parar y preguntar. Nada de eso cabe en un test.
+[click] Las herramientas del repo: qué comando compila, cuál pasa los tests, qué script regenera el cliente. Un estudio de ETH Zúrich de este año encontró que los ficheros de contexto en general no mejoran la tasa de éxito y encarecen la inferencia más de un 20 %, así que lo que pongáis ahí tiene que ganarse el sitio.
+[click] Y una prueba rápida para cada regla que escribáis: si no sabéis escribir el test, es una preferencia, y como preferencia se queda en el fichero.
 
 ## surfaces
 
-Hay cuatro sitios donde decir que no. Los vamos a recorrer en orden.
-[click] En el commit: el commit no llega a crearse.
-[click] En CI: el cambio no entra.
-[click] En la build: no compila.
-[click] Y en el harness del agente, que es lo nuevo: al agente se le para.
-[click] Los tres primeros paran código. El cuarto para al agente: lo que hace y lo que dice que ha hecho.
+Hay cuatro sitios donde un proyecto .NET puede decir que no, y los ordeno por quién puede quitar la barrera. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. El harness lo controla quien gestiona la configuración gestionada, y eso queda fuera del alcance del agente.
 
 ## kerb
 
-▶ Nivel 1: un bordillo. Es bajo, pero devuelve la rueda a la carretera.
-[click] ▶ Nivel 2: una valla de madera. Aguanta más.
+▶ Primera etapa, el commit. Un bordillo: devuelve la rueda a la carretera, pero se pasa por encima.
 
-## commit-ci
+## commit
 
-[click] En el commit: formato, lint sin warnings, commitlint, detección de secretos. Es lo más fácil para empezar.
-[click] En CI: tests, validación de arquitectura, conformidad con la spec y checks obligatorios con protección de rama.
+Estos son los hooks de husky que tenemos en ds-connect. En el pre-commit, CSharpier formatea los .cs que están en stage y lint-staged hace lo mismo en el frontend. En el commit-msg, commitlint valida el mensaje. Es lo más barato de montar y lo más fácil de saltar: al agente le basta con añadir --no-verify. Lo cerramos en la última etapa.
 
-## adoption-console
+## fence
 
-Un ejemplo de CI hecho en casa. En esta app un button a pelo está prohibido: se usa el del design system. Un script de veinte líneas recorre las plantillas y, si encuentra uno, sale con código 1 y CI se pone en rojo. La excepción existe, pero hay que marcarla a propósito. Este script empezó siendo un documento.
-
-## steel
-
-▶ Nivel 3: la bionda, la build. Aquí es donde nuestras builds de .NET pueden dar mucho más de lo que les pedimos.
+▶ Segunda etapa, la build. Una valla.
 
 ## build
 
-Tres cosas que se pueden activar mañana. TreatWarningsAsErrors: el warning blando de antes ahora para la build. Un analizador de Roslyn con severidad error, que rompe la build si un módulo cruza la frontera de otro. Y tests de arquitectura con NetArchTest, que no esperan a la revisión.
+Tres líneas que se pueden activar mañana. TreatWarningsAsErrors en el Directory.Build.props de src convierte cualquier warning en un fallo de build. MOD002 es un analizador de Roslyn que escribimos nosotros y que prohíbe referencias entre módulos; está en error. CA1848 la dejo en warning a propósito, porque no todo tiene que ser duro.
 
 ## build-console
 
-Un paso más: un target de MSBuild que se ejecuta antes de resolver las referencias entre proyectos.
-[click] Si un módulo referencia la infraestructura de otro, la build falla antes de compilar una sola línea.
+Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. Este target corre antes de resolver las referencias entre proyectos. Saca el nombre del módulo del nombre del proyecto y falla si algún ProjectReference apunta a un proyecto de otro módulo.
+[click] Esta es la salida real con un proyecto de ejemplo que está en el repo de la charla. Orders.Api referencia a Billing.Infrastructure y la build falla con el mensaje que hemos escrito, antes de compilar una línea. Como está en Directory.Build.targets, se aplica a todos los proyectos sin tocar ninguno.
+
+## steel
+
+▶ Tercera etapa, CI. Barrera metálica.
+
+## arch-test
+
+¿Quién tenía que haber parado el controlador del principio? Esto. Es un test con NetArchTest: los tipos del namespace de controladores no pueden depender de Microsoft.EntityFrameworkCore.
+[click] Y esta es la salida real de dotnet test contra el OrdersController del principio. Nombra la clase que rompe la regla. Corre en CI como check obligatorio sobre una rama protegida, así que el agente no puede desactivarlo desde su máquina.
 
 ## police
 
-▶ Nivel 4: el harness del agente. Aquí no paramos el código, paramos al agente. El policía no discute: el coche se para.
+▶ Última etapa, el harness del agente. Aquí paramos al agente antes de que toque el código.
 
-## agent
+## deny
 
-Esto es lo que imponemos en el harness.
-[click] Frescura: una verificación solo vale para el árbol exacto que se verificó. Si algo cambia, se vuelve a verificar.
-[click] Veredictos honestos: un comando que falla no puede parecer que pasa. Lo vemos ahora en código.
-[click] Límite de trabajo en curso: en el límite, el agente no puede empezar nada nuevo.
-[click] Puerta de integración: el trabajo sin terminar no se puede integrar.
+Lo más duro es no tener el permiso. En la configuración de Claude Code se puede denegar un comando, y el bordillo del commit, el --no-verify, se cierra aquí. Os aviso de lo que dice la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
 
 ## agent-hook
 
-Un hook PreToolUse de Claude Code. Se ejecuta antes de cada comando del agente. Si el agente lanza los tests a través de una tubería que esconde el código de salida, el hook sale con código 2.
-[click] Con código 2 el comando no se ejecuta y el agente lee el motivo. Copilot y otros harness también tienen hooks.
+Un hook PreToolUse va más fino. Claude Code lo ejecuta antes de cada comando y le pasa el comando por la entrada estándar. Este mira si el agente lanza los tests a través de una tubería sin pipefail. Si es así, sale con código 2: el comando no se ejecuta y el agente lee el motivo por stderr. Copilot tiene también un hook preToolUse que puede denegar.
 
 ## agent-console
 
-Así se ve. El agente lanza dotnet test con un tail y el hook lo bloquea.
-[click] La forma permitida usa pipefail, y entonces el veredicto lo da el propio test. Sin el hook, un rojo puede salir en verde y el agente te dice tan tranquilo que todo pasa.
+Este es el problema que ataca. Con una tubería, el código de salida que ve el agente es el de tail. El agente ve las últimas cinco líneas, ve que el comando ha salido con cero y te dice que todo pasa, y lo que ve es verdad.
+[click] Con pipefail, el código de salida lo dan los tests y el hook lo deja pasar. En PowerShell no hay pipefail: miráis $LASTEXITCODE justo después de dotnet test, sin tubería.
 
-## philosophy
+## gaming
 
-La idea detrás de la etapa 4.
-[click] Una regla que el agente no puede suspender no protege nada.
-[click] Que el agente colabore no demuestra nada.
-[click] Impón los límites y las pruebas. Las preferencias, déjalas como guía.
+Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar la barrera, lo toma. Estas son las cuatro formas que más vemos [confirmar cuáles habéis visto de verdad en ds-connect].
+[click] Suprimir el analizador con un pragma. Contra eso, un check en CI que rechaza supresiones nuevas sin justificación.
+[click] Marcar el test como flaky y saltárselo. CODEOWNERS en la carpeta de tests, para que ese cambio necesite a una persona.
+[click] Cambiar el propio test de arquitectura para que pase. Lo mismo: alguien revisa el diff de los tests.
+[click] Y esconder el código de salida, que es lo que hemos visto con el hook. Hay un coste en todo esto: cada falso positivo enseña a todo el mundo, agente incluido, a saltarse la barrera. Por eso prefiero pocas barreras y que acierten. Y cuando el agente diga «tests en verde», id a mirar el código de salida.
 
 ## black-spot
 
-▶ Otra vez al barranco, en la misma curva. En carretera esto tiene nombre: punto negro.
-[click] ▶ Y ahí es donde la autoridad de carreteras deja de pintar y pone bionda.
+▶ La misma curva, otra vez fuera.
+[click] ▶ Y ahí ponen la barrera. En carretera a esto lo llaman punto negro: el sitio donde la gente se sale una y otra vez, y donde por fin alguien pone barrera.
+
+## ladder
+
+¿Hasta dónde endurecer? Tomo la regla del principio y la subo de peldaño en peldaño.
+[click] Recordada: está en AGENTS.md. El agente la lee y la cumple casi siempre.
+[click] Avisada: un analizador en warning. Sale en la build, pero la build sigue.
+[click] Detectada: el test de arquitectura en CI. El cambio no entra en main.
+[click] Imposible: en Orders.Infrastructure la referencia a EF Core lleva PrivateAssets compile. Orders.Api sigue usando el repositorio, pero ya no puede ver EF Core, y el controlador del principio da error CS0234 al compilar. Lo he probado en el proyecto de ejemplo. Subir un peldaño cuesta, así que lo subo cuando la regla se rompe una y otra vez en el mismo sitio.
 
 ## takeaway
 
-Cada guardarraíl blando es uno duro que nadie ha escrito todavía.
-[click] ¿Por cuál empezar? Por el que se rompe una y otra vez en el mismo sitio.
-[click] Y con agentes, pedírselo no basta: oblígales, y comprueba lo que dicen que han hecho.
+Esta frase la escribí para la primera versión de esta charla. Nuestro script de validación del design system empezó siendo un documento, y los analizadores MOD00x empezaron siendo una convención en el .editorconfig.
+[click] ¿Por cuál empezar? Por el que se rompe siempre en la misma curva. Lo tenéis en vuestro historial de PR: buscad el comentario de review que más veces habéis escrito.
 
 ## contact
 
-▶ Fin del viaje: el coche aparca en el mirador. Gracias. Preguntas, batallitas, y vuestro próximo candidato de blando a duro.
+▶ Gracias. Os dejo una pregunta para el turno de preguntas: ¿cuál es vuestro próximo punto negro?
+
+---
+
+## Pendiente de confirmar
+
+- `title`: desde cuándo trabajamos con agentes en ds-connect y qué parte del código escriben.
+- `title`: si Andoni llega, cómo nos repartimos (las notas están escritas para una sola voz).
+- `soft-code`: que el caso de `OrdersController` y el `GetById` que faltaba es real, y en qué contexto pasó.
+- `soft-practice`: cuántos warnings tiene la build de ds-connect, o quitar la frase.
+- `gaming`: cuáles de las cuatro formas de saltarse lo duro hemos visto de verdad.
+- `takeaway`: que el nombre `validate-design-system.sh` y la historia de los MOD00x se pueden contar en público.
