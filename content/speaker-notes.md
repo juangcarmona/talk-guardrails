@@ -94,7 +94,7 @@ Soft guardrails are still useful. They are what the agent reads before acting, a
 
 ## surfaces
 
-A .NET project has four barriers, and I order them by who can remove each one. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
+A .NET project has four barriers, and I order them by who can remove each one. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin; without one, as we'll see in ds-connect, red only warns. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
 
 ## kerb
 
@@ -156,8 +156,9 @@ One for CI that isn't a test. You change the EF Core model and forget the migrat
 
 ## lint-ci
 
-And in CI we run all of it again: CSharpier, ESLint with zero warnings allowed, and the design-system script.
-[click] It's the same as the commit hooks. The difference is who can remove it: --no-verify skips the hook locally, but it meets it again here. [confirm: in ds-connect main has no branch protection with required checks, ADR-0009 says so; a red check doesn't block the merge on its own]
+And in CI we run all of it again: CSharpier, not on screen, ESLint with zero warnings allowed, and the design-system script.
+[click] It's the same as the commit hooks. The difference is who can remove it: --no-verify skips the hook locally, but it meets it again here.
+[click] And here I have to confess something. In ds-connect, main has no required checks: it's a private repo on the free plan and GitHub won't let us, ADR-0009 says so itself. So this CI warns in red, but doesn't block the merge. It's a barrier painted red. If you want it for real, a protected branch with required checks is what turns this red into a no.
 
 ## openspec
 

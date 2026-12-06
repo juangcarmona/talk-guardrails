@@ -98,7 +98,7 @@ Lo blando no sobra. Es lo que el agente lee antes de actuar, y hay cosas que sol
 
 ## surfaces
 
-Un proyecto .NET tiene cuatro barreras, y las ordeno por quién puede quitar cada una. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. La cuarta ya no está en la carretera, está dentro del coche: limita lo que puede hacer el conductor, y la controla quien gestiona la configuración gestionada, fuera del alcance del agente.
+Un proyecto .NET tiene cuatro barreras, y las ordeno por quién puede quitar cada una. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin; sin rama protegida, como veremos en ds-connect, el rojo solo avisa. La cuarta ya no está en la carretera, está dentro del coche: limita lo que puede hacer el conductor, y la controla quien gestiona la configuración gestionada, fuera del alcance del agente.
 
 ## kerb
 
@@ -160,8 +160,9 @@ Uno de CI que no es un test. Cambiáis el modelo de EF Core y os olvidáis de la
 
 ## lint-ci
 
-Y en CI lo volvemos a pasar todo: CSharpier, ESLint con cero warnings permitidos, y el script del sistema de diseño.
-[click] Es lo mismo que los hooks del commit. La diferencia es quién lo puede quitar: el --no-verify se salta el hook en local, pero aquí se lo vuelve a encontrar. [confirmar: en ds-connect main no tiene branch protection con checks obligatorios, lo dice el ADR-0009; un check rojo no impide el merge por sí solo]
+Y en CI lo volvemos a pasar todo: CSharpier, que no está en pantalla, ESLint con cero warnings permitidos, y el script del sistema de diseño.
+[click] Es lo mismo que los hooks del commit. La diferencia es quién lo puede quitar: el --no-verify se salta el hook en local, pero aquí se lo vuelve a encontrar.
+[click] Y aquí os tengo que confesar algo. En ds-connect, main no tiene checks obligatorios: es un repo privado en el plan gratuito y GitHub no nos deja, lo pone el propio ADR-0009. Así que este CI avisa en rojo, pero no impide el merge. Es una barrera pintada de rojo. Si la queréis de verdad, la rama protegida con checks obligatorios es lo que convierte este rojo en un no.
 
 ## openspec
 
@@ -245,7 +246,6 @@ Esta frase la escribí para la primera versión de esta charla. Nuestro script d
 - `soft-practice`: cuántos warnings tiene la build de ds-connect, o quitar la frase.
 - `nullable`: si un agente ha usado el `!` para pasar la build en ds-connect.
 - `migrations`: si a un agente se le ha olvidado una migración en ds-connect.
-- `lint-ci`: main no tiene branch protection con checks obligatorios (ADR-0009). Decidir si se dice en voz alta o se activa antes de la charla; la tabla de `surfaces` dice que CI solo lo quita un admin.
 - `soft-practice`: en ds-connect, CA1848 en warning sí rompe la build por `TreatWarningsAsErrors`. La fila vale como ejemplo genérico, no como ds-connect.
 - `gaming`: cuáles de las cuatro formas de saltarse lo duro hemos visto de verdad.
 - `takeaway`: que el nombre `validate-design-system.sh` y la historia de los MOD00x se pueden contar en público.

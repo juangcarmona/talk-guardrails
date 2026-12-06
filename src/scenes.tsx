@@ -491,18 +491,17 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'lint-ci', act: 3, kind: 'slide', title: ['3-3 · Lint, again, in CI', '3-3 · El lint, otra vez, en CI'], steps: 1, layout: 'full',
+    id: 'lint-ci', act: 3, kind: 'slide', title: ['3-3 · Lint, again, in CI', '3-3 · El lint, otra vez, en CI'], steps: 2, layout: 'full',
     content: t => <>
       <h2>{t('3-3 · Lint, again, in CI', '3-3 · El lint, otra vez, en CI')}</h2>
-      <Code lang="yaml" file={t('.github/workflows/lint.yml (excerpt)', '.github/workflows/lint.yml (fragmento)')} mark={[4, 6]} lines={[
-        '- name: CSharpier check',
-        '  run: dotnet csharpier check .',
+      <Code lang="yaml" file={t('.github/workflows/lint.yml (excerpt)', '.github/workflows/lint.yml (fragmento)')} mark={[2, 4]} lines={[
         '- name: ESLint check',
         '  run: npx eslint . --max-warnings=0',
         '- name: Design-system adherence and token-drift check',
         '  run: bash .claude/skills/ds-connect-design/scripts/validate-design-system.sh',
       ]} />
-      <At at={1}><p className="lead">{t('The same as the hooks, run again on the PR: whoever skipped them with --no-verify meets them here.', 'Lo mismo que los hooks, otra vez en el PR: quien se los saltó con --no-verify se los encuentra aquí.')}</p></At>
+      <At at={1}><p className="lead">{t('The hooks again, on the PR: --no-verify doesn’t skip this.', 'Los hooks, otra vez en el PR: --no-verify no se salta esto.')}</p></At>
+      <At at={2}><p className="lead amber">{t('In ds-connect, main has no required checks: red warns, but doesn’t stop the merge.', 'En ds-connect, main no tiene checks obligatorios: el rojo avisa, pero no para el merge.')}</p></At>
     </>,
   },
   {
