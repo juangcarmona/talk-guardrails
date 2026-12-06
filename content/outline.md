@@ -2,7 +2,7 @@
 
 Scene by scene. It started from the first version of the deck: `presentations` commit `56b7388` (2026-09-22), the version given at the DevEx Chapter Roundtable. On-screen wording stays close to verbatim; the Spanish is a translation of it. **Source** is the page in `talks/soft-and-hard-guardrails/deck/pages/` at that commit. Status: *content* (original text restored, drawing still to come) or *designed*.
 
-## NetCoreConf Barcelona 2026 (32 sheets, 40 minutes)
+## NetCoreConf Barcelona 2026 (31 sheets, 40 minutes)
 
 The road no longer moves under every sheet. A scene (▶) is a short scripted moment on the road with one arcade caption; it plays once and holds its last frame. A slide keeps the road still behind it, blurred and darkened, where the previous scene left it. Each scene's script is its `shot` in `src/scenes.tsx`: form, lorries and `end` (`crash` holds on GAME OVER, `pass` a beat after the lorry, `halt` when the car stops, or a number of seconds).
 
@@ -18,30 +18,29 @@ Timing: opening to 3:00, Stage 1 to 13:00, Stage 2 to 18:00, Stage 3 to 34:00, S
 | 06 | `paint-scene` | ▶ | 1 | `paint`, a close pass we survive |
 | 07 | `barrier-scene` | ▶ | 1 | `barrier`, a scrape, back on the road |
 | 08 | `two-kinds` | slide | 1 | Soft and hard: where the rule lives |
-| 09 | `determinism` | slide | 1 | Same change ten times; "9 of 10" labelled as an example |
-| 10 | `evidence` | slide | 1 | −5.6 % (McMillan 2026) and 80 / 1,000 (Thinking Machines 2025), with sources |
-| 11 | `two-axes` | slide | 1 | 2×2: guides/blocks × deterministic/model; AI reviewer as the odd cell (Böckeler 2026) |
+| 09 | `determinism` | slide | 1 | Same change ten times: neutral marks, one red mark that reaches production (an example); 1 vs 0 reach production |
+| 10 | `evidence` | slide | 1 | −5.6 % lower odds per function written (McMillan 2026) and 80 different answers in 1,000 (Thinking Machines 2025), with sources |
+| 11 | `two-axes` | slide | 1 | "Blocking is not the same as being deterministic": 2×2, AI reviewer as the odd cell (Böckeler 2026) |
 | 12 | `thesis` | slide | 1 | "If the rule matters, make it executable." |
-| 13 | `soft-examples` | slide | 2 | Instructions, ADRs, CA1848 as warning, prompts and skills |
-| 14 | `soft-practice` | slide | 2 | Who checks each rule; "Nobody" in red |
-| 15 | `good-paint` | slide | 2 | Preferences, the repo's tools, checkable rules |
-| 16 | `surfaces` | slide | 3 | Commit, Build, CI, Harness and who can remove each |
-| 17 | `kerb` | ▶ | 3 | `stones`, a scrape |
-| 18 | `commit` | slide | 3 | Real `.husky` hooks from ds-connect; skipped with `--no-verify` |
-| 19 | `fence` | ▶ | 3 | `logs`, a scrape |
-| 20 | `build` | slide | 3 | `TreatWarningsAsErrors`, `MOD002` error, `CA1848` warning |
-| 21 | `build-console` | slide | 3 | MSBuild reference guard (excerpt) and real `dotnet build` output |
-| 22 | `steel` | ▶ | 3 | `barrier`, a scrape |
-| 23 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |
-| 24 | `in-car` | ▶ | 3 | `paint`, lorry; the car drifts, the dashboard warning lamp lights and the car corrects itself (`assist`) |
-| 25 | `deny` | slide | 3 | `permissions.deny` in `.claude/settings.json`, the docs' caveat, OWASP LLM06 |
-| 26 | `agent-hook` | slide | 3 | PreToolUse hook that blocks piped test runs without pipefail |
-| 27 | `agent-console` | slide | 3 | Real hook output: exit 2, then exit 0 with pipefail |
-| 28 | `gaming` | slide | 3 | Four ways an agent gets round hard rules, each with its countermeasure |
-| 29 | `black-spot` | ▶ | 4 | `paint` and over the edge, then `steel` and a scrape |
-| 30 | `ladder` | slide | 4 | Remembered, warned, detected, impossible (`PrivateAssets="compile"`) |
-| 31 | `takeaway` | slide | 4 | "Every soft guardrail is a hard one nobody has written yet" |
-| 32 | `contact` | ▶ | — | `mirador`, CONTINUE?, QR and email |
+| 13 | `soft-practice` | slide | 2 | Who checks each rule; "Nobody" in red |
+| 14 | `good-paint` | slide | 2 | Preferences, the repo's tools, checkable rules |
+| 15 | `surfaces` | slide | 3 | Commit, Build, CI, In the car: what each stops and who can remove it |
+| 16 | `kerb` | ▶ | 3 | `stones`, a scrape |
+| 17 | `commit` | slide | 3 | Real `.husky` hooks from ds-connect; skipped with `--no-verify` |
+| 18 | `fence` | ▶ | 3 | `logs`, a scrape |
+| 19 | `build` | slide | 3 | `TreatWarningsAsErrors`, `MOD002` error, `CA1848` warning |
+| 20 | `build-console` | slide | 3 | The `<Error/>` of the MSBuild reference guard, then the real `dotnet build` output (the ItemGroup is in the notes) |
+| 21 | `steel` | ▶ | 3 | `barrier`, a scrape |
+| 22 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |
+| 23 | `in-car` | ▶ | 3 | `paint`, lorry; the car drifts, a large warning lamp with BLOQUEADO lights and the car corrects itself (`assist`) |
+| 24 | `deny` | slide | 3 | The limiter: the two `permissions.deny` rules, large; the docs' caveat in a small line; OWASP LLM06 |
+| 25 | `agent-hook` | slide | 3 | PreToolUse hook that blocks piped test runs without pipefail |
+| 26 | `agent-console` | slide | 3 | Real hook output under BLOCKED and ALLOWED headers; the agent reads the message and retries |
+| 27 | `gaming` | slide | 3 | Four ways an agent gets round hard rules, each with its countermeasure |
+| 28 | `black-spot` | ▶ | 4 | `paint` and over the edge, then `steel` and a scrape |
+| 29 | `ladder` | slide | 4 | Remembered, warned, detected, impossible (`PrivateAssets="compile"`), blue to amber to red |
+| 30 | `takeaway` | slide | 4 | "Every soft guardrail is a hard one nobody has written yet" |
+| 31 | `contact` | ▶ | — | `mirador`, CONTINUE?, QR and email |
 
 Speaker notes: `content/speaker-notes.es.md` (main) and `speaker-notes.md`.
 
@@ -58,3 +57,5 @@ Every snippet and console output on screen was run for real. Sources and outputs
 - Claude Code docs, permissions: deny syntax `Bash(git push --force *)`; a deny rule is not a security boundary; managed settings override everything. https://code.claude.com/docs/en/permissions
 - OWASP Top 10 for LLM Applications 2025, LLM06 Excessive Agency. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
 - GitHub Copilot hooks reference: `preToolUse` can deny. https://docs.github.com/en/copilot/reference/hooks-reference
+
+Readability pass (6 December 2026): line highlights in code are amber, red only means hard; code at 32 px; secondary grey `#c4cad4`; scene captions without "Stage n"; the audience footer shows only `PK nn / 31`, the id and the clock are in the presenter window.

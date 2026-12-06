@@ -7,7 +7,7 @@
   --sky: #0b1220;
   --surface: #15181d;
   --ink: #eef0f2;
-  --muted: #9aa1ab;
+  --muted: #c4cad4;
   --line: #2c313a;
   --paint: #eef0f2;
   --soft: #5b8cff;
@@ -398,3 +398,41 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .stack .runs-card { gap: 18px; padding: 30px 34px; }
 .closing .eyebrow.continue { font: 800 72px var(--mono); letter-spacing: .08em; color: var(--amber); text-shadow: 0 0 24px var(--amber); }
 .scene > .code + .code { margin-top: -6px; }
+
+/* Readability pass (NetCoreConf 2026): red only means hard; line highlights are amber */
+.code .term-line.hit { background: color-mix(in srgb, var(--amber) 16%, transparent); border-left-color: var(--amber); }
+.code pre { font-size: 32px; }
+.code figcaption { font-size: 22px; }
+.stack-code .code pre { font-size: 30px; }
+.code.big pre { font-size: 44px; padding: 28px 0; }
+.code.blocked figcaption { color: #fff; background: color-mix(in srgb, var(--hard) 55%, transparent); letter-spacing: .06em; }
+.code.allowed figcaption { color: #0b0c10; background: #4ec98a; letter-spacing: .06em; }
+.code.blocked .dot, .code.allowed .dot { background: #fff; }
+.small-note { margin: 0; font-size: 28px; color: var(--muted); }
+.small-note code { color: #ffcb6b; }
+
+/* Wider and bigger left-column slides */
+.sheet[data-layout='left'] .scene:has(.stack), .sheet[data-layout='left'] .scene:has(.signs) { width: 1200px; }
+.sheet[data-layout='left'] .scene:has(.stack-code) { width: 1200px; }
+.stack .kind-card b { font-size: 46px; }
+.stack .kind-card > span:nth-of-type(2) { font-size: 34px; }
+.chips i { font-size: 28px; padding: 6px 18px; }
+.stack .runs-card b { font-size: 42px; }
+.stack .runs i { height: 64px; font-size: 30px; }
+.sheet[data-layout='left'] .scene:has(.signs) .sign-row b, .sign-row b { font-size: 40px; }
+.sheet[data-layout='left'] .scene:has(.signs) .sign-row span, .sign-row span { font-size: 32px; color: #c4cad4; }
+
+/* The same change ten times: neutral marks, one red one that reaches production */
+.runs i.ok { background: rgb(255 255 255 / 8%); color: #c4cad4; }
+.runs i.miss { position: relative; }
+.runs i.miss small { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 22px var(--mono); color: #ff7d8d; text-transform: uppercase; letter-spacing: .06em; }
+.runs:has(.miss) { margin-bottom: 34px; }
+.runs-card .score { font-size: 30px; }
+
+/* The ladder climbs: blue, amber, red */
+.sign-row.soft { --c: var(--soft); }
+.sign-row.amber { --c: var(--amber); }
+.sign-row.hard { --c: var(--hard); }
+
+/* Figures: the source can stay small, the claim can't */
+.figure p { font-size: 38px; }

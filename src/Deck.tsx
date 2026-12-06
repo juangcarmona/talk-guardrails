@@ -92,23 +92,11 @@ export function useLang() {
   return [lang, choose] as const
 }
 
-/** Whole minutes since the page loaded, like the clock in Software Engineering 2.0 and Aligned. */
-function useMinutes() {
-  const [start] = useState(() => performance.now())
-  const [minutes, setMinutes] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => setMinutes(Math.floor((performance.now() - start) / 60000)), 5000)
-    return () => clearInterval(timer)
-  }, [start])
-  return minutes
-}
-
 export function Deck() {
   const sheet = useRef<HTMLDivElement>(null)
   const { position, go, ref } = usePosition({ broadcast: true, transitions: true })
   const [blackout, setBlackout] = useState(false)
   const [lang, setLang] = useLang()
-  const minutes = useMinutes()
   useFit(sheet)
 
   const [fullscreen, setFullscreen] = useState(false)
@@ -142,7 +130,7 @@ export function Deck() {
     if ((event.target as Element).closest('a, button, [data-hover]')) return
     go(event.clientX < innerWidth / 3 ? previous(ref.current) : next(ref.current))
   }}>
-    <div className="fit" ref={sheet}><Stage index={position.index} step={position.step} lang={lang} minutes={minutes} onLang={setLang} /></div>
+    <div className="fit" ref={sheet}><Stage index={position.index} step={position.step} lang={lang} onLang={setLang} /></div>
     {!fullscreen && <button type="button" className="fs-button" onClick={toggleFullscreen} aria-label="Pantalla completa (F)">⛶ F</button>}
     {blackout && <div className="blackout" />}
     <p className="visually-hidden" role="status" aria-live="polite">{position.index + 1} / {scenes.length} · {translator(lang)(...scenes[position.index].title)}</p>

@@ -117,6 +117,8 @@ function project(v: View, u: number, z: number, h: number) {
 const moonOf = (dusk: number) => smooth((dusk - .45) / .45)
 const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c) }
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
+/** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
+const ASSIST_AT = 19
 function flinch(d: number) {
   if (d > 34) return 0
   if (d > 7) return smooth((34 - d) / 27)
@@ -329,7 +331,11 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   swerve = hero.lorry ? flinch(hero.lorry.z - Z_MIN) * show * Math.min(1, f.speed / 3) : 0
   extreme = hero.lorry?.outcome === 'scrape'
   // Stage 4, inside the car: it starts to drift, a warning lamp lights and the car corrects itself.
-  if (hero.lorry?.outcome === 'assist') swerve *= .3
+  if (hero.lorry?.outcome === 'assist') {
+    // We drift towards the edge as the lorry comes; when the lamp lights the car pulls itself back in.
+    const d = hero.lorry.z - Z_MIN
+    swerve *= d > ASSIST_AT ? 1 : Math.max(.1, (d - 8) / (ASSIST_AT - 8))
+  }
   if (hero.lorry?.outcome === 'crash') drift = .7
   // Lean towards the drop and shudder on the rumble of the edge; zoom a touch so the corners stay covered.
   const amp = (2 + 7 * swerve) * swerve
@@ -885,6 +891,7 @@ function drawHud(ctx: CanvasRenderingContext2D, hud: Hud, alpha: number) {
   ctx.fillStyle = color.amber; ctx.font = `800 ${Math.round(tr * .2)}px ${mono}`
   ctx.fillText(String(hud.gear + 1), tx, ty + tr * .305)
   drawLamp(ctx, 1420, 930, hud.warn ?? 0)
+  drawAlarm(ctx, 640, 560, hud.warn ?? 0)
   ctx.restore()
 }
 
@@ -905,6 +912,28 @@ function drawLamp(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: num
   ctx.beginPath(); ctx.moveTo(cx, cy - r * .62); ctx.lineTo(cx + r * .66, cy + r * .5); ctx.lineTo(cx - r * .66, cy + r * .5); ctx.closePath(); ctx.stroke()
   ctx.font = `800 ${Math.round(r * .7)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillText('!', cx, cy + r * .1)
+  ctx.restore()
+}
+
+/** The same lamp, big over the road while it is lit, with BLOCKED under it. */
+function drawAlarm(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: number) {
+  if (on <= .01) return
+  const k = .85 + .15 * Math.min(1, on * 1.4), r = 120 * k
+  ctx.save()
+  ctx.globalAlpha = Math.min(1, on * 1.5)
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2)
+  g.addColorStop(0, 'rgb(255 50 50 / .45)'); g.addColorStop(1, 'rgb(255 40 40 / 0)')
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = 'rgb(20 4 6 / .82)'
+  ctx.beginPath(); ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 28); ctx.fill()
+  ctx.strokeStyle = color.hard; ctx.lineWidth = 6; ctx.stroke()
+  ctx.shadowColor = 'rgb(255 60 60)'; ctx.shadowBlur = 30
+  ctx.strokeStyle = '#ff4a4a'; ctx.fillStyle = '#ff4a4a'; ctx.lineWidth = 14; ctx.lineJoin = 'round'
+  ctx.beginPath(); ctx.moveTo(cx, cy - r * .66); ctx.lineTo(cx + r * .7, cy + r * .52); ctx.lineTo(cx - r * .7, cy + r * .52); ctx.closePath(); ctx.stroke()
+  ctx.font = `900 ${Math.round(r * .78)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText('!', cx, cy + r * .1)
+  ctx.font = `800 52px ui-monospace, Menlo, Consolas, monospace`; ctx.textBaseline = 'top'
+  ctx.fillText(document.documentElement.lang === 'en' ? 'BLOCKED' : 'BLOQUEADO', cx, cy + r + 26)
   ctx.restore()
 }
 
@@ -1533,6 +1562,7 @@ export class RoadField {
     this.end = end
     this.frozen = false
     this.passedAt = -1
+    this.warn = 0
     this.sheetAt = this.clock
     this.fired = 0
   }
@@ -1759,8 +1789,8 @@ export class RoadField {
   private script(dt: number) {
     // Oncoming at its own 7 m/s plus ours.
     const closing = this.kmh / 3.6 * WORLD + 7
-    const alarm = this.lorry?.outcome === 'assist' && flinch(this.lorry.z - Z_MIN) > .15
-    this.warn = alarm ? Math.min(1, this.warn + dt * 6) : Math.max(0, this.warn - dt * .08)
+    const alarm = this.lorry?.outcome === 'assist' && this.lorry.z - Z_MIN < ASSIST_AT && this.lorry.z - Z_MIN > -30
+    this.warn = alarm ? Math.min(1, this.warn + dt * 8) : Math.max(0, this.warn - dt * .05)
     if (this.lorry) {
       this.lorry.z -= dt * closing
       if (this.lorry.z < -60) this.lorry = null

@@ -41,13 +41,13 @@ Naming them. I tell them apart by where the rule lives: in a file somebody reads
 ## determinism
 
 With agents this difference weighs more. Imagine asking for the same change ten times.
-[click] With the rule in AGENTS.md, the agent gets it right almost every time. I made up the nine out of ten for the slide; that's why it says "example". What you don't know is which attempt fails, and that one can be the one that reaches main.
-[click] The architecture test fails all ten times someone adds the dependency. It doesn't care who wrote the code or how many times they try.
+[click] With the rule in AGENTS.md, the agent gets it right almost every time. I made up the one that gets through for the slide; that's why it says "example". What you don't know is which attempt fails, and that's the one that reaches production.
+[click] The architecture test stops the change all ten times, so none gets through. It doesn't care who wrote the code or how many times they try.
 
 ## evidence
 
-This has been measured. A study this year ran 1,650 Claude Code sessions with a trivial instruction in CLAUDE.md: put an annotation at the start of every function. The more functions the agent generates in the session, the less it follows it: 5.6% lower odds for each one. The effect isn't linear and the author found it in post-hoc analysis, so I take it as a signal. In the study, file size, rule position, conflicts between rules and project architecture had no measurable effect: writing a better AGENTS.md doesn't fix this.
-[click] The second one is from Thinking Machines. They sent the same prompt a thousand times to Qwen3-235B at temperature zero and got 80 different answers. All thousand match up to token 102 and split at token 103. The cause is the batch size on the server, which changes with load: the answer you get depends on who you're sharing the GPU with.
+This has been measured. A study this year ran 1,650 Claude Code sessions with a trivial instruction in CLAUDE.md, which is Claude Code's AGENTS.md: put an annotation at the start of every function. The more functions the agent writes in the session, the less it follows it: 5.6% lower odds for each one. The effect isn't linear and the author found it in post-hoc analysis, so I take it as a signal. In the study, file size, rule position, conflicts between rules and project architecture had no measurable effect: writing a better AGENTS.md doesn't fix this.
+[click] The second one is from Thinking Machines. They sent the same prompt a thousand times to Qwen3-235B at temperature zero and got 80 answers that differed from each other. All thousand match up to token 102 and split at token 103. The cause is the batch size on the server, which changes with load: the answer you get depends on who you're sharing the GPU with.
 
 ## two-axes
 
@@ -61,17 +61,9 @@ So I separate two things: whether a control blocks or only guides, and whether i
 
 If the rule matters, make it executable. The rest of the talk is about where to make it executable in a .NET project, and what an agent does to get round it.
 
-## soft-examples
-
-This is the soft stuff almost all of us have in a .NET repo.
-[click] Repository instructions. Each tool has its own file and the agent reads it at the start.
-[click] ADRs and specs. They record what was decided and why, and nothing checks that it still holds.
-[click] Rules set to warning. CA1848 asks you to use LoggerMessage so you don't pay for log formatting; in our .editorconfig it's a warning, it shows up yellow and the build carries on.
-[click] Prompts and skills, which the agent loads when it thinks it needs them. If it doesn't think so, it doesn't load them.
-
 ## soft-practice
 
-For each rule, the question I ask is who checks it. Nobody checks the DbContext one. The ADR one, the reviewer, if they remember the ADR exists. CA1848 as a warning, nobody, because nobody looks at one warning among four hundred [confirm how many warnings the ds-connect build has].
+This is the soft stuff almost all of us have in a .NET repo, and for each rule the question I ask is who checks it. Nobody checks the DbContext one. The ADR one, the reviewer, if they remember the ADR exists. CA1848 asks you to use LoggerMessage so you don't pay for log formatting; as a warning nobody checks it, because nobody looks at one warning among four hundred [confirm how many warnings the ds-connect build has].
 
 ## good-paint
 
@@ -102,7 +94,7 @@ Three lines you can switch on tomorrow. TreatWarningsAsErrors in the Directory.B
 
 ## build-console
 
-If you don't want to write an analyzer, MSBuild already lets you do something similar. This target runs before project references are resolved. It takes the module name from the project name and fails if any ProjectReference points at another module's project.
+If you don't want to write an analyzer, MSBuild already lets you do something similar. On screen is only the end of a target that runs before project references are resolved. Before this Error, an ItemGroup takes the module name from the project name and keeps the ProjectReferences that point at another module; if there are any, the build fails. The full target is in the talk's repo.
 [click] This is the real output from a sample project in the talk's repo. Orders.Api references Billing.Infrastructure and the build fails with the message we wrote, before compiling a single line. Because it lives in Directory.Build.targets, it applies to every project without touching any of them.
 
 ## steel
@@ -120,11 +112,11 @@ Who should have stopped the controller from the start? This. It's a NetArchTest 
 
 ## deny
 
-The first thing in the car is the limiter: the pedal won't go past a certain point, however hard you press. In Claude Code that's a deny rule, and the commit kerb, --no-verify, gets closed here. A warning from the docs themselves: a deny rule matches the command text and isn't a security boundary. git -C . push gets past it, and so does git commit -n. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
+The first thing in the car is the limiter: the pedal won't go past a certain point, however hard you press. In Claude Code that's a deny rule, and the commit kerb, --no-verify, gets closed here. The line below is the docs' own warning: a deny rule matches the command text and isn't a security boundary. git -C . push gets past it, and so does git commit -n. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
 
 ## agent-hook
 
-The second is a check before every manoeuvre: a PreToolUse hook. Claude Code runs it before every command and passes the command on standard input. This one checks whether the agent runs the tests through a pipe without pipefail. If so, it exits with code 2: the command doesn't run and the agent reads the reason on stderr. Copilot also has a preToolUse hook that can deny.
+The second is a check before every manoeuvre: a PreToolUse hook. Claude Code runs it before every command and passes the command on standard input. This one checks whether the agent runs the tests through a pipe without pipefail. If so, it exits with code 2: the command doesn't run, the agent reads the reason on stderr and tries again with pipefail. Copilot also has a preToolUse hook that can deny.
 
 ## agent-console
 
@@ -147,9 +139,9 @@ An agent optimises for green. If the shortest path goes through switching the ba
 ## ladder
 
 How hard should you go? I take the rule from the start and move it up one rung at a time.
-[click] Remembered: it's in AGENTS.md. The agent reads it and follows it almost every time.
-[click] Warned: an analyzer at warning. It shows up in the build, but the build carries on.
-[click] Detected: the architecture test in CI. The change doesn't reach main.
+[click] Remembered, in blue: it's in AGENTS.md. The agent reads it and follows it almost every time.
+[click] Warned, in amber: an analyzer at warning. It shows up in the build, but the build carries on.
+[click] Detected, now in red: the architecture test in CI. The change doesn't reach main.
 [click] Impossible: in Orders.Infrastructure the EF Core reference has PrivateAssets compile. Orders.Api still uses the repository but can no longer see EF Core, and the controller from the start fails to compile with CS0234. I tried it in the sample project. Moving up a rung costs something, so I do it when the rule keeps breaking in the same place.
 
 ## takeaway

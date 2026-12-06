@@ -45,13 +45,13 @@ Les pongo nombre. Los distingo por dónde vive la regla: en un fichero que algui
 ## determinism
 
 Con agentes esta diferencia pesa más. Imaginad que pedimos el mismo cambio diez veces.
-[click] Con la regla en AGENTS.md, el agente acierta casi siempre. El nueve de diez me lo invento para la pantalla, por eso pone «ejemplo». Lo que no sabéis es en qué intento falla, y ese intento puede ser el que llega a main.
-[click] El test de arquitectura falla las diez veces que alguien mete la dependencia. Le da igual quién haya escrito el código o cuántas veces lo intente.
+[click] Con la regla en AGENTS.md, el agente acierta casi siempre. El que se escapa me lo invento para la pantalla, por eso pone «ejemplo». Lo que no sabéis es en qué intento falla, y ese es el que llega a producción.
+[click] El test de arquitectura para el cambio las diez veces, así que no llega ninguno. Le da igual quién haya escrito el código o cuántas veces lo intente.
 
 ## evidence
 
-Esto ya está medido. Un estudio de este año lanzó 1.650 sesiones de Claude Code con una instrucción trivial en CLAUDE.md: poner una anotación al principio de cada función. Cuantas más funciones genera el agente en la sesión, menos la cumple: un 5,6 % menos de odds por cada una. El efecto no es lineal y los autores lo encontraron analizando a posteriori, así que lo tomo como una señal. En el estudio, el tamaño del fichero, la posición de la regla, los conflictos entre reglas o la arquitectura del proyecto no tuvieron un efecto que se pudiera medir: escribir mejor el AGENTS.md no arregla esto.
-[click] Lo segundo es de Thinking Machines. Mandaron el mismo prompt mil veces a Qwen3-235B con temperatura cero y salieron 80 respuestas distintas. Las mil coinciden hasta el token 102 y se separan en el 103. La causa es el tamaño del lote en el servidor, que cambia con la carga: la respuesta que os da el modelo depende de con quién estéis compartiendo la GPU.
+Esto ya está medido. Un estudio de este año lanzó 1.650 sesiones de Claude Code con una instrucción trivial en CLAUDE.md, que es el AGENTS.md de Claude Code: poner una anotación al principio de cada función. Cuantas más funciones escribe el agente en la sesión, menos la cumple: por cada una, las posibilidades bajan un 5,6 %. Técnicamente son odds, no probabilidad, pero la idea es la misma. El efecto no es lineal y los autores lo encontraron analizando a posteriori, así que lo tomo como una señal. En el estudio, el tamaño del fichero, la posición de la regla, los conflictos entre reglas o la arquitectura del proyecto no tuvieron un efecto que se pudiera medir: escribir mejor el AGENTS.md no arregla esto.
+[click] Lo segundo es de Thinking Machines. Mandaron el mismo prompt mil veces a Qwen3-235B con temperatura cero y salieron 80 respuestas distintas entre sí. Las mil coinciden hasta el token 102 y se separan en el 103. La causa es el tamaño del lote en el servidor, que cambia con la carga: la respuesta que os da el modelo depende de con quién estéis compartiendo la GPU.
 
 ## two-axes
 
@@ -65,17 +65,9 @@ Por eso separo dos cosas: si el control bloquea o solo guía, y si decide siempr
 
 Si la regla importa, hazla ejecutable. Lo que queda de charla trata de dónde hacerla ejecutable en un proyecto .NET y de qué hace un agente para saltársela.
 
-## soft-examples
-
-Esto es lo blando que casi todos tenemos en un repo .NET.
-[click] Las instrucciones del repo. Cada herramienta tiene su fichero y el agente lo lee al empezar.
-[click] Los ADR y las specs. Cuentan qué se decidió y por qué, y nada comprueba que se siga cumpliendo.
-[click] Las reglas en warning. CA1848 pide usar LoggerMessage para no pagar el formateo del log; en nuestro .editorconfig está en warning, sale en amarillo y la build sigue.
-[click] Los prompts y las skills, que el agente carga cuando cree que los necesita. Si no lo cree, no los carga.
-
 ## soft-practice
 
-Para cada regla, la pregunta que me hago es quién la comprueba. La del DbContext no la comprueba nadie. La del ADR, quien revisa, si se acuerda de que existe ese ADR. CA1848 en warning, nadie, porque un warning entre cuatrocientos no lo mira nadie [confirmar cuántos warnings tiene la build de ds-connect].
+Esto es lo blando que casi todos tenemos en un repo .NET, y para cada regla la pregunta que me hago es quién la comprueba. La del DbContext no la comprueba nadie. La del ADR, quien revisa, si se acuerda de que existe ese ADR. CA1848 pide usar LoggerMessage para no pagar el formateo del log; en warning no la comprueba nadie, porque un warning entre cuatrocientos no lo mira nadie [confirmar cuántos warnings tiene la build de ds-connect].
 
 ## good-paint
 
@@ -106,7 +98,7 @@ Tres líneas que se pueden activar mañana. TreatWarningsAsErrors en el Director
 
 ## build-console
 
-Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. Este target corre antes de resolver las referencias entre proyectos. Saca el nombre del módulo del nombre del proyecto y falla si algún ProjectReference apunta a un proyecto de otro módulo.
+Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. En pantalla está solo el final de un target que corre antes de resolver las referencias entre proyectos. Antes de este Error, un ItemGroup saca el nombre del módulo del nombre del proyecto y se queda con los ProjectReference que apuntan a otro módulo; si hay alguno, la build falla. El target completo está en el repo de la charla.
 [click] Esta es la salida real con un proyecto de ejemplo que está en el repo de la charla. Orders.Api referencia a Billing.Infrastructure y la build falla con el mensaje que hemos escrito, antes de compilar una línea. Como está en Directory.Build.targets, se aplica a todos los proyectos sin tocar ninguno.
 
 ## steel
@@ -124,11 +116,11 @@ Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. E
 
 ## deny
 
-Lo primero del coche es el limitador: el pedal no pasa de cierto punto, pise lo que pise. En Claude Code eso es una regla deny, y el bordillo del commit, el --no-verify, se cierra aquí. Os aviso de lo que dice la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
+Lo primero del coche es el limitador: el pedal no pasa de cierto punto, pise lo que pise. En Claude Code eso es una regla deny, y el bordillo del commit, el --no-verify, se cierra aquí. La línea de abajo es el aviso de la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
 
 ## agent-hook
 
-Lo segundo es un chequeo antes de cada maniobra: un hook PreToolUse. Claude Code lo ejecuta antes de cada comando y le pasa el comando por la entrada estándar. Este mira si el agente lanza los tests a través de una tubería sin pipefail. Si es así, sale con código 2: el comando no se ejecuta y el agente lee el motivo por stderr. Copilot tiene también un hook preToolUse que puede denegar.
+Lo segundo es un chequeo antes de cada maniobra: un hook PreToolUse. Claude Code lo ejecuta antes de cada comando y le pasa el comando por la entrada estándar. Este mira si el agente lanza los tests a través de una tubería sin pipefail. Si es así, sale con código 2: el comando no se ejecuta, el agente lee el motivo por stderr y lo vuelve a intentar con pipefail. Copilot tiene también un hook preToolUse que puede denegar.
 
 ## agent-console
 
@@ -151,9 +143,9 @@ Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar
 ## ladder
 
 ¿Hasta dónde endurecer? Tomo la regla del principio y la subo de peldaño en peldaño.
-[click] Recordada: está en AGENTS.md. El agente la lee y la cumple casi siempre.
-[click] Avisada: un analizador en warning. Sale en la build, pero la build sigue.
-[click] Detectada: el test de arquitectura en CI. El cambio no entra en main.
+[click] Recordada, en azul: está en AGENTS.md. El agente la lee y la cumple casi siempre.
+[click] Avisada, en ámbar: un analizador en warning. Sale en la build, pero la build sigue.
+[click] Detectada, ya en rojo: el test de arquitectura en CI. El cambio no entra en main.
 [click] Imposible: en Orders.Infrastructure la referencia a EF Core lleva PrivateAssets compile. Orders.Api sigue usando el repositorio, pero ya no puede ver EF Core, y el controlador del principio da error CS0234 al compilar. Lo he probado en el proyecto de ejemplo. Subir un peldaño cuesta, así que lo subo cuando la regla se rompe una y otra vez en el mismo sitio.
 
 ## takeaway

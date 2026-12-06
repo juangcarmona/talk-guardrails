@@ -22,14 +22,10 @@ export function shotFor(index: number, step: number): { shot: Shot; at: number; 
 export const actRail = ['none', 'amber', 'soft', 'hard', 'amber'] as const
 export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)']
 
-function hhmm(minutes: number) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
-
-type Props = { index: number; step: number; lang: Lang; still?: boolean; minutes?: number; onLang?: (lang: Lang) => void }
+type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?: (lang: Lang) => void }
 
 /** One scene at a given step on a fixed 1920×1080 sheet. The light falls from sunset on the first sheet to night on the last. */
-export function Stage({ index, step, lang, still = false, minutes = 0, onLang }: Props) {
+export function Stage({ index, step, lang, still = false, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
   const { shot, at, sheet, hold } = shotFor(index, step)
@@ -44,10 +40,8 @@ export function Stage({ index, step, lang, still = false, minutes = 0, onLang }:
       {(['en', 'es'] as const).map(value => <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => onLang(value)}>{value.toUpperCase()}</button>)}
     </nav>}
     <p className="sheet-block" aria-hidden="true">
-      <span>Guardrails</span>
+      {/* The audience sees only the kilometre post; the id and the clock live in the presenter window. */}
       <span className="pk"><i>PK</i>{String(index + 1).padStart(2, '0')}<small>/{scenes.length}</small></span>
-      <span>{scene.id}</span>
-      {minutes > 0 && <span className="elapsed">{hhmm(minutes)}</span>}
     </p>
   </div>
 }
