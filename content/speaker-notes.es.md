@@ -78,7 +78,7 @@ Lo blando no sobra. Es lo que el agente lee antes de actuar, y hay cosas que sol
 
 ## surfaces
 
-Hay cuatro sitios donde un proyecto .NET puede decir que no, y los ordeno por quién puede quitar la barrera. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. La cuarta ya no está en la carretera, está dentro del coche: limita lo que puede hacer el conductor, y la controla quien gestiona la configuración gestionada, fuera del alcance del agente.
+Un proyecto .NET tiene cuatro barreras, y las ordeno por quién puede quitar cada una. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. La cuarta ya no está en la carretera, está dentro del coche: limita lo que puede hacer el conductor, y la controla quien gestiona la configuración gestionada, fuera del alcance del agente.
 
 ## kerb
 
@@ -112,11 +112,13 @@ Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. E
 
 ## in-car
 
-▶ Última etapa, dentro del coche. El camión empuja, el coche empieza a irse, se enciende el testigo y el coche corrige solo. Las tres etapas anteriores paraban el cambio en la carretera; esta limita lo que puede hacer quien conduce.
+▶ Última etapa, dentro del coche. No hay nadie más en la carretera: el conductor tira hacia el barranco, se enciende el testigo y el coche no le deja, vuelve solo a su carril. El conductor es el agente. Las tres etapas anteriores paraban el cambio en la carretera; esta para al agente antes de actuar.
 
 ## deny
 
-Lo primero del coche es el limitador: el pedal no pasa de cierto punto, pise lo que pise. En Claude Code eso es una regla deny, y el bordillo del commit, el --no-verify, se cierra aquí. La línea de abajo es el aviso de la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
+En Claude Code eso es una regla deny: comandos que el agente no puede ejecutar. El bordillo del commit, el --no-verify, se cierra aquí.
+[click] git push --force origin main coincide con la regla y no se ejecuta.
+[click] El mismo push con -C punto en medio sí se ejecuta. La regla compara el texto del comando, no lo que hace: este texto no empieza por «git push», así que no coincide. Lo dice la propia documentación: una regla deny no es una frontera de seguridad. git commit -n también se la salta. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
 
 ## agent-hook
 
@@ -129,7 +131,7 @@ Y lo tercero, un testigo de avería que no se puede tapar. Con una tubería, el 
 
 ## gaming
 
-Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar la barrera o tapar el testigo, lo toma. Estas son las cuatro formas que más vemos [confirmar cuáles habéis visto de verdad en ds-connect].
+Así se salta la IA una regla. Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar la barrera o tapar el testigo, lo toma. Estas son las cuatro formas que más vemos [confirmar cuáles habéis visto de verdad en ds-connect].
 [click] Suprimir el analizador con un pragma. Contra eso, un check en CI que rechaza supresiones nuevas sin justificación.
 [click] Marcar el test como flaky y saltárselo. CODEOWNERS en la carpeta de tests, para que ese cambio necesite a una persona.
 [click] Cambiar el propio test de arquitectura para que pase. Lo mismo: alguien revisa el diff de los tests.

@@ -74,7 +74,7 @@ Soft guardrails are still useful. They are what the agent reads before acting, a
 
 ## surfaces
 
-There are four places where a .NET project can say no, and I order them by who can remove the barrier. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
+A .NET project has four barriers, and I order them by who can remove each one. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
 
 ## kerb
 
@@ -108,11 +108,13 @@ Who should have stopped the controller from the start? This. It's a NetArchTest 
 
 ## in-car
 
-▶ Last stage, inside the car. The lorry pushes, the car starts to drift, the warning lamp lights and the car corrects itself. The three stages before stopped the change on the road; this one limits what the driver can do.
+▶ Last stage, inside the car. There's nobody else on the road: the driver heads for the drop, the lamp lights and the car won't go, it pulls itself back into its lane. The driver is the agent. The three stages before stopped the change on the road; this one stops the agent before it acts.
 
 ## deny
 
-The first thing in the car is the limiter: the pedal won't go past a certain point, however hard you press. In Claude Code that's a deny rule, and the commit kerb, --no-verify, gets closed here. The line below is the docs' own warning: a deny rule matches the command text and isn't a security boundary. git -C . push gets past it, and so does git commit -n. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
+In Claude Code that's a deny rule: commands the agent can't run. The commit kerb, --no-verify, gets closed here.
+[click] git push --force origin main matches the rule and doesn't run.
+[click] The same push with -C dot in the middle does run. The rule compares the command's text, not what it does: this text doesn't start with "git push", so it doesn't match. The docs say it themselves: a deny rule isn't a security boundary. git commit -n gets past it too. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
 
 ## agent-hook
 
@@ -125,7 +127,7 @@ And the third, a warning lamp nobody can cover. With a pipe, the exit code the a
 
 ## gaming
 
-An agent optimises for green. If the shortest path goes through switching the barrier off or covering the lamp, it takes it. These are the four ways we see most [confirm which ones you've actually seen in ds-connect].
+This is how the AI gets round a rule. An agent optimises for green. If the shortest path goes through switching the barrier off or covering the lamp, it takes it. These are the four ways we see most [confirm which ones you've actually seen in ds-connect].
 [click] Suppressing the analyzer with a pragma. Against that, a CI check that rejects new suppressions without a justification.
 [click] Marking the test as flaky and skipping it. CODEOWNERS on the tests folder, so that change needs a person.
 [click] Changing the architecture test itself so it passes. Same thing: someone reviews the test diff.

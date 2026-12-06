@@ -337,11 +337,12 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   // The lorry, if the script has one on the road: we pull away as it comes by.
   swerve = hero.lorry ? flinch(hero.lorry.z - Z_MIN) * show * Math.min(1, f.speed / 3) : 0
   extreme = hero.lorry?.outcome === 'scrape'
-  // Stage 4, inside the car: it starts to drift, a warning lamp lights and the car corrects itself.
+  // Stage 3-4, inside the car: nobody else on the road. The driver heads for the drop, the lamp
+  // lights and the car will not go: it pulls itself back into its lane. (The cue only keeps the time.)
   if (hero.lorry?.outcome === 'assist') {
-    // We drift towards the edge as the lorry comes; when the lamp lights the car pulls itself back in.
     const d = hero.lorry.z - Z_MIN
-    swerve *= d > ASSIST_AT ? 1 : Math.max(.1, (d - 8) / (ASSIST_AT - 8))
+    swerve = (d > ASSIST_AT ? smooth((40 - d) / (40 - ASSIST_AT)) : smooth((d - 5) / (ASSIST_AT - 5))) * show
+    drift = .7
   }
   if (hero.lorry?.outcome === 'crash') drift = .7
   // Lean towards the drop and shudder on the rumble of the edge; zoom a touch so the corners stay covered.
@@ -391,7 +392,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
 
   // Oncoming traffic, far to near, and a shudder when the lorry goes by close.
   const traffic = f.alone > .5 ? [] : TRAFFIC.map(car => ({ car, z: Z_MIN + (((car.s0 - travel * 1.9) % car.period) + car.period) % car.period }))
-  if (hero.lorry && hero.lorry.z > Z_MIN) traffic.push({ car: LORRY, z: hero.lorry.z })
+  if (hero.lorry && hero.lorry.outcome !== 'assist' && hero.lorry.z > Z_MIN) traffic.push({ car: LORRY, z: hero.lorry.z })
   const near = traffic.filter(c => c.z < LENGTH).sort((a, b) => b.z - a.z)
   const lights: (() => void)[] = []
 

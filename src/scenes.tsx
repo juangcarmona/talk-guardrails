@@ -55,8 +55,10 @@ function Runs({ misses = [], stops = [], label }: { misses?: number[]; stops?: n
     : <i key={k} className="ok">✓</i>)}</div>
 }
 
-/** The one arcade line a scene puts over the road; one per step when it has steps. */
-function Caption({ lines }: { lines: [kind: 'none' | 'soft' | 'hard', text: string][] }) {
+/** The one arcade line a scene puts over the road; one per step when it has steps. With `stack`,
+ *  all of them on the same step, each one a few seconds after the one before. */
+function Caption({ lines, stack = false }: { lines: [kind: 'none' | 'soft' | 'hard', text: string][]; stack?: boolean }) {
+  if (stack) return <>{lines.map(([kind, text], k) => <At key={k} at={0} className={`caption ${kind} ${k ? 'later' : ''}`}><p>{text}</p></At>)}</>
   return <>{lines.map(([kind, text], k) => <At key={k} at={k} until={lines.length > 1 ? k + 1 : undefined} className={`caption ${kind}`}><p>{text}</p></At>)}</>
 }
 
@@ -175,19 +177,25 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'evidence', act: 1, kind: 'slide', title: ['Two measurements', 'Dos mediciones'], steps: 1, layout: 'full',
+    id: 'evidence', act: 1, kind: 'slide', title: ['Two experiments', 'Dos experimentos'], steps: 1, layout: 'full',
     content: t => <>
-      <h2>{t('Two measurements', 'Dos mediciones')}</h2>
+      <h2>{t('Two experiments', 'Dos experimentos')}</h2>
       <div className="figures">
         <div className="figure">
+          <i className="tag">{t('What they did', 'Qué hicieron')}</i>
+          <p className="exp">{t('1,650 Claude Code sessions with one simple rule in CLAUDE.md: annotate every function.', '1.650 sesiones de Claude Code con una regla sencilla en CLAUDE.md: anotar cada función.')}</p>
+          <i className="tag">{t('What came out', 'Qué salió')}</i>
           <b>{t('−5.6%', '−5,6 %')}</b>
-          <p>{t('lower odds of following the rule, for each extra function the agent writes', 'de posibilidades de cumplir la regla por cada función más que escribe el agente')}</p>
-          <Cite>{t('1,650 Claude Code sessions · McMillan, 2026', '1.650 sesiones de Claude Code · McMillan, 2026')}</Cite>
+          <p>{t('odds of following the rule, for every function the agent writes. After 12 functions, half.', 'de posibilidades de cumplir la regla por cada función que escribe el agente. Con 12 funciones, la mitad.')}</p>
+          <Cite>McMillan, 2026</Cite>
         </div>
         <At at={1} className="figure">
+          <i className="tag">{t('What they did', 'Qué hicieron')}</i>
+          <p className="exp">{t('The same prompt, 1,000 times, to Qwen3-235B at temperature 0.', 'El mismo prompt, 1.000 veces, a Qwen3-235B con temperatura 0.')}</p>
+          <i className="tag">{t('What came out', 'Qué salió')}</i>
           <b>80</b>
-          <p>{t('different answers: the same prompt, 1,000 times, at temperature 0', 'respuestas distintas: el mismo prompt, 1.000 veces, con temperatura 0')}</p>
-          <Cite>Qwen3-235B · Thinking Machines, 2025</Cite>
+          <p>{t('different answers. All 1,000 match up to token 102.', 'respuestas distintas. Las 1.000 coinciden hasta el token 102.')}</p>
+          <Cite>Thinking Machines, 2025</Cite>
         </At>
       </div>
     </>,
@@ -222,7 +230,7 @@ export const scenes: Scene[] = [
     id: 'soft-practice', act: 2, kind: 'slide', title: ['Who checks each rule', 'Quién comprueba cada regla'], steps: 0, layout: 'full',
     content: t => <>
       <h2>{t('Who checks each rule', 'Quién comprueba cada regla')}</h2>
-      <table className="rules soft wide big">
+      <table className="rules soft wide big huge">
         <thead><tr><th>{t('Where', 'Dónde')}</th><th>{t('Rule', 'Regla')}</th><th>{t('Who checks it', 'Quién la comprueba')}</th></tr></thead>
         <tbody>
           <tr><td><code>AGENTS.md</code></td><td>{t('“Controllers never touch the DbContext”', '«Los controladores no tocan el DbContext»')}</td><td className="who none">{t('Nobody', 'Nadie')}</td></tr>
@@ -245,12 +253,12 @@ export const scenes: Scene[] = [
     </>,
   },
 
-  // Stage 3 · Barrier: four places to say no, ordered by who can take the barrier away.
+  // Stage 3 · Barrier: four barriers, ordered by who can take the barrier away.
   {
-    id: 'surfaces', act: 3, kind: 'slide', title: ['Four places to say no', 'Cuatro sitios para decir que no'], steps: 0, layout: 'full',
+    id: 'surfaces', act: 3, kind: 'slide', title: ['Four barriers, and who can remove them', 'Cuatro barreras y quién puede quitarlas'], steps: 0, layout: 'full',
     content: t => <>
-      <h2>{t('Four places to say no', 'Cuatro sitios para decir que no')}</h2>
-      <table className="rules hard big">
+      <h2>{t('Four barriers, and who can remove them', 'Cuatro barreras y quién puede quitarlas')}</h2>
+      <table className="rules hard big huge">
         <thead><tr><th>{t('Stage', 'Etapa')}</th><th>{t('What it stops', 'Qué detiene')}</th><th>{t('Who can remove it', 'Quién la quita')}</th></tr></thead>
         <tbody>
           <tr><td>3-1 · Commit</td><td>{t('the commit', 'el commit')}</td><td><code>git commit --no-verify</code></td></tr>
@@ -270,11 +278,11 @@ export const scenes: Scene[] = [
     id: 'commit', act: 3, kind: 'slide', title: ['3-1 · Commit', '3-1 · Commit'], steps: 0, layout: 'full',
     content: t => <>
       <h2>3-1 · Commit</h2>
-      <Code lang="bash" file=".husky/pre-commit" lines={[
+      <Code lang="bash" file=".husky/pre-commit" className="big" lines={[
         '(cd "$REPO_ROOT" && dotnet csharpier format $STAGED_CS)',
         '(cd "$REPO_ROOT/src/frontend" && pnpm exec lint-staged)',
       ]} />
-      <Code lang="bash" file=".husky/commit-msg" lines={['pnpm exec commitlint --edit "$COMMIT_MSG_FILE"']} />
+      <Code lang="bash" file=".husky/commit-msg" className="big" lines={['pnpm exec commitlint --edit "$COMMIT_MSG_FILE"']} />
       <p className="lead amber">{t('Skipped with', 'Se salta con')} <code>git commit --no-verify</code></p>
     </>,
   },
@@ -287,7 +295,7 @@ export const scenes: Scene[] = [
     id: 'build', act: 3, kind: 'slide', title: ['3-2 · Build', '3-2 · Build'], steps: 0, layout: 'full',
     content: t => <>
       <h2>3-2 · Build</h2>
-      <Code lang="bash" file="src/.editorconfig" mark={[1]} lines={[
+      <Code lang="bash" file="src/.editorconfig" className="big" mark={[1]} lines={[
         'dotnet_diagnostic.MOD002.severity = error',
         'dotnet_diagnostic.CA1848.severity = warning',
       ]} />
@@ -342,19 +350,23 @@ export const scenes: Scene[] = [
   {
     id: 'in-car', act: 3, kind: 'scene', title: ['3-4 · In the car', '3-4 · En el coche'], steps: 0, layout: 'caption',
     shot: () => ({ form: 'paintAlone', traffic: [{ at: 1, outcome: 'assist' }], end: 'pass' }),
-    content: t => <Caption lines={[['hard', t('3-4 · In the car', '3-4 · En el coche')]]} />,
+    content: t => <Caption lines={[['hard', t('3-4 · In the car', '3-4 · En el coche')], ['soft', t('The agent tries; the car won’t do it', 'El agente lo intenta y el coche no obedece')]]} stack />,
   },
   {
-    id: 'deny', act: 3, kind: 'slide', title: ['3-4 · The limiter: no permission', '3-4 · El limitador: sin permiso'], steps: 0, layout: 'full',
+    id: 'deny', act: 3, kind: 'slide', title: ['3-4 · Commands the agent can’t run', '3-4 · Comandos que el agente no puede ejecutar'], steps: 2, layout: 'full',
     content: t => <>
-      <h2>{t('3-4 · The limiter: no permission', '3-4 · El limitador: sin permiso')}</h2>
-      <Code lang="json" file=".claude/settings.json · permissions.deny" className="big" lines={[
+      <h2>{t('3-4 · Commands the agent can’t run', '3-4 · Comandos que el agente no puede ejecutar')}</h2>
+      <Code lang="json" file=".claude/settings.json · permissions.deny" lines={[
         '"Bash(git push --force *)",',
         '"Bash(git commit --no-verify *)"',
       ]} />
-      <p className="small-note">{es(t)
-        ? <>Una regla <code>Bash(…)</code> compara el texto del comando: <code>git -C . push</code> no coincide.</>
-        : <>A <code>Bash(…)</code> rule matches the command text: <code>git -C . push</code> doesn’t match.</>}</p>
+      <At at={1}>
+        <Code lang="console" file={t('BLOCKED · it matches the rule', 'BLOQUEADO · coincide con la regla')} className="blocked" lines={['$ git push --force origin main']} />
+      </At>
+      <At at={2}>
+        <Code lang="console" file={t('IT RUNS · the same push, other text', 'SE EJECUTA · el mismo push, otro texto')} className="slips" lines={['$ git [[-C .]] push --force origin main']} />
+        <p className="small-note">{t('The rule compares the command’s text, not what it does.', 'La regla compara el texto del comando, no lo que hace.')}</p>
+      </At>
       <Cite>{t('Claude Code docs, permissions · OWASP LLM06:2025 Excessive Agency', 'Documentación de Claude Code, permissions · OWASP LLM06:2025 Excessive Agency')}</Cite>
     </>,
   },
@@ -362,13 +374,14 @@ export const scenes: Scene[] = [
     id: 'agent-hook', act: 3, kind: 'slide', title: ['3-4 · A PreToolUse hook', '3-4 · Un hook PreToolUse'], steps: 0, layout: 'full',
     content: t => <>
       <h2>{t('3-4 · A PreToolUse hook', '3-4 · Un hook PreToolUse')}</h2>
-      <Code lang="javascript" file={t('.claude/hooks/no-piped-verdicts.mjs (no import)', '.claude/hooks/no-piped-verdicts.mjs (sin el import)')} mark={[5, 7]} lines={[
+      <Code lang="javascript" file={t('.claude/hooks/no-piped-verdicts.mjs (no import)', '.claude/hooks/no-piped-verdicts.mjs (sin el import)')} mark={[5, 8]} lines={[
         "const { tool_input } = JSON.parse(readFileSync(0, 'utf8'));",
         "const cmd = tool_input.command ?? '';",
         'const runsTests = /\\b(dotnet test|pytest|npm test)\\b/.test(cmd);',
         'const piped = /\\|\\s*(tail|head|grep)\\b/.test(cmd);',
         'if (runsTests && piped && !/pipefail/.test(cmd)) {',
-        "  console.error('The exit code comes from tail, not from the tests. Use set -o pipefail.');",
+        '  console.error(',
+        "    'The exit code comes from tail, not from the tests. Use set -o pipefail.');",
         '  process.exit(2);',
         '}',
       ]} />
@@ -393,9 +406,9 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'gaming', act: 3, kind: 'slide', title: ['How an agent gets round hard rules', 'Cómo se salta un agente lo duro'], steps: 4, layout: 'full',
+    id: 'gaming', act: 3, kind: 'slide', title: ['How the AI gets round a rule', 'Cómo se salta la IA una regla'], steps: 4, layout: 'full',
     content: t => <>
-      <h2>{t('How an agent gets round hard rules', 'Cómo se salta un agente lo duro')}</h2>
+      <h2>{t('How the AI gets round a rule', 'Cómo se salta la IA una regla')}</h2>
       <div className="dodges">
         <div className="dodge-head"><span>{t('The trick', 'La trampa')}</span><span /><span>{t('What stops it', 'Lo que la para')}</span></div>
         {([
