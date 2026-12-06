@@ -2,27 +2,42 @@
 
 Scene by scene. It started from the first version of the deck: `presentations` commit `56b7388` (2026-09-22), the version given at the DevEx Chapter Roundtable. On-screen wording stays close to verbatim; the Spanish is a translation of it. **Source** is the page in `talks/soft-and-hard-guardrails/deck/pages/` at that commit. Status: *content* (original text restored, drawing still to come) or *designed*.
 
-| PK | Scene | Act | Source | Form | Status |
-| --- | --- | --- | --- | --- | --- |
-| 01 | `title` | — | `slides.md` cover | `gravel` | designed |
-| 02 | `definition` | I · The road | `01-definition.md`, reworded | `gravel` | rewritten |
-| 03 | `two-kinds` | I · The road | `02-soft-vs-hard.md` (cards + chips) | `gravel` → `paint` → `barrier` | rewritten |
-| 04 | `determinism` | I · The road | new: the same change ten times, against `AGENTS.md` and against an architecture test; quote from the Claude Code hooks docs | `paint` → `barrier` | new |
-| 05 | `soft-examples` | II · Paint | `03-soft-examples.md` | `paint` | rewritten |
-| 06 | `soft-practice` | II · Paint | `04-soft-concrete.md`, plus a "who checks it" column | `paint` | rewritten |
-| 07 | `soft-code` | II · Paint | new: an `AGENTS.md` rule and the controller that breaks it, everything green | `paint` | new |
-| 08 | `refuses` | III · Barrier | `05-hard-section.md`, reworded | `barrier` | rewritten |
-| 09 | `surfaces` | III · Barrier | `06-hard-map.md` | `stones` → `logs` → `barrier` → `stop` | rewritten |
-| 10 | `commit-ci` | III · Barrier | `09-hard-commit-ci.md`, with the tools named; now levels 1 and 2 | `dimStones` → `dimLogs` | rewritten |
-| 11 | `adoption-console` | III · Barrier | `10-console-adoption.md` (level 2, CI) | `dimLogs` | rewritten |
-| 12 | `build` | III · Barrier | `07-hard-compile.md`, plus `TreatWarningsAsErrors` and `MOD002` from the concept deck; now level 3 | `dim` | rewritten |
-| 13 | `build-console` | III · Barrier | `08-console-compile.md`, plus the build output | `dim` | rewritten |
-| 14 | `agent` | III · Barrier | `11-hard-agent.md` | `stop` | rewritten |
-| 15 | `agent-hook` | III · Barrier | new: the `PreToolUse` hook behind `no-piped-verdicts` (settings + script, exit 2) | `dim` | new |
-| 16 | `agent-console` | III · Barrier | `12-console-agent.md` | `dim` | rewritten |
-| 17 | `philosophy` | III · Barrier | `13-hard-philosophy.md` | `barrier` | rewritten |
-| 18 | `takeaway` | IV · Black spot | `14-takeaway.md`, plus the black-spot criterion | `barrier` → `steel` | rewritten |
-| 19 | `contact` | — | new, after Aligned's closing sheet | `mirador` | QR (`mailto:`) and the author's email |
+## NetCoreConf Barcelona 2026 (scenes and slides)
+
+The deck was reworked so the road no longer moves under every sheet. **Scene** (▶): a short scripted moment on the road, with at most one line of caption; it plays once and holds its last frame. **Slide**: the road held still behind it, blurred and darkened (`.sheet[data-kind='slide'] .field`), where the slide that came before it left it. The script of each scene is its `shot` in `src/scenes.tsx`: form, lorries and `end` (`crash` holds on GAME OVER, `pass` a beat after the lorry, `halt` when the car stops, a number of seconds).
+
+| PK | Sheet | Kind | Act | Road / content |
+| --- | --- | --- | --- | --- |
+| 01 | `title` | ▶ | — | `start`: parked, INSERT COIN, drives off and holds after 10 s |
+| 02 | `no-rails` | ▶ | I | `gravel`, lorry, over the edge, holds on GAME OVER |
+| 03 | `definition` | slide | I | What is a guardrail |
+| 04 | `paint-scene` | ▶ | I | `paint`, a close pass we survive |
+| 05 | `barrier-scene` | ▶ | I | `barrier`, a scrape, sparks, back on the road |
+| 06 | `two-kinds` | slide | I | Soft and hard cards |
+| 07 | `determinism` | slide | I | Same change ten times: asked vs enforced |
+| 08 | `thesis` | slide | I | New: "Asking is not enough. Make it." |
+| 09 | `soft-examples` | slide | II | Four kinds of soft guardrail (was five) |
+| 10 | `soft-practice` | slide | II | Who checks the rule (four rows, was five) |
+| 11 | `soft-code` | slide | II | AGENTS.md rule and the controller that breaks it (shorter) |
+| 12 | `all-green` | ▶ | II | `paint`, all green, over the edge anyway |
+| 13 | `refuses` | slide | III | When the tool says no |
+| 14 | `surfaces` | slide | III | Four places to say no |
+| 15 | `kerb` | ▶ | III | `stones`, then `logs` (two steps, a scrape each) |
+| 16 | `commit-ci` | slide | III | Commit and CI |
+| 17 | `adoption-console` | slide | III | The design-system adoption check (shorter) |
+| 18 | `steel` | ▶ | III | `barrier`, a scrape |
+| 19 | `build` | slide | III | Three build rules (was five) |
+| 20 | `build-console` | slide | III | MSBuild reference guard and its output |
+| 21 | `police` | ▶ | III | `stop`: the officer, we halt |
+| 22 | `agent` | slide | III | What the harness enforces |
+| 23 | `agent-hook` | slide | III | The hook script only; settings.json moved to the notes |
+| 24 | `agent-console` | slide | III | Blocked command, then the allowed one |
+| 25 | `philosophy` | slide | III | The thinking behind stage 4 |
+| 26 | `black-spot` | ▶ | IV | `paint` and over the edge, then `steel` and a scrape |
+| 27 | `takeaway` | slide | IV | "Every soft guardrail is a hard one nobody has written yet" (from the 20-minute Plain deck) |
+| 28 | `contact` | ▶ | — | `mirador`, QR and email |
+
+Speaker notes: `content/speaker-notes.es.md` (main) and `speaker-notes.md`.
 
 The closing "What's our next soft → hard candidate?" scene from the concept deck was dropped: the original ends on the takeaway.
 

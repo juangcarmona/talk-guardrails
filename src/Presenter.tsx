@@ -5,7 +5,7 @@ import { channel, next, toHash, type Message } from './nav'
 import { notes, notesEs } from './notes'
 import { acts, scenes } from './scenes'
 
-const TARGET_MINUTES = 40
+const TARGET_MINUTES = 45
 
 function clock(seconds: number) {
   const s = Math.max(0, Math.floor(Math.abs(seconds)))
@@ -40,7 +40,7 @@ export function Presenter() {
 
   return <main className="presenter">
     <header>
-      <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...acts[scene.act]) || '—'} · <b>{t(...scene.title)}</b> · step {position.step}/{scene.steps}</span>
+      <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...acts[scene.act]) || '—'} · <b>{scene.kind === 'scene' ? '▶ ' : ''}{t(...scene.title)}</b> · step {position.step}/{scene.steps}</span>
       <span className={`p-timer ${remaining < 300 ? 'warn' : ''}`}>{clock(elapsed)} <small>/ {TARGET_MINUTES}:00 · {clock(remaining)} left</small></span>
       <span className="p-clock">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
       <button type="button" onClick={() => setLang(lang === 'en' ? 'es' : 'en')}>{lang === 'en' ? 'ES' : 'EN'}</button>

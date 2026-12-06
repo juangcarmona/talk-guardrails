@@ -5,7 +5,7 @@
 // Each scene names a form and a light; the field eases from one to the next.
 
 import { blend, color, mix as tone, rng, sky } from './palette'
-import { FORMS, type Cue, type Form, type FormName } from './forms'
+import { FORMS, type Cue, type End, type Form, type FormName } from './forms'
 import { C_MAX, LOOP, S_BENDS, curvature, grade, heading } from './track'
 
 const GLYPHS = ['.', ':', '-', '=', '+', 'x', '*', '#', '@', '|', '^', '>', '<', '%', '&'] as const
@@ -23,7 +23,8 @@ const ROW = 0.011
 const EASE_MS = 1400
 /** The road on screen is a model of the real one: 1 m of it stands for this many metres of driving. */
 const WORLD = .4
-const TOP_KMH = 290
+/** Kept well under what the car can do: the audience watches this, and a calmer pace is easier on them. */
+const TOP_KMH = 170
 /** Braking, in m/s², and the speed each gear tops out at, in km/h. */
 const BRAKE = 8.5
 /** The braking we plan for, kept below what the car can do so there is always some left. */
@@ -1460,6 +1461,12 @@ export class RoadField {
   private sheetAt = 0
   private fired = 0
   private lorry: { z: number; outcome: Cue['outcome'] } | null = null
+  // Scenes and slides. A scene plays its script and then freezes on its last frame (`frozen`) until the
+  // speaker moves on; behind a slide the drive is held where the last scene left it (`held`).
+  private end: End | undefined
+  private frozen = false
+  private held = false
+  private passedAt = -1
   // The opening and the closing, the lay-bys on the road, where the car and the camera are across it.
   private intro: number | null = null
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
@@ -1488,11 +1495,41 @@ export class RoadField {
     if (this.reduced) this.paint(performance.now())
   }
 
-  /** A new sheet: start its script from the top. */
-  setScript(cues: Cue[] = []) {
+  /**
+   * A new sheet. A scene starts its script from the top and freezes when `end` says; a slide (`hold`)
+   * keeps the road exactly where it is, still, while the speaker talks over it.
+   */
+  setScene(cues: Cue[] = [], end?: End, hold = false) {
+    this.held = hold
+    if (hold) return
+    // Leaving a frozen GAME OVER: pick the car up again before the next scene plays.
+    if (this.crashAt >= 0) this.respawn()
     this.cues = [...cues].sort((a, b) => a.at - b.at)
+    this.end = end
+    this.frozen = false
+    this.passedAt = -1
     this.sheetAt = this.clock
     this.fired = 0
+  }
+
+  /** Back on the road a little further on, with the lorry gone. */
+  private respawn() {
+    this.crashAt = -1; this.travel += 60; this.spawnAt = this.clock; this.armed = false; this.lorry = null; this.kmh = 50; this.gear = 1
+  }
+
+  /** Has the scene reached its last frame? Then it stays there. */
+  private ended(crash: number) {
+    const end = this.end
+    if (end === undefined || this.waiting || this.intro !== null) return false
+    const since = this.clock - this.sheetAt
+    if (typeof end === 'number') return since >= end
+    // On GAME OVER, with CONTINUE? 2 showing.
+    if (end === 'crash') return crash >= 2.05
+    if (end === 'halt') return since > 2 && this.kmh < .5
+    // A beat after the last lorry has gone past.
+    if (this.fired < this.cues.length || this.lorry || this.crashAt >= 0) return false
+    if (this.passedAt < 0) this.passedAt = this.clock
+    return this.clock - this.passedAt >= 1.2
   }
 
   /** M: the first one starts the game, after that it freezes the drive and lets it go again. */
@@ -1562,7 +1599,7 @@ export class RoadField {
 
   private paint(now: number) {
     const light = this.current(now)
-    const dt = this.paused || this.waiting || this.reduced ? 0 : Math.min(.1, (now - this.last) / 1000)
+    const dt = this.paused || this.waiting || this.reduced || this.frozen || this.held ? 0 : Math.min(.1, (now - this.last) / 1000)
     this.last = now
     this.clock += dt
     const t = this.clock
@@ -1574,7 +1611,8 @@ export class RoadField {
     if (this.outro?.phase === 'swing') { this.paintOutro(light, t - this.outro.at); return }
     let crash = this.crashAt < 0 ? -1 : t - this.crashAt
     // After the countdown, start again a little further on, with the lorry gone.
-    if (crash > 4.4) { this.crashAt = -1; crash = -1; this.travel += 60; this.spawnAt = t; this.armed = false; this.lorry = null; this.kmh = 50; this.gear = 1 }
+    if (crash > 4.4) { this.respawn(); crash = -1 }
+    if (!this.held && !this.frozen && this.ended(crash)) this.frozen = true
     // Once over the edge the camera stops at the lip and watches.
     const pace = crash < 0 ? 1 : Math.max(0, 1 - crash * 2.5)
     if (!this.reduced) {

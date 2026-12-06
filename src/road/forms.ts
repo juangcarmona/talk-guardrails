@@ -69,3 +69,10 @@ export type FormName = keyof typeof FORMS
  * `hold` is a scare we survive on the lip, `scrape` hits the protection and bounces us back in.
  */
 export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' }
+
+/**
+ * When a scene stops and holds its last frame: after so many seconds, on GAME OVER (`crash`),
+ * once the car has come to rest (`halt`), or a beat after the last lorry has gone past (`pass`).
+ * A scene with no end keeps playing.
+ */
+export type End = number | 'crash' | 'halt' | 'pass'

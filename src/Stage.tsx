@@ -2,7 +2,20 @@ import type { CSSProperties } from 'react'
 import { StepContext } from './components'
 import { Field } from './Field'
 import { translator, type Lang } from './i18n'
-import { acts, scenes } from './scenes'
+import { acts, scenes, type Shot } from './scenes'
+
+/**
+ * What the road shows behind a sheet. A scene's own shot at this step; a slide borrows the last
+ * frame of the scene before it, so the road stays exactly where that scene left it, and its light.
+ */
+export function shotFor(index: number, step: number): { shot: Shot; at: number; sheet: string; hold: boolean } {
+  const scene = scenes[index]
+  if (scene.kind === 'scene' && scene.shot) return { shot: scene.shot(step), at: index, sheet: `${scene.id}/${step}`, hold: false }
+  let k = index
+  while (k > 0 && !(scenes[k].kind === 'scene' && scenes[k].shot)) k--
+  const source = scenes[k]
+  return { shot: source.shot?.(source.steps) ?? { form: 'dim' }, at: k, sheet: scene.id, hold: true }
+}
 
 // Each act has a kind of road marking for its chapter bar: none, the amber
 // attention line, dashed blue paint (soft), red and white barrier (hard).
@@ -19,8 +32,9 @@ type Props = { index: number; step: number; lang: Lang; still?: boolean; minutes
 export function Stage({ index, step, lang, still = false, minutes = 0, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
-  return <div className="sheet" data-layout={scene.layout} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>
-    <Field form={scene.form(step)} dusk={index / (scenes.length - 1)} still={still} sheet={scene.id} traffic={scene.traffic} />
+  const { shot, at, sheet, hold } = shotFor(index, step)
+  return <div className="sheet" data-layout={scene.layout} data-kind={scene.kind} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>
+    <Field form={shot.form} dusk={at / (scenes.length - 1)} still={still} sheet={sheet} traffic={shot.traffic} end={shot.end} hold={hold} />
     {scene.act > 0 && <div className="chapter-bar" aria-hidden="true" />}
     {scene.act > 0 && <p className="chapter-label">{t(...acts[scene.act])}</p>}
     <StepContext.Provider value={step}>

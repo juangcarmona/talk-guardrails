@@ -332,3 +332,33 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .closing::before { display: none; }
 .closing .qr { width: 300px; height: 300px; }
 .closing .email { font-size: 40px; margin-top: 6px; }
+
+/* Scenes and slides (NetCoreConf 2026). A scene plays on the road and holds its last frame;
+   a slide holds the road still, blurred and darkened, so the text reads on a calm ground. */
+.field { transition: filter .9s var(--ease), transform .9s var(--ease); }
+.sheet[data-kind='slide'] .field { filter: blur(10px) brightness(.34) saturate(.65); transform: scale(1.04); }
+
+/* A scene's caption: one line, top left, on its own plate */
+.sheet[data-layout='caption'] .scene { left: 96px; top: 130px; right: 96px; }
+.caption { --c: var(--amber); }
+.caption.soft { --c: var(--soft); }
+.caption.hard { --c: var(--hard); }
+.caption p { display: inline-block; margin: 0; padding: 16px 34px; font-size: 60px; line-height: 1.15; font-weight: 750; background: rgb(8 9 11 / 80%); border-left: 12px solid var(--c); }
+.caption.rv { transition-delay: .5s; }
+
+/* Title: OutRun, and the official title under it */
+.title .h1-sub { margin: -6px 0 0; font-size: 62px; line-height: 1.1; font-weight: 700; text-shadow: 0 4px 30px rgb(0 0 0 / 70%); }
+
+/* Bigger type on slides: tables, code and the soft list */
+.rules.big { font-size: 31px; }
+.rules.big th { font-size: 21px; padding: 14px 22px; }
+.rules.big td { padding: 18px 22px; }
+.code pre { font-size: 27px; }
+.code figcaption { font-size: 21px; }
+.stack-code .code pre { font-size: 26px; padding: 14px 0; }
+.stack-code .code figcaption { font-size: 20px; }
+.surfaces .surface b { font-size: 34px; }
+.surfaces .surface span { font-size: 26px; }
+
+/* Closing: the contact on its own panel, so the road markings don't run through the names */
+.sheet[data-layout='left'] .closing { padding: 40px 48px; background: rgb(8 9 11 / 80%); border-left: 8px solid var(--amber); }

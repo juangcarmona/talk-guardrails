@@ -100,3 +100,7 @@ Lorries no longer come round on a loop. Each sheet lists its own in `src/scenes.
 - **The police** (`stop`): when the stage-4 sheet comes up, a lay-by opens on the sea side at the far end of the visible road, with the patrol car in it and the officer at its mouth holding up STOP. We brake to rest a few metres short of him. It happens twice: the four surfaces sheet and the agent harness sheet.
 - **Closing** (`contact`, form `mirador`): we look for the next straight, a P sign and a lay-by over the bay at its end; the car pulls across into it and stops, and the camera turns right, away from the parked car, out over the bay: the full moon over the water, the QR and email on the left.
 - **M**, in either window: the first press starts the game (the coin); after that it freezes the drive (a small PAUSE · M mark shows above the dials) and starts it again.
+
+## Scenes and slides (NetCoreConf 2026)
+
+A road that never stops wears the audience out. Now it only moves in the scenes (▶ in `outline.md`): each plays once, from where the last one left the car, and holds its last frame (`frozen` in `RoadField`). Behind a slide the drive is held (`held`) and the stylesheet blurs and darkens the canvas; the slide borrows the form and light of the scene before it, so nothing changes under the text. The top speed is down from 290 to 170 km/h for a calmer pace. M still starts the game and pauses the drive.

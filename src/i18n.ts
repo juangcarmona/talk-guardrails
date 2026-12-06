@@ -8,7 +8,8 @@ export const translator = (lang: Lang): T => (en, es) => (lang === 'es' ? es : e
 export function initialLang(): Lang {
   const param = new URLSearchParams(location.search).get('lang')
   if (param === 'es' || param === 'en') return param
-  try { return localStorage.getItem('guardrails-lang') === 'es' ? 'es' : 'en' } catch { return 'en' }
+  // Spanish first: the talk is given in Spanish; English stays one click away.
+  try { return localStorage.getItem('guardrails-lang') === 'en' ? 'en' : 'es' } catch { return 'es' }
 }
 
 export function storeLang(lang: Lang) {

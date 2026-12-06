@@ -1,6 +1,8 @@
 # Soft & Hard Guardrails
 
-*Guardrails for coding agents: guidance that steers, enforcement that refuses.* Talk by Juan G. Carmona. Event, date and length are still open ([`content/open-questions.md`](content/open-questions.md)).
+*OutRun: guardarraíles para agentes de código.* Talk by Juan G. Carmona and Andoni Santamaria at NetCoreConf Barcelona 2026, 10:15–11:00 (45 minutes), given in Spanish with an EN/ES toggle. Its one idea: with coding agents, asking is not enough; you have to make them work the way you want.
+
+The deck has two kinds of sheet. **Scenes** (▶) play a short scripted moment on the road (8–22 s) and hold their last frame while the speaker talks. **Slides** hold the road still, blurred and darkened, behind text that has to be read.
 
 Same deck engine and conventions as [*Aligned*](../talk-aligned): a fixed 1920×1080 sheet, scenes with steps in the URL, a presenter window, EN/ES and one recurring visual under every scene. Here that visual is a **mountain pass drawn in glyphs, from sunset to night**: the paint and the curve chevrons are the soft guardrails, the red and white barrier over the ravine is the hard one.
 
