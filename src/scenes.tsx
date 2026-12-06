@@ -130,7 +130,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'paint-scene', act: 1, kind: 'scene', title: ['Paint warns', 'La pintura avisa'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'hold' }], end: 'pass' }),
+    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'crash', patience: 5 }], end: 'crash' }),
     content: t => <Caption lines={[['soft', t('Paint: it warns', 'Pintura: avisa')]]} />,
   },
   {
@@ -412,8 +412,8 @@ export const scenes: Scene[] = [
   {
     id: 'black-spot', act: 4, kind: 'scene', title: ['The black spot', 'El punto negro'], steps: 1, layout: 'caption',
     shot: step => step
-      ? { form: 'steel', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }
-      : { form: 'paint', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' },
+      ? { form: 'steelAlone', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }
+      : { form: 'paint', traffic: [{ at: 1, outcome: 'crash', mark: true }], end: 'crash' },
     content: t => <Caption lines={[['soft', t('Again, on the same bend', 'Otra vez, en la misma curva')], ['hard', t('That’s where the steel goes', 'Ahí va la barrera')]]} />,
   },
   {

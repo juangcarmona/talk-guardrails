@@ -63,6 +63,8 @@ export const FORMS = {
   stop: { ...base, paint: .3, dash: .3, coverage: .7, head: 0, stop: 1 },
   /** Black spot done: steel along the whole ravine. */
   steel: { ...base, coverage: 1.05 },
+  /** The same, in the black-spot scene: nobody coming the other way. */
+  steelAlone: { ...base, coverage: 1.05, alone: 1 },
   /** Parked at night: no traffic, barrier everywhere, for the closing question. */
   parked: { ...base, coverage: 1.05, head: 0, speed: .8 },
   /** The end of the drive: we pull in at a viewpoint, turn right, and the bay opens under a full moon. */
@@ -76,8 +78,10 @@ export type FormName = keyof typeof FORMS
  * `outcome`: `crash` puts us over the edge (it waits for a left-hand bend, where we are on the outside),
  * `hold` is a scare we survive on the lip, `scrape` hits the protection and bounces us back in,
  * `assist` is stage 4: the car starts to drift, a warning lamp lights and the car corrects itself.
+ * `mark` puts a dangerous-bends sign at the bend where this lorry meets us; `patience` is how many
+ * seconds a crash waits for a left-hand bend before it comes anyway (20 if absent).
  */
-export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' | 'assist' }
+export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' | 'assist'; mark?: boolean; patience?: number }
 
 /**
  * When a scene stops and holds its last frame: after so many seconds, on GAME OVER (`crash`),

@@ -119,6 +119,8 @@ const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c 
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
 /** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
 const ASSIST_AT = 19
+/** How far past the meeting point a scene's bend sign stands, so it is beside us when we go over. */
+const MARK_AHEAD = 10
 function flinch(d: number) {
   if (d > 34) return 0
   if (d > 7) return smooth((34 - d) / 27)
@@ -371,6 +373,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     const s = b.s + lap * LOOP
     if (s - travel > Z_MIN) signs.push({ z: s - travel, s, sbend: true, right: b.right })
   }
+  for (const s of hero.marks ?? []) if (s - travel > Z_MIN && s - travel < LENGTH) signs.push({ z: s - travel, s, sbend: true })
 
   // Land, from far to near.
   const land: { z: number; p: Particle }[] = []
@@ -541,7 +544,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     }
     // Fallen rock along the narrowing.
     const fall = pinch(s)
-    if (fall > .25 && hash(i * 5) < fall * .8) {
+    if (f.alone < .5 && fall > .25 && hash(i * 5) < fall * .8) {
       const rock = project(v, left - .25 + hash(i * 9) * .5, z, hash(i * 11) * .4)
       put(color.rock, hash(i * 2) < .5 ? '@' : '#', rock.x, rock.y, Math.min(40, Math.max(5, (FOCAL / z) * .32)), fogOf(z) * .9 * lit(z) * f.land)
     }
@@ -1052,6 +1055,8 @@ export type Hero = {
   /** Our car across the road and its heading off the road's line; the road camera's offset and turn. */
   u?: number; yaw?: number; cam?: { u: number; yaw: number }
   lays?: LayBy[]
+  /** Where a scene has put a dangerous-bends sign. */
+  marks?: number[]
   /** The free camera, for the closing shot; exhaust as the engine starts. */
   cine?: Cine | null; puff?: number
   /** Waiting for the first M: the arcade's INSERT COIN. */
@@ -1188,7 +1193,7 @@ function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
   ctx.fillStyle = color.hard
   ctx.fillText('GAME OVER', GO_X, GO_Y)
   const left = Math.max(1, Math.ceil(4 - c))
-  if (Math.floor(c * 3) % 2 === 0) {
+  if (c >= 2 || Math.floor(c * 3) % 2 === 0) {
     ctx.font = '700 54px ui-monospace, Menlo, Consolas, monospace'
     ctx.fillStyle = color.amber
     ctx.fillText(`CONTINUE? ${left}`, GO_X, GO_Y + 120)
@@ -1532,6 +1537,7 @@ export class RoadField {
   private intro: number | null = null
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
   private lays: LayBy[] = []
+  private marks: number[] = []
   private heroU = .35
   private heroYaw = 0
   private camU = 0
@@ -1572,6 +1578,7 @@ export class RoadField {
     this.passedAt = -1
     this.lorry = null
     this.armed = true
+    this.marks = []
     this.sheetAt = this.clock
     this.fired = 0
   }
@@ -1644,8 +1651,8 @@ export class RoadField {
     return {
       crash, spawn, lorry: this.lorry, braking: this.braking || this.kmh < 1,
       hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear, warn: this.warn },
-      u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays,
-      paused: this.paused, coin: this.waiting,
+      u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays, marks: this.marks,
+      paused: this.paused, coin: this.waiting && !this.held,
     }
   }
 
@@ -1809,8 +1816,9 @@ export class RoadField {
     if (cue.outcome === 'crash') {
       // Wait for the pass to fall on a left-hand bend, where we are on the outside; give up after 20 s.
       const meet = this.travel + this.kmh / 3.6 * WORLD * (LENGTH - Z_MIN) / closing
-      const late = this.clock - this.sheetAt - cue.at > 20
+      const late = this.clock - this.sheetAt - cue.at > (cue.patience ?? 20)
       if (!late && curvature(meet + HERO_Z) / C_MAX > -.35) return
+      if (cue.mark) this.marks.push(meet + HERO_Z + MARK_AHEAD)
     }
     this.lorry = { z: LENGTH, outcome: cue.outcome }
     this.fired++
