@@ -341,7 +341,7 @@ export const scenes: Scene[] = [
   },
   {
     id: 'in-car', act: 3, kind: 'scene', title: ['3-4 · In the car', '3-4 · En el coche'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'assist' }], end: 'pass' }),
+    shot: () => ({ form: 'paintAlone', traffic: [{ at: 1, outcome: 'assist' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-4 · In the car', '3-4 · En el coche')]]} />,
   },
   {

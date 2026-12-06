@@ -46,6 +46,8 @@ export const FORMS = {
   dimLogs: { ...base, coverage: .7, paint: .4, dash: .4, rail: 0, logs: .5, chevron: .4, land: .55, head: .4, speed: 5, car: .35 },
   /** Soft guardrails: paint and curve signs in blue, no barrier at all. */
   paint: { ...base, coverage: 0, head: .6, paintTint: 1 },
+  /** Stage 4, in the car: the same paint, and nobody but the scene's lorry. */
+  paintAlone: { ...base, coverage: 0, head: .6, paintTint: 1, alone: 1 },
   /** Hard, level 1: a raised kerb along the edge. Low, but it throws the wheel back. */
   stones: { ...base, paint: .3, dash: .3, coverage: .7, head: .5, rail: 0, stones: 1 },
   /** The scenes of stage 3: the same protection along the whole edge, and nobody but the lorry. */
