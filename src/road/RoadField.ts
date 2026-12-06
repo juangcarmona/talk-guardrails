@@ -119,8 +119,11 @@ const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c 
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
 /** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
 const ASSIST_AT = 19
-/** How far past the meeting point a scene's bend sign stands, so it is beside us when we go over. */
-const MARK_AHEAD = 10
+/** A marked crash picks the next left-hand bend and opens this far short of where the lorry would meet us there. */
+const MARK_FROM = 25
+/** Its two dangerous-bends signs: one just ahead of where the scene opens, one beside the bend. */
+const MARK_OPEN = 22
+const MARK_PAST = 10
 function flinch(d: number) {
   if (d > 34) return 0
   if (d > 7) return smooth((34 - d) / 27)
@@ -408,7 +411,8 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   // Warning triangles forty metres before each narrowing.
   for (let k = Math.ceil((travel - PINCH_AT + 40) / PINCH_PERIOD); PINCH_AT - 40 + k * PINCH_PERIOD < travel + LENGTH; k++) {
     const s = PINCH_AT - 40 + k * PINCH_PERIOD
-    if (s - travel > Z_MIN) signs.push({ z: s - travel, s, warn: true })
+    // A scene's own dangerous-bends sign takes the spot if they would stand together.
+    if (s - travel > Z_MIN && !(hero.marks ?? []).some(m => Math.abs(m - s) < 12)) signs.push({ z: s - travel, s, warn: true })
   }
   signs.sort((a, b) => a.z - b.z)
 
@@ -1538,6 +1542,8 @@ export class RoadField {
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
   private lays: LayBy[] = []
   private marks: number[] = []
+  /** The bend a marked crash happens on. */
+  private markBend: number | null = null
   private heroU = .35
   private heroYaw = 0
   private camU = 0
@@ -1579,6 +1585,15 @@ export class RoadField {
     this.lorry = null
     this.armed = true
     this.marks = []
+    this.markBend = null
+    if (cues.some(c => c.mark)) {
+      const v = this.kmh / 3.6 * WORLD
+      const meets = v * (LENGTH - Z_MIN) / (v + 7)
+      for (let s = this.travel + HERO_Z + meets + MARK_FROM; s < this.travel + 2000; s += 1) if (curvature(s) / C_MAX <= -.35) { this.markBend = s; break }
+      // The scene cuts in a few seconds short of that bend, with its first sign close by.
+      if (this.markBend !== null) this.travel = this.markBend - HERO_Z - meets - MARK_FROM
+      if (this.markBend !== null) this.marks = [this.travel + HERO_Z + MARK_OPEN, this.markBend + MARK_PAST]
+    }
     this.sheetAt = this.clock
     this.fired = 0
   }
@@ -1817,8 +1832,7 @@ export class RoadField {
       // Wait for the pass to fall on a left-hand bend, where we are on the outside; give up after 20 s.
       const meet = this.travel + this.kmh / 3.6 * WORLD * (LENGTH - Z_MIN) / closing
       const late = this.clock - this.sheetAt - cue.at > (cue.patience ?? 20)
-      if (!late && curvature(meet + HERO_Z) / C_MAX > -.35) return
-      if (cue.mark) this.marks.push(meet + HERO_Z + MARK_AHEAD)
+      if (!late && (cue.mark && this.markBend !== null ? meet + HERO_Z < this.markBend - 2 : curvature(meet + HERO_Z) / C_MAX > -.35)) return
     }
     this.lorry = { z: LENGTH, outcome: cue.outcome }
     this.fired++
