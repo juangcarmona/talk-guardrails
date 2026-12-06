@@ -413,7 +413,7 @@ export const scenes: Scene[] = [
     id: 'black-spot', act: 4, kind: 'scene', title: ['The black spot', 'El punto negro'], steps: 1, layout: 'caption',
     shot: step => step
       ? { form: 'steelAlone', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }
-      : { form: 'paintAlone', traffic: [{ at: 1, outcome: 'crash', mark: true }], end: 'crash' },
+      : { form: 'blackSpot', traffic: [{ at: 1, outcome: 'crash', mark: true }], end: 'crash' },
     content: t => <Caption lines={[['soft', t('Again, on the same bend', 'Otra vez, en la misma curva')], ['hard', t('That’s where the steel goes', 'Ahí va la barrera')]]} />,
   },
   {

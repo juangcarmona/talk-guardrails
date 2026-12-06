@@ -119,10 +119,12 @@ const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c 
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
 /** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
 const ASSIST_AT = 19
-/** A marked crash picks the next left-hand bend and opens this far short of where the lorry would meet us there. */
+/** A marked crash always happens on the loop's first sharp left-hand bend, entered at the same speed, so every run looks the same. */
+const MARK_KMH = 72
+/** It opens this far short of where the lorry will meet us on that bend. */
 const MARK_FROM = 25
-/** Its two dangerous-bends signs: one just ahead of where the scene opens, one beside the bend. */
-const MARK_OPEN = 22
+/** Its two dangerous-bends signs: one this far ahead of the camera as the scene opens (we reach it about 4 s in, as the caption is read), one past the bend. */
+const MARK_OPEN = 40
 const MARK_PAST = 10
 function flinch(d: number) {
   if (d > 34) return 0
@@ -1587,12 +1589,15 @@ export class RoadField {
     this.marks = []
     this.markBend = null
     if (cues.some(c => c.mark)) {
-      const v = this.kmh / 3.6 * WORLD
-      const meets = v * (LENGTH - Z_MIN) / (v + 7)
-      for (let s = this.travel + HERO_Z + meets + MARK_FROM; s < this.travel + 2000; s += 1) if (curvature(s) / C_MAX <= -.35) { this.markBend = s; break }
-      // The scene cuts in a few seconds short of that bend, with its first sign close by.
-      if (this.markBend !== null) this.travel = this.markBend - HERO_Z - meets - MARK_FROM
-      if (this.markBend !== null) this.marks = [this.travel + HERO_Z + MARK_OPEN, this.markBend + MARK_PAST]
+      let first = 0
+      while (first < LOOP && curvature(first) / C_MAX > -.35) first++
+      this.kmh = MARK_KMH; this.gear = 1; this.rpm = 1000 + 6500 * MARK_KMH / GEAR_TOP[1]
+      const v = MARK_KMH / 3.6 * WORLD
+      const lead = HERO_Z + v * (LENGTH - Z_MIN) / (v + 7) + MARK_FROM
+      // The next time round that bend, cut in a few seconds short of it.
+      this.markBend = first + Math.ceil((this.travel + lead - first) / LOOP) * LOOP
+      this.travel = this.markBend - lead
+      this.marks = [this.travel + MARK_OPEN, this.markBend + MARK_PAST]
     }
     this.sheetAt = this.clock
     this.fired = 0
