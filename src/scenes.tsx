@@ -242,6 +242,63 @@ export const scenes: Scene[] = [
     </>,
   },
   {
+    id: 'paint-claude-md', act: 2, kind: 'slide', title: ['Paint · CLAUDE.md', 'Pintura · CLAUDE.md'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('Paint · CLAUDE.md', 'Pintura · CLAUDE.md')}</h2>
+      <Code lang="markdown" file="ds-connect/CLAUDE.md" className="wrap" mark={[3]} lines={[
+        '# CLAUDE.md',
+        'This repository’s AI agent instructions are tool-neutral and live in AGENTS.md — read that. Claude Code looks for CLAUDE.md specifically, so this file exists only to point there.',
+        '[[Do not add instructions here; edit AGENTS.md.]]',
+      ]} />
+      <At at={1}><p className="lead">{t('Nothing stops the agent writing instructions here. No test looks at this file.', 'Nada impide que el agente escriba instrucciones aquí. Ningún test mira este fichero.')}</p></At>
+    </>,
+  },
+  {
+    id: 'paint-adr', act: 2, kind: 'slide', title: ['Paint · an ADR that says so', 'Pintura · un ADR que lo reconoce'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('Paint · an ADR that says so', 'Pintura · un ADR que lo reconoce')}</h2>
+      <Code lang="markdown" file={t('docs/adr/0009-gate-ci-green-before-skip-ci-close-out.md (excerpt)', 'docs/adr/0009-gate-ci-green-before-skip-ci-close-out.md (fragmento)')} className="wrap" lines={[
+        '## Consequences',
+        '- **Negative:** The guarantee [[lives in a prompt]] (.claude/commands/ds/sync.md), not a script-enforced check, so it [[depends on the agent following the documented step order]]; there is no automated test asserting it.',
+      ]} />
+      <At at={1}><p className="lead">{t('The decision is written down. Whether it holds depends on the agent reading the prompt in order.', 'La decisión está escrita. Que se cumpla depende de que el agente lea el prompt en orden.')}</p></At>
+    </>,
+  },
+  {
+    id: 'paint-skill', act: 2, kind: 'slide', title: ['The same skill, paint and steel', 'La misma skill, pintura y barrera'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('The same skill, paint and steel', 'La misma skill, pintura y barrera')}</h2>
+      <Code lang="markdown" file={t('knowledge/visual-consistency.md · checked by eye', 'knowledge/visual-consistency.md · se mira a ojo')} className="wrap soft-file" lines={[
+        'Open the relevant specimens in docs/design-system/guidelines/ and [[compare your output against them]].',
+      ]} />
+      <At at={1}>
+        <Code lang="markdown" file={t('knowledge/token-rules.md · checked in CI', 'knowledge/token-rules.md · lo comprueba CI')} className="wrap hard-file" lines={[
+          '1. **No raw hex colors.** Every color comes from a token.',
+        ]} />
+        <Code lang="console" file="terminal" lines={[
+          '$ bash validate-design-system.sh',
+          'Card.tsx:2  Raw hex color — use a design-system token.',
+          '    "[[#ff0000]]"',
+          'FAIL: 1 design-system adherence violation(s) found.',
+        ]} />
+      </At>
+    </>,
+  },
+  {
+    id: 'paint-pragma', act: 2, kind: 'slide', title: ['Paint · a rule about the rules', 'Pintura · una regla sobre las reglas'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('Paint · a rule about the rules', 'Pintura · una regla sobre las reglas')}</h2>
+      <Code lang="bash" file="src/.editorconfig (67-71)" mark={[2, 3]} lines={[
+        '# Style violations are warnings; correctness/architecture invariants are errors.',
+        '# Any suppression of the rules above must carry an explicit inline rationale,',
+        '# e.g. `#pragma warning disable IDE0130 // <reason>`.',
+        'dotnet_diagnostic.MOD001.severity = error',
+        'dotnet_diagnostic.MOD002.severity = error',
+      ]} />
+      <At at={1}><p className="lead amber">{t('The MOD rules are steel. The rationale is paint: a bare', 'Las MOD son barrera. El motivo es pintura: un')} <code>#pragma</code> {t('builds just the same.', 'sin motivo compila igual.')}</p></At>
+    </>,
+  },
+  {
     id: 'good-paint', act: 2, kind: 'slide', title: ['Paint that works', 'Pintura que funciona'], steps: 3, layout: 'left',
     content: t => <>
       <h2 className="one-line">{t('Paint that works', 'Pintura que funciona')}</h2>
@@ -360,6 +417,35 @@ export const scenes: Scene[] = [
     </>,
   },
   {
+    id: 'warnings-errors', act: 3, kind: 'slide', title: ['3-2 · Every warning, an error', '3-2 · Todos los warnings, errores'], steps: 2, layout: 'full',
+    content: t => <>
+      <h2>{t('3-2 · Every warning, an error', '3-2 · Todos los warnings, errores')}</h2>
+      <Code lang="xml" file={t('ds-connect/src/Directory.Build.props (line 7)', 'ds-connect/src/Directory.Build.props (línea 7)')} className="big" mark={[1]} lines={[
+        '<TreatWarningsAsErrors>true</TreatWarningsAsErrors>',
+        '<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>',
+      ]} />
+      <At at={1}>
+        <Code lang="console" file="terminal" className="wrap" lines={[
+          '$ dotnet build src/Orders.Api',
+          "src\\Orders.Api\\Pinger.cs(5,32): error [[CA1848]]: For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(…)'",
+          'Build FAILED.',
+        ]} />
+      </At>
+      <At at={2}><p className="lead amber">{t('With that line, CA1848 “as warning” breaks the build too.', 'Con esa línea, el CA1848 «en warning» también rompe la build.')}</p></At>
+    </>,
+  },
+  {
+    id: 'eslint', act: 3, kind: 'slide', title: ['3-2 · The frontend too', '3-2 · El frontend también'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('3-2 · The frontend too', '3-2 · El frontend también')}</h2>
+      <Code lang="javascript" file={t('src/frontend/eslint.config.js (excerpt)', 'src/frontend/eslint.config.js (fragmento)')} className="big" lines={[
+        '"@typescript-eslint/no-deprecated": "error",',
+        '"import/no-namespace": "error",',
+      ]} />
+      <p className="lead">{t('A deprecated API isn’t a hint: it’s an error.', 'Una API deprecada no es un aviso: es un error.')}</p>
+    </>,
+  },
+  {
     id: 'steel', act: 3, kind: 'scene', title: ['3-3 · CI: steel', '3-3 · CI: la barrera metálica'], steps: 0, layout: 'caption',
     shot: () => ({ form: 'barrierScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('3-3 · CI: steel', '3-3 · CI: la barrera metálica')]]} />,
@@ -402,6 +488,32 @@ export const scenes: Scene[] = [
           'exit 1',
         ]} />
       </At>
+    </>,
+  },
+  {
+    id: 'lint-ci', act: 3, kind: 'slide', title: ['3-3 · Lint, again, in CI', '3-3 · El lint, otra vez, en CI'], steps: 1, layout: 'full',
+    content: t => <>
+      <h2>{t('3-3 · Lint, again, in CI', '3-3 · El lint, otra vez, en CI')}</h2>
+      <Code lang="yaml" file={t('.github/workflows/lint.yml (excerpt)', '.github/workflows/lint.yml (fragmento)')} mark={[4, 6]} lines={[
+        '- name: CSharpier check',
+        '  run: dotnet csharpier check .',
+        '- name: ESLint check',
+        '  run: npx eslint . --max-warnings=0',
+        '- name: Design-system adherence and token-drift check',
+        '  run: bash .claude/skills/ds-connect-design/scripts/validate-design-system.sh',
+      ]} />
+      <At at={1}><p className="lead">{t('The same as the hooks, run again on the PR: whoever skipped them with --no-verify meets them here.', 'Lo mismo que los hooks, otra vez en el PR: quien se los saltó con --no-verify se los encuentra aquí.')}</p></At>
+    </>,
+  },
+  {
+    id: 'openspec', act: 3, kind: 'slide', title: ['3-3 · The spec, in CI', '3-3 · La spec, en CI'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('3-3 · The spec, in CI', '3-3 · La spec, en CI')}</h2>
+      <Code lang="yaml" file=".github/workflows/openspec-validate.yml" className="big" lines={[
+        '- name: Validate OpenSpec changes',
+        '  run: openspec validate --changes --no-interactive',
+      ]} />
+      <p className="lead">{t('The spec isn’t a wiki page: if a change doesn’t validate, the check goes red.', 'La spec no es una página de wiki: si un cambio no valida, el check se pone en rojo.')}</p>
     </>,
   },
   {
@@ -529,6 +641,22 @@ export const scenes: Scene[] = [
         [t('Detected', 'Detectada'), t('the architecture test, in CI', 'el test de arquitectura, en CI')],
         [t('Impossible', 'Imposible'), <><code>PrivateAssets="compile"</code> {t('on EF Core: Orders.Api doesn’t compile against it', 'en EF Core: Orders.Api no compila contra él')}</>],
       ]} />
+    </>,
+  },
+  {
+    id: 'process', act: 4, kind: 'slide', title: ['Hardening as part of the workflow', 'Endurecer como parte del flujo'], steps: 0, layout: 'full',
+    content: t => <>
+      <h2>{t('Hardening as part of the workflow', 'Endurecer como parte del flujo')}</h2>
+      <table className="rules hard big process">
+        <thead><tr><th>{t('When…', 'Cuando…')}</th><th>{t('Step in the workflow', 'Paso en el flujo')}</th><th>{t('What stays', 'Lo que queda')}</th></tr></thead>
+        <tbody>
+          <tr><td>{t('the same review comment comes up twice', 'el mismo comentario de review sale dos veces')}</td><td>{t('turn it into a check before closing the PR', 'convertirlo en comprobación antes de cerrar el PR')}</td><td>{t('test or analyzer', 'test o analizador')}</td></tr>
+          <tr><td>{t('a rule goes into AGENTS.md', 'entra una regla en AGENTS.md')}</td><td>{t('ask: can it be checked?', 'preguntar: ¿se puede comprobar?')}</td><td>{t('its check, next to it', 'su comprobación, al lado')}</td></tr>
+          <tr><td>{t('the agent skips a step in a prompt', 'el agente se salta un paso de un prompt')}</td><td>{t('move the step into a script', 'pasar el paso a un script')}</td><td>{t('a script in CI', 'un script en CI')}</td></tr>
+          <tr><td>{t('the agent says “done” with tests red', 'el agente dice «hecho» con tests en rojo')}</td><td>{t('run the tests before it can finish', 'lanzar los tests antes de que termine')}</td><td>{t('Stop hook', 'hook Stop')}</td></tr>
+          <tr><td>{t('a', 'aparece un')} <code>#pragma</code> {t('or a', 'o un')} <code>Skip</code></td><td>{t('ask for a reason and a person', 'pedir motivo y una persona')}</td><td>{t('CI check, CODEOWNERS', 'check en CI, CODEOWNERS')}</td></tr>
+        </tbody>
+      </table>
     </>,
   },
   {

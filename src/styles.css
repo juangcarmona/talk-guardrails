@@ -504,3 +504,15 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .code .dot.yaml { background: #cb171e; }
 .sheet[data-layout='full'] .scene > .rv > .lead { font-size: 40px; margin-top: 18px; }
 .sheet[data-layout='full'] .scene > .rv > .lead.amber { border-left-color: var(--amber); }
+
+/* Round 7: ds-connect examples and the workflow table */
+.code.soft-file figcaption { color: #fff; background: color-mix(in srgb, var(--soft) 55%, transparent); letter-spacing: .04em; }
+.code.hard-file figcaption { color: #fff; background: color-mix(in srgb, var(--hard) 55%, transparent); letter-spacing: .04em; }
+.code.soft-file .dot, .code.hard-file .dot { background: #fff; }
+.scene > .rv > .code + .code { margin-top: 18px; }
+.sheet[data-layout='full'] .scene > .lead { margin-top: 18px; }
+.rules.process { font-size: 34px; }
+.rules.process td:first-child { white-space: normal; font-weight: 600; }
+.rules.process td:last-child { color: #ffcb6b; font-weight: 650; }
+.rules.process { font-size: 38px; }
+.rules.process td { padding: 18px 22px; }

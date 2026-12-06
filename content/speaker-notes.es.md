@@ -69,6 +69,26 @@ Si la regla importa, hazla ejecutable. Lo que queda de charla trata de dónde ha
 
 Esto es lo blando que casi todos tenemos en un repo .NET, y para cada regla la pregunta que me hago es quién la comprueba. La del DbContext no la comprueba nadie. La del ADR, quien revisa, si se acuerda de que existe ese ADR. CA1848 pide usar LoggerMessage para no pagar el formateo del log; en warning no la comprueba nadie, porque un warning entre cuatrocientos no lo mira nadie [confirmar cuántos warnings tiene la build de ds-connect].
 
+## paint-claude-md
+
+Ahora, ejemplos reales de ds-connect. El primero, el CLAUDE.md. Claude Code busca ese fichero, así que existe solo para mandar al agente a AGENTS.md. La última línea es una regla: no escribáis instrucciones aquí.
+[click] ¿Quién la comprueba? Nadie. Si mañana un agente añade una instrucción en este fichero, nada falla. Es pintura, y está bien que lo sea: es una preferencia, no un fallo que nos cueste dinero.
+
+## paint-adr
+
+Este me gusta porque el propio ADR lo dice. Decidimos que antes de cerrar una tarea con skip ci, CI tiene que estar en verde. Y en las consecuencias negativas escribimos: la garantía vive en un prompt, depende de que el agente siga los pasos en orden, y no hay un test que lo compruebe.
+[click] Es una decisión escrita y documentada, y sigue siendo pintura. Si el agente se salta el paso, nadie se entera hasta que algo rojo llega a main.
+
+## paint-skill
+
+Dentro de la misma skill de diseño hay de las dos cosas. Esta regla pide al agente que abra las tarjetas de referencia y compare su resultado. Es criterio: nadie puede escribir un test para «se parece».
+[click] Y esta otra, en el fichero de al lado: nada de colores en hexadecimal, todo por token. Esa sí se comprueba: validate-design-system.sh la aplica en CI. Esta es su salida real con un componente de prueba que usa un rojo a mano: falla. Misma skill, mismo agente: una regla se lee, la otra se cumple.
+
+## paint-pragma
+
+Y una regla sobre las reglas, en el editorconfig. Las reglas MOD de debajo están en error: eso es barrera. Pero el comentario de encima dice que cualquier supresión tiene que llevar un motivo.
+[click] Eso es pintura. Un pragma warning disable sin motivo compila igual. Es justo la primera trampa que veremos luego: si queréis que esto se cumpla, hace falta un check en CI que lo mire.
+
 ## good-paint
 
 Lo blando no sobra. Es lo que el agente lee antes de actuar, y hay cosas que solo pueden ir ahí.
@@ -113,6 +133,16 @@ El clásico de .NET. Con nullable activado, el compilador avisa cuando podéis e
 [click] Y aquí está la trampa: el operador de exclamación le dice al compilador «confía en mí», y compila. Es una forma muy corta de pasar de rojo a verde, y un agente la encuentra [confirmar si lo habéis visto en ds-connect]. Esto no lo para el compilador; lo para quien revisa el diff, o un analizador que prohíba el operador si de verdad os importa.
 
 
+## warnings-errors
+
+Una línea en Directory.Build.props, y todos los proyectos la heredan: TreatWarningsAsErrors. Con EnforceCodeStyleInBuild, además, las reglas de estilo del editorconfig también cuentan en la build.
+[click] Lo he probado con el proyecto de ejemplo: CA1848 en warning, como en la tabla de antes, más esta línea. La build falla.
+[click] Así que en ds-connect el CA1848 «en warning» no es pintura: rompe la build. La misma línea del editorconfig es blanda o dura según una propiedad en otro fichero. Por eso la pregunta no es qué pone la regla, sino quién la comprueba.
+
+## eslint
+
+Lo mismo en el frontend. ESLint con dos reglas en error: nada de APIs deprecadas y nada de imports de espacio de nombres. Una API deprecada no es un aviso, es un error que el agente tiene que arreglar.
+
 ## steel
 
 ▶ Tercera etapa, CI. Barrera metálica.
@@ -127,6 +157,15 @@ El clásico de .NET. Con nullable activado, el compilador avisa cuando podéis e
 Uno de CI que no es un test. Cambiáis el modelo de EF Core y os olvidáis de la migración: compila, los tests en memoria pasan, y falla al desplegar. Desde EF Core 8 hay un comando para eso: has-pending-model-changes compara el modelo con la última migración.
 [click] Salida real: he añadido un campo Total al pedido sin migración. El comando lo dice y sale con 1, así que el check falla y el merge no entra. Un agente cambia el modelo sin pestañear, y la migración se le puede olvidar [confirmar si os ha pasado en ds-connect].
 
+
+## lint-ci
+
+Y en CI lo volvemos a pasar todo: CSharpier, ESLint con cero warnings permitidos, y el script del sistema de diseño.
+[click] Es lo mismo que los hooks del commit. La diferencia es quién lo puede quitar: el --no-verify se salta el hook en local, pero aquí se lo vuelve a encontrar. [confirmar: en ds-connect main no tiene branch protection con checks obligatorios, lo dice el ADR-0009; un check rojo no impide el merge por sí solo]
+
+## openspec
+
+Y la spec. En ds-connect los cambios se describen con OpenSpec, y un workflow valida cada cambio que toca openspec. La spec deja de ser una página de wiki: si el cambio no valida, el check se pone en rojo.
 
 ## in-car
 
@@ -178,6 +217,15 @@ Así se salta la IA una regla. Un agente optimiza para conseguir verde. Si el ca
 [click] Detectada, ya en rojo: el test de arquitectura en CI. El cambio no entra en main.
 [click] Imposible: en Orders.Infrastructure la referencia a EF Core lleva PrivateAssets compile. Orders.Api sigue usando el repositorio, pero ya no puede ver EF Core, y el controlador del principio da error CS0234 al compilar. Lo he probado en el proyecto de ejemplo. Subir un peldaño cuesta, así que lo subo cuando la regla se rompe una y otra vez en el mismo sitio.
 
+## process
+
+Para cerrar, lo práctico: cómo meter esto en el flujo de trabajo con agentes, para que endurecer sea un paso más y no un proyecto aparte.
+Si el mismo comentario de review sale dos veces, antes de cerrar el PR lo convertimos en un test o un analizador.
+Cada vez que entra una regla en AGENTS.md, nos preguntamos si se puede comprobar; si se puede, la comprobación entra con ella.
+Si el agente se salta un paso de un prompt, como en el ADR-0009, ese paso pasa a un script.
+Si dice «hecho» con los tests en rojo, un hook Stop.
+Y si aparece un pragma o un Skip, motivo y una persona.
+
 ## takeaway
 
 Esta frase la escribí para la primera versión de esta charla. Nuestro script de validación del design system empezó siendo un documento, y los analizadores MOD00x empezaron siendo una convención en el .editorconfig.
@@ -197,5 +245,7 @@ Esta frase la escribí para la primera versión de esta charla. Nuestro script d
 - `soft-practice`: cuántos warnings tiene la build de ds-connect, o quitar la frase.
 - `nullable`: si un agente ha usado el `!` para pasar la build en ds-connect.
 - `migrations`: si a un agente se le ha olvidado una migración en ds-connect.
+- `lint-ci`: main no tiene branch protection con checks obligatorios (ADR-0009). Decidir si se dice en voz alta o se activa antes de la charla; la tabla de `surfaces` dice que CI solo lo quita un admin.
+- `soft-practice`: en ds-connect, CA1848 en warning sí rompe la build por `TreatWarningsAsErrors`. La fila vale como ejemplo genérico, no como ds-connect.
 - `gaming`: cuáles de las cuatro formas de saltarse lo duro hemos visto de verdad.
 - `takeaway`: que el nombre `validate-design-system.sh` y la historia de los MOD00x se pueden contar en público.

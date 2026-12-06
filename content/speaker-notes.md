@@ -65,6 +65,26 @@ If the rule matters, make it executable. The rest of the talk is about where to 
 
 This is the soft stuff almost all of us have in a .NET repo, and for each rule the question I ask is who checks it. Nobody checks the DbContext one. The ADR one, the reviewer, if they remember the ADR exists. CA1848 asks you to use LoggerMessage so you don't pay for log formatting; as a warning nobody checks it, because nobody looks at one warning among four hundred [confirm how many warnings the ds-connect build has].
 
+## paint-claude-md
+
+Now, real examples from ds-connect. First, CLAUDE.md. Claude Code looks for that file, so it exists only to send the agent to AGENTS.md. The last line is a rule: don't write instructions here.
+[click] Who checks it? Nobody. If an agent adds an instruction to this file tomorrow, nothing fails. It's paint, and that's fine: it's a preference, not a failure that costs us money.
+
+## paint-adr
+
+I like this one because the ADR says it itself. We decided that before closing a task with skip ci, CI has to be green. And under the negative consequences we wrote: the guarantee lives in a prompt, it depends on the agent following the steps in order, and no test checks it.
+[click] It's a written, documented decision, and it's still paint. If the agent skips the step, nobody finds out until something red reaches main.
+
+## paint-skill
+
+The same design skill has both. This rule asks the agent to open the reference cards and compare its output. That's judgement: nobody can write a test for "looks like".
+[click] And this one, in the file next to it: no hex colours, everything through a token. That one is checked: validate-design-system.sh applies it in CI. This is its real output on a test component with a hand-typed red: it fails. Same skill, same agent: one rule is read, the other is enforced.
+
+## paint-pragma
+
+And a rule about the rules, in the editorconfig. The MOD rules below are errors: that's steel. But the comment above says every suppression must carry a reason.
+[click] That's paint. A pragma warning disable with no reason builds just the same. It's exactly the first trick we'll see later: if you want this followed, you need a CI check that looks for it.
+
 ## good-paint
 
 Soft guardrails are still useful. They are what the agent reads before acting, and some things can only go there.
@@ -109,6 +129,16 @@ The .NET classic. With nullable on, the compiler warns when you might be using a
 [click] And here's the trick: the exclamation mark tells the compiler "trust me", and it builds. It's a very short way from red to green, and an agent finds it [confirm whether you've seen it in ds-connect]. The compiler doesn't stop this; whoever reviews the diff does, or an analyzer that bans the operator if you really care.
 
 
+## warnings-errors
+
+One line in Directory.Build.props, inherited by every project: TreatWarningsAsErrors. With EnforceCodeStyleInBuild, the editorconfig style rules count in the build too.
+[click] I tried it with the sample project: CA1848 as a warning, as in the table earlier, plus this line. The build fails.
+[click] So in ds-connect, CA1848 "as warning" isn't paint: it breaks the build. The same editorconfig line is soft or hard depending on a property in another file. That's why the question isn't what the rule says, but who checks it.
+
+## eslint
+
+The same on the frontend. ESLint with two rules as errors: no deprecated APIs and no namespace imports. A deprecated API isn't a hint, it's an error the agent has to fix.
+
 ## steel
 
 ▶ Third stage, CI. A steel barrier.
@@ -123,6 +153,15 @@ Who should have stopped the controller from the start? This. It's a NetArchTest 
 One for CI that isn't a test. You change the EF Core model and forget the migration: it builds, the in-memory tests pass, and it fails on deploy. Since EF Core 8 there's a command for that: has-pending-model-changes compares the model with the last migration.
 [click] Real output: I added a Total field to the order with no migration. The command says so and exits with 1, so the check fails and the merge doesn't go in. An agent changes the model without blinking, and it can forget the migration [confirm whether this has happened in ds-connect].
 
+
+## lint-ci
+
+And in CI we run all of it again: CSharpier, ESLint with zero warnings allowed, and the design-system script.
+[click] It's the same as the commit hooks. The difference is who can remove it: --no-verify skips the hook locally, but it meets it again here. [confirm: in ds-connect main has no branch protection with required checks, ADR-0009 says so; a red check doesn't block the merge on its own]
+
+## openspec
+
+And the spec. In ds-connect changes are described with OpenSpec, and a workflow validates every change that touches openspec. The spec stops being a wiki page: if the change doesn't validate, the check goes red.
 
 ## in-car
 
@@ -173,6 +212,15 @@ How hard should you go? I take the rule from the start and move it up one rung a
 [click] Warned, in amber: an analyzer at warning. It shows up in the build, but the build carries on.
 [click] Detected, now in red: the architecture test in CI. The change doesn't reach main.
 [click] Impossible: in Orders.Infrastructure the EF Core reference has PrivateAssets compile. Orders.Api still uses the repository but can no longer see EF Core, and the controller from the start fails to compile with CS0234. I tried it in the sample project. Moving up a rung costs something, so I do it when the rule keeps breaking in the same place.
+
+## process
+
+To finish, the practical part: how to put this into the agent workflow, so hardening is one more step and not a separate project.
+If the same review comment comes up twice, before closing the PR we turn it into a test or an analyzer.
+Every time a rule goes into AGENTS.md, we ask whether it can be checked; if it can, the check goes in with it.
+If the agent skips a step in a prompt, as in ADR-0009, that step moves into a script.
+If it says "done" with tests red, a Stop hook.
+And if a pragma or a Skip shows up, a reason and a person.
 
 ## takeaway
 
