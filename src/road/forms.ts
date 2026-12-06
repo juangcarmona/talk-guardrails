@@ -66,9 +66,10 @@ export type FormName = keyof typeof FORMS
 /**
  * One lorry in a sheet's script. `at`: seconds after the sheet opens when it appears in the distance.
  * `outcome`: `crash` puts us over the edge (it waits for a left-hand bend, where we are on the outside),
- * `hold` is a scare we survive on the lip, `scrape` hits the protection and bounces us back in.
+ * `hold` is a scare we survive on the lip, `scrape` hits the protection and bounces us back in,
+ * `assist` is stage 4: the car starts to drift, a warning lamp lights and the car corrects itself.
  */
-export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' }
+export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' | 'assist' }
 
 /**
  * When a scene stops and holds its last frame: after so many seconds, on GAME OVER (`crash`),

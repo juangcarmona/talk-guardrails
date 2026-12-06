@@ -355,9 +355,9 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'police', act: 3, kind: 'scene', title: ['3-4 · Harness: the agent is stopped', '3-4 · Harness: paran al agente'], steps: 0, layout: 'caption',
-    shot: () => ({ form: 'stop', end: 'halt' }),
-    content: t => <Caption lines={[['hard', t('Stage 3-4 · Harness: the agent is stopped', 'Stage 3-4 · Harness: paran al agente')]]} />,
+    id: 'in-car', act: 3, kind: 'scene', title: ['3-4 · In the car', '3-4 · En el coche'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'assist' }], end: 'pass' }),
+    content: t => <Caption lines={[['hard', t('Stage 3-4 · In the car', 'Stage 3-4 · En el coche')]]} />,
   },
   {
     id: 'deny', act: 3, kind: 'slide', title: ['3-4 · No permission', '3-4 · Sin permiso'], steps: 0, layout: 'full',

@@ -18,7 +18,7 @@ A case [confirm it is real and which repo]. In the repo we have this rule writte
 
 ## definition
 
-I call a guardrail anything that keeps a change within acceptable limits, whether a person or an agent makes it. With agents there are more changes, they come faster, and they come from someone without the caution of a person who has been on the project for two years.
+I call a guardrail anything that keeps a change within acceptable limits, whether a person or an agent makes it. On the road you're about to see, the car is the change, and more and more often the agent is at the wheel. With agents there are more changes, they come faster, and they come from someone without the caution of a person who has been on the project for two years.
 
 ## no-rails
 
@@ -82,7 +82,7 @@ Soft guardrails are still useful. They are what the agent reads before acting, a
 
 ## surfaces
 
-There are four places where a .NET project can say no, and I order them by who can remove the barrier. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin. The harness is controlled by whoever manages the managed settings, and that is out of the agent's reach.
+There are four places where a .NET project can say no, and I order them by who can remove the barrier. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
 
 ## kerb
 
@@ -114,30 +114,30 @@ If you don't want to write an analyzer, MSBuild already lets you do something si
 Who should have stopped the controller from the start? This. It's a NetArchTest test: types in the controllers namespace can't depend on Microsoft.EntityFrameworkCore.
 [click] And this is the real dotnet test output against the OrdersController from the start. It names the class that breaks the rule. It runs in CI as a required check on a protected branch, so the agent can't switch it off from its machine.
 
-## police
+## in-car
 
-▶ Last stage, the agent's harness. Here we stop the agent before it touches the code.
+▶ Last stage, inside the car. The lorry pushes, the car starts to drift, the warning lamp lights and the car corrects itself. The three stages before stopped the change on the road; this one limits what the driver can do.
 
 ## deny
 
-The hardest guardrail is not having the permission. In Claude Code's settings you can deny a command, and the commit kerb, --no-verify, gets closed here. A warning from the docs themselves: a deny rule matches the command text and isn't a security boundary. git -C . push gets past it, and so does git commit -n. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
+The first thing in the car is the limiter: the pedal won't go past a certain point, however hard you press. In Claude Code that's a deny rule, and the commit kerb, --no-verify, gets closed here. A warning from the docs themselves: a deny rule matches the command text and isn't a security boundary. git -C . push gets past it, and so does git commit -n. If you put it in managed-settings.json, neither the agent nor the user can remove it. OWASP calls this Excessive Agency: give the agent the minimum functionality, permissions and autonomy, and enforce it outside the model.
 
 ## agent-hook
 
-A PreToolUse hook goes finer. Claude Code runs it before every command and passes the command on standard input. This one checks whether the agent runs the tests through a pipe without pipefail. If so, it exits with code 2: the command doesn't run and the agent reads the reason on stderr. Copilot also has a preToolUse hook that can deny.
+The second is a check before every manoeuvre: a PreToolUse hook. Claude Code runs it before every command and passes the command on standard input. This one checks whether the agent runs the tests through a pipe without pipefail. If so, it exits with code 2: the command doesn't run and the agent reads the reason on stderr. Copilot also has a preToolUse hook that can deny.
 
 ## agent-console
 
-This is the problem it targets. With a pipe, the exit code the agent sees is tail's. The agent sees the last five lines, sees the command exited with zero and tells you everything passes, and what it sees is true.
+And the third, a warning lamp nobody can cover. With a pipe, the exit code the agent sees is tail's. The agent sees the last five lines, sees the command exited with zero and tells you everything passes, and what it sees is true. It's putting tape over the red light on the dashboard.
 [click] With pipefail, the exit code comes from the tests and the hook lets it through. PowerShell has no pipefail: check $LASTEXITCODE right after dotnet test, without a pipe.
 
 ## gaming
 
-An agent optimises for green. If the shortest path goes through switching the barrier off, it takes it. These are the four ways we see most [confirm which ones you've actually seen in ds-connect].
+An agent optimises for green. If the shortest path goes through switching the barrier off or covering the lamp, it takes it. These are the four ways we see most [confirm which ones you've actually seen in ds-connect].
 [click] Suppressing the analyzer with a pragma. Against that, a CI check that rejects new suppressions without a justification.
 [click] Marking the test as flaky and skipping it. CODEOWNERS on the tests folder, so that change needs a person.
 [click] Changing the architecture test itself so it passes. Same thing: someone reviews the test diff.
-[click] And hiding the exit code, which we just saw with the hook. All of this has a cost: every false positive teaches everyone, the agent included, to get round the barrier. So I prefer few barriers that are right. And when the agent says "tests are green", go and look at the exit code.
+[click] And covering the lamp by hiding the exit code, which we just saw with the hook. All of this has a cost: every false positive teaches everyone, the agent included, to get round the barrier. So I prefer few barriers that are right. And when the agent says "tests are green", go and look at the exit code.
 
 ## black-spot
 

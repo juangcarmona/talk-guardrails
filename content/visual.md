@@ -34,7 +34,7 @@ Each form says how much of the road the barrier covers, measured by how sharp th
 | `stones` | Hard level 1: a raised concrete kerb along the bends | Surfaces 1 · Commit, commit sheet (`dimStones`) |
 | `logs` | Hard level 2: timber fence, the mountain kind | Surfaces 2 · CI, CI sheets (`dimLogs`) |
 | `barrier` | Hard level 3: steel W-beam on every bend that matters | `barrier-scene`, `steel`, `black-spot` step 2 |
-| `stop` | Hard level 4: the officer stops us | Surfaces 4 · Agent, agent harness |
+| `stop` | Not used any more: the officer with the STOP paddle. Stage 4 is now inside the car (`in-car`) | none |
 | `steel` | The whole ravine | The black spot, after: paint became steel |
 | `dim` | As `road`, dimmed and slower | Text-heavy sheets |
 | `parked` | The whole ravine, no traffic | (spare) |
@@ -71,7 +71,7 @@ From Spanish road signs, so it reads without a legend.
 - **Oncoming traffic**: cars, a motorbike and two lorries on a loop. Dipped beams from sunset, full glare and a pool of light at night. Nothing drives ahead of us.
 - **The flinch**: when a lorry bears down it drifts over the centre line, we pull right with our wheels over the edge line, lean towards the drop, shudder, and gravel flies. Lorries only appear where nothing would stop us (the opening and the soft scenes, low `coverage`); once the hard barrier is up there are no lorries at all.
 - **Narrowings**: every 170 m a rockfall takes two metres of the oncoming lane. P-17a warning triangle forty metres before, solid centre line, fallen rock at the foot of the cut.
-- **The stop** (`surfaces`, step 4, form `stop`): a traffic officer in a reflective vest steps into our lane with a STOP paddle, the patrol car flashes blue on the shoulder, traffic clears, and we halt. Stage 4: the harness can stop the agent.
+- **The warning lamp** (`in-car`, lorry outcome `assist`): a lamp left of the dials, dark until the lorry pushes us; then it lights red, the car twitches towards the edge and corrects itself. Stage 4 is the car limiting what the driver can do. In Spanish a police officer is also an "agente", which made "el agente nos para" ambiguous, and an officer is a person who decides after the fact, which is a soft guardrail.
 
 ## The lorry script
 
@@ -83,7 +83,7 @@ Lorries no longer come round on a loop. Only scenes (▶) have them, listed in t
 | `all-green`, `no-rails` | 1 s, over the edge | GAME OVER |
 | `paint-scene` | 1 s, a scare we survive | a beat after the lorry |
 | `barrier-scene`, `kerb`, `fence`, `steel` | 1 s, a scrape | a beat after the lorry |
-| `police` | none | when the car halts |
+| `in-car` | 1 s, the car drifts, the warning lamp lights, the car corrects itself | a beat after the lorry |
 | `black-spot` | 1 s, over the edge; then a scrape on steel | GAME OVER; then a beat after |
 | `contact` | none | parked at the viewpoint |
 
@@ -95,7 +95,7 @@ Lorries no longer come round on a loop. Only scenes (▶) have them, listed in t
 
 - **Opening** (`title`, form `start`): the car parked on a straight stretch of the gravel track, from behind, the sun over the sea. Nothing moves and INSERT COIN · PRESS M blinks top right until the first M; then the engine catches with a puff from the tailpipes and we pull away.
 - **The car is a flat picture**: a static drawing of the 992 Carrera S from behind, the same size and place on the screen all the way. It does not turn with the road or bob; it only shudders when it hits a barrier and tips when it goes over. Its paint keeps its colour after dark. The car brakes before each bend, down to the speed of its tightest point by the time the bend begins.
-- **The police** (`stop`): when the stage-4 sheet comes up, a lay-by opens on the sea side at the far end of the visible road, with the patrol car in it and the officer at its mouth holding up STOP. We brake to rest a few metres short of him. It happens twice: the four surfaces sheet and the agent harness sheet.
+- **The police** (`stop`): still drawn by the engine but no scene uses it.
 - **Closing** (`contact`, form `mirador`): we look for the next straight, a P sign and a lay-by over the bay at its end; the car pulls across into it and stops, and the camera turns right, away from the parked car, out over the bay: the full moon over the water, the QR and email on the left.
 - **M**, in either window: the first press starts the game (the coin); after that it freezes the drive (a small PAUSE · M mark shows above the dials) and starts it again.
 

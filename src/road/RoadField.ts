@@ -328,6 +328,8 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   // The lorry, if the script has one on the road: we pull away as it comes by.
   swerve = hero.lorry ? flinch(hero.lorry.z - Z_MIN) * show * Math.min(1, f.speed / 3) : 0
   extreme = hero.lorry?.outcome === 'scrape'
+  // Stage 4, inside the car: it starts to drift, a warning lamp lights and the car corrects itself.
+  if (hero.lorry?.outcome === 'assist') swerve *= .3
   if (hero.lorry?.outcome === 'crash') drift = .7
   // Lean towards the drop and shudder on the rumble of the edge; zoom a touch so the corners stay covered.
   const amp = (2 + 7 * swerve) * swerve
@@ -882,6 +884,27 @@ function drawHud(ctx: CanvasRenderingContext2D, hud: Hud, alpha: number) {
   ctx.strokeStyle = color.amber; ctx.lineWidth = 1.5; ctx.stroke()
   ctx.fillStyle = color.amber; ctx.font = `800 ${Math.round(tr * .2)}px ${mono}`
   ctx.fillText(String(hud.gear + 1), tx, ty + tr * .305)
+  drawLamp(ctx, 1420, 930, hud.warn ?? 0)
+  ctx.restore()
+}
+
+/** A dashboard warning lamp beside the dials: dark when off, a red triangle with a glow when lit. */
+function drawLamp(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: number) {
+  const r = 34
+  ctx.save()
+  ctx.fillStyle = 'rgb(8 9 11 / .86)'
+  ctx.beginPath(); ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 10); ctx.fill()
+  ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 2; ctx.stroke()
+  if (on > .01) {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.4)
+    g.addColorStop(0, `rgb(255 60 60 / ${.45 * on})`); g.addColorStop(1, 'rgb(255 40 40 / 0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.4, 0, Math.PI * 2); ctx.fill()
+  }
+  const lit = `rgb(255 ${Math.round(70 + 40 * on)} ${Math.round(70 + 20 * on)} / ${.18 + .82 * on})`
+  ctx.strokeStyle = lit; ctx.fillStyle = lit; ctx.lineWidth = 4; ctx.lineJoin = 'round'
+  ctx.beginPath(); ctx.moveTo(cx, cy - r * .62); ctx.lineTo(cx + r * .66, cy + r * .5); ctx.lineTo(cx - r * .66, cy + r * .5); ctx.closePath(); ctx.stroke()
+  ctx.font = `800 ${Math.round(r * .7)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText('!', cx, cy + r * .1)
   ctx.restore()
 }
 
@@ -985,7 +1008,7 @@ export type Regime = 'none' | 'soft' | 'hard'
 export const regimeOf = (f: Form): Regime => f.coverage > .3 ? 'hard' : f.paintTint > .5 || f.paint > .5 ? 'soft' : 'none'
 
 /** Our car's state beyond the road: `crash` seconds since we went over (-1 if not), `spawn` 0→1 fading back in. */
-export type Hud = { kmh: number; rpm: number; gear: number }
+export type Hud = { kmh: number; rpm: number; gear: number; warn?: number }
 /** A widening on the sea side: where the police wait, or where we pull in at the end. */
 export type LayBy = { s: number; len: number; kind: 'police' | 'parking' }
 export type Hero = {
@@ -1467,6 +1490,8 @@ export class RoadField {
   private frozen = false
   private held = false
   private passedAt = -1
+  /** The dashboard warning lamp, 0 off to 1 fully lit. */
+  private warn = 0
   // The opening and the closing, the lay-bys on the road, where the car and the camera are across it.
   private intro: number | null = null
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
@@ -1572,14 +1597,14 @@ export class RoadField {
     this.waiting = true
     this.paused = false
     this.kmh = 0; this.gear = 0; this.rpm = 0
-    this.lorry = null; this.crashAt = -1; this.outro = null
+    this.lorry = null; this.crashAt = -1; this.outro = null; this.warn = 0
     this.lays = []; this.heroU = .35; this.heroYaw = 0; this.camU = 0; this.camYaw = 0
   }
 
   private base(crash: number, spawn: number): Hero {
     return {
       crash, spawn, lorry: this.lorry, braking: this.braking || this.kmh < 1,
-      hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear },
+      hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear, warn: this.warn },
       u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays,
       paused: this.paused, coin: this.waiting,
     }
@@ -1734,6 +1759,8 @@ export class RoadField {
   private script(dt: number) {
     // Oncoming at its own 7 m/s plus ours.
     const closing = this.kmh / 3.6 * WORLD + 7
+    const alarm = this.lorry?.outcome === 'assist' && flinch(this.lorry.z - Z_MIN) > .15
+    this.warn = alarm ? Math.min(1, this.warn + dt * 6) : Math.max(0, this.warn - dt * .08)
     if (this.lorry) {
       this.lorry.z -= dt * closing
       if (this.lorry.z < -60) this.lorry = null

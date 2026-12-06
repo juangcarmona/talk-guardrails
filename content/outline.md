@@ -33,7 +33,7 @@ Timing: opening to 3:00, Stage 1 to 13:00, Stage 2 to 18:00, Stage 3 to 34:00, S
 | 21 | `build-console` | slide | 3 | MSBuild reference guard (excerpt) and real `dotnet build` output |
 | 22 | `steel` | ▶ | 3 | `barrier`, a scrape |
 | 23 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |
-| 24 | `police` | ▶ | 3 | `stop`: the officer, we halt |
+| 24 | `in-car` | ▶ | 3 | `paint`, lorry; the car drifts, the dashboard warning lamp lights and the car corrects itself (`assist`) |
 | 25 | `deny` | slide | 3 | `permissions.deny` in `.claude/settings.json`, the docs' caveat, OWASP LLM06 |
 | 26 | `agent-hook` | slide | 3 | PreToolUse hook that blocks piped test runs without pipefail |
 | 27 | `agent-console` | slide | 3 | Real hook output: exit 2, then exit 0 with pipefail |

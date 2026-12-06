@@ -22,7 +22,7 @@ Un caso [confirmar que es real y en qué repo pasó]. En el repo tenemos esta re
 
 ## definition
 
-Llamo guardarraíl a cualquier cosa que mantiene un cambio dentro de lo aceptable, lo haga una persona o un agente. Con agentes hay más cambios, llegan más rápido y los hace alguien que no tiene el miedo del que lleva dos años en el proyecto.
+Llamo guardarraíl a cualquier cosa que mantiene un cambio dentro de lo aceptable, lo haga una persona o un agente. En la carretera que vais a ver, el coche es el cambio, y al volante va cada vez más el agente. Con agentes hay más cambios, llegan más rápido y los hace alguien que no tiene el miedo del que lleva dos años en el proyecto.
 
 ## no-rails
 
@@ -86,7 +86,7 @@ Lo blando no sobra. Es lo que el agente lee antes de actuar, y hay cosas que sol
 
 ## surfaces
 
-Hay cuatro sitios donde un proyecto .NET puede decir que no, y los ordeno por quién puede quitar la barrera. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. El harness lo controla quien gestiona la configuración gestionada, y eso queda fuera del alcance del agente.
+Hay cuatro sitios donde un proyecto .NET puede decir que no, y los ordeno por quién puede quitar la barrera. Si el agente puede quitarla, para el agente no es una barrera. El commit lo salta cualquiera con una flag. La build la cambia quien edita el csproj, y el agente edita csproj. CI con rama protegida solo lo toca un admin. La cuarta ya no está en la carretera, está dentro del coche: limita lo que puede hacer el conductor, y la controla quien gestiona la configuración gestionada, fuera del alcance del agente.
 
 ## kerb
 
@@ -118,30 +118,30 @@ Si no queréis escribir un analizador, MSBuild ya os deja hacer algo parecido. E
 ¿Quién tenía que haber parado el controlador del principio? Esto. Es un test con NetArchTest: los tipos del namespace de controladores no pueden depender de Microsoft.EntityFrameworkCore.
 [click] Y esta es la salida real de dotnet test contra el OrdersController del principio. Nombra la clase que rompe la regla. Corre en CI como check obligatorio sobre una rama protegida, así que el agente no puede desactivarlo desde su máquina.
 
-## police
+## in-car
 
-▶ Última etapa, el harness del agente. Aquí paramos al agente antes de que toque el código.
+▶ Última etapa, dentro del coche. El camión empuja, el coche empieza a irse, se enciende el testigo y el coche corrige solo. Las tres etapas anteriores paraban el cambio en la carretera; esta limita lo que puede hacer quien conduce.
 
 ## deny
 
-Lo más duro es no tener el permiso. En la configuración de Claude Code se puede denegar un comando, y el bordillo del commit, el --no-verify, se cierra aquí. Os aviso de lo que dice la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
+Lo primero del coche es el limitador: el pedal no pasa de cierto punto, pise lo que pise. En Claude Code eso es una regla deny, y el bordillo del commit, el --no-verify, se cierra aquí. Os aviso de lo que dice la propia documentación: una regla deny compara el texto del comando y no es una frontera de seguridad. git -C punto push se la salta, y git commit -n también. Si la ponéis en managed-settings.json, el agente y el usuario no pueden quitarla. OWASP lo llama Excessive Agency: dar al agente la funcionalidad, los permisos y la autonomía mínimos, y aplicarlo fuera del modelo.
 
 ## agent-hook
 
-Un hook PreToolUse va más fino. Claude Code lo ejecuta antes de cada comando y le pasa el comando por la entrada estándar. Este mira si el agente lanza los tests a través de una tubería sin pipefail. Si es así, sale con código 2: el comando no se ejecuta y el agente lee el motivo por stderr. Copilot tiene también un hook preToolUse que puede denegar.
+Lo segundo es un chequeo antes de cada maniobra: un hook PreToolUse. Claude Code lo ejecuta antes de cada comando y le pasa el comando por la entrada estándar. Este mira si el agente lanza los tests a través de una tubería sin pipefail. Si es así, sale con código 2: el comando no se ejecuta y el agente lee el motivo por stderr. Copilot tiene también un hook preToolUse que puede denegar.
 
 ## agent-console
 
-Este es el problema que ataca. Con una tubería, el código de salida que ve el agente es el de tail. El agente ve las últimas cinco líneas, ve que el comando ha salido con cero y te dice que todo pasa, y lo que ve es verdad.
+Y lo tercero, un testigo de avería que no se puede tapar. Con una tubería, el código de salida que ve el agente es el de tail. El agente ve las últimas cinco líneas, ve que el comando ha salido con cero y te dice que todo pasa, y lo que ve es verdad. Es poner cinta encima de la luz roja del salpicadero.
 [click] Con pipefail, el código de salida lo dan los tests y el hook lo deja pasar. En PowerShell no hay pipefail: miráis $LASTEXITCODE justo después de dotnet test, sin tubería.
 
 ## gaming
 
-Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar la barrera, lo toma. Estas son las cuatro formas que más vemos [confirmar cuáles habéis visto de verdad en ds-connect].
+Un agente optimiza para conseguir verde. Si el camino más corto pasa por apagar la barrera o tapar el testigo, lo toma. Estas son las cuatro formas que más vemos [confirmar cuáles habéis visto de verdad en ds-connect].
 [click] Suprimir el analizador con un pragma. Contra eso, un check en CI que rechaza supresiones nuevas sin justificación.
 [click] Marcar el test como flaky y saltárselo. CODEOWNERS en la carpeta de tests, para que ese cambio necesite a una persona.
 [click] Cambiar el propio test de arquitectura para que pase. Lo mismo: alguien revisa el diff de los tests.
-[click] Y esconder el código de salida, que es lo que hemos visto con el hook. Hay un coste en todo esto: cada falso positivo enseña a todo el mundo, agente incluido, a saltarse la barrera. Por eso prefiero pocas barreras y que acierten. Y cuando el agente diga «tests en verde», id a mirar el código de salida.
+[click] Y tapar el testigo escondiendo el código de salida, que es lo que hemos visto con el hook. Hay un coste en todo esto: cada falso positivo enseña a todo el mundo, agente incluido, a saltarse la barrera. Por eso prefiero pocas barreras y que acierten. Y cuando el agente diga «tests en verde», id a mirar el código de salida.
 
 ## black-spot
 
