@@ -245,10 +245,10 @@ export const scenes: Scene[] = [
     id: 'paint-claude-md', act: 2, kind: 'slide', title: ['Paint · CLAUDE.md', 'Pintura · CLAUDE.md'], steps: 1, layout: 'full',
     content: t => <>
       <h2>{t('Paint · CLAUDE.md', 'Pintura · CLAUDE.md')}</h2>
-      <Code lang="markdown" file="ds-connect/CLAUDE.md" className="wrap" mark={[3]} lines={[
+      <Code lang="markdown" file="CLAUDE.md" mark={[3]} lines={[
         '# CLAUDE.md',
-        'This repository’s AI agent instructions are tool-neutral and live in AGENTS.md — read that. Claude Code looks for CLAUDE.md specifically, so this file exists only to point there.',
-        '[[Do not add instructions here; edit AGENTS.md.]]',
+        'The instructions for agents are in AGENTS.md. Read that.',
+        '[[Don’t add instructions to this file.]]',
       ]} />
       <At at={1}><p className="lead">{t('Nothing stops the agent writing instructions here. No test looks at this file.', 'Nada impide que el agente escriba instrucciones aquí. Ningún test mira este fichero.')}</p></At>
     </>,
@@ -257,9 +257,9 @@ export const scenes: Scene[] = [
     id: 'paint-adr', act: 2, kind: 'slide', title: ['Paint · an ADR that says so', 'Pintura · un ADR que lo reconoce'], steps: 1, layout: 'full',
     content: t => <>
       <h2>{t('Paint · an ADR that says so', 'Pintura · un ADR que lo reconoce')}</h2>
-      <Code lang="markdown" file={t('docs/adr/0009-gate-ci-green-before-skip-ci-close-out.md (excerpt)', 'docs/adr/0009-gate-ci-green-before-skip-ci-close-out.md (fragmento)')} className="wrap" lines={[
+      <Code lang="markdown" file={t('docs/adr/0012-green-ci-before-closing.md (excerpt)', 'docs/adr/0012-green-ci-before-closing.md (fragmento)')} className="wrap" lines={[
         '## Consequences',
-        '- **Negative:** The guarantee [[lives in a prompt]] (.claude/commands/ds/sync.md), not a script-enforced check, so it [[depends on the agent following the documented step order]]; there is no automated test asserting it.',
+        '- **Negative:** the check [[lives in a prompt]] (.claude/commands/close-task.md), not in a script. It [[depends on the agent following the steps in order]], and no test checks it.',
       ]} />
       <At at={1}><p className="lead">{t('The decision is written down. Whether it holds depends on the agent reading the prompt in order.', 'La decisión está escrita. Que se cumpla depende de que el agente lea el prompt en orden.')}</p></At>
     </>,
@@ -268,18 +268,17 @@ export const scenes: Scene[] = [
     id: 'paint-skill', act: 2, kind: 'slide', title: ['The same skill, paint and steel', 'La misma skill, pintura y barrera'], steps: 1, layout: 'full',
     content: t => <>
       <h2>{t('The same skill, paint and steel', 'La misma skill, pintura y barrera')}</h2>
-      <Code lang="markdown" file={t('knowledge/visual-consistency.md · checked by eye', 'knowledge/visual-consistency.md · se mira a ojo')} className="wrap soft-file" lines={[
-        'Open the relevant specimens in docs/design-system/guidelines/ and [[compare your output against them]].',
+      <Code lang="markdown" file={t('knowledge/look-and-feel.md · checked by eye', 'knowledge/look-and-feel.md · se mira a ojo')} className="wrap soft-file" lines={[
+        'Open the reference screens and [[compare your result with them]].',
       ]} />
       <At at={1}>
-        <Code lang="markdown" file={t('knowledge/token-rules.md · checked in CI', 'knowledge/token-rules.md · lo comprueba CI')} className="wrap hard-file" lines={[
-          '1. **No raw hex colors.** Every color comes from a token.',
+        <Code lang="markdown" file={t('knowledge/tokens.md · checked in CI', 'knowledge/tokens.md · lo comprueba CI')} className="wrap hard-file" lines={[
+          '1. **No hex colours.** Every colour comes from a token.',
         ]} />
         <Code lang="console" file="terminal" lines={[
-          '$ bash validate-design-system.sh',
-          'Card.tsx:2  Raw hex color — use a design-system token.',
-          '    "[[#ff0000]]"',
-          'FAIL: 1 design-system adherence violation(s) found.',
+          '$ node scripts/check-tokens.mjs src',
+          'Card.tsx:2  raw hex colour [[#ff0000]]: use a design token',
+          'FAIL: 1 raw colour(s)',
         ]} />
       </At>
     </>,
@@ -288,10 +287,9 @@ export const scenes: Scene[] = [
     id: 'paint-pragma', act: 2, kind: 'slide', title: ['Paint · a rule about the rules', 'Pintura · una regla sobre las reglas'], steps: 1, layout: 'full',
     content: t => <>
       <h2>{t('Paint · a rule about the rules', 'Pintura · una regla sobre las reglas')}</h2>
-      <Code lang="bash" file="src/.editorconfig (67-71)" mark={[2, 3]} lines={[
-        '# Style violations are warnings; correctness/architecture invariants are errors.',
-        '# Any suppression of the rules above must carry an explicit inline rationale,',
-        '# e.g. `#pragma warning disable IDE0130 // <reason>`.',
+      <Code lang="bash" file="src/.editorconfig" mark={[1, 2]} lines={[
+        '# Every #pragma that switches off one of these rules says why:',
+        '#   #pragma warning disable MOD002 // <why>',
         'dotnet_diagnostic.MOD001.severity = error',
         'dotnet_diagnostic.MOD002.severity = error',
       ]} />
@@ -420,7 +418,7 @@ export const scenes: Scene[] = [
     id: 'warnings-errors', act: 3, kind: 'slide', title: ['3-2 · Every warning, an error', '3-2 · Todos los warnings, errores'], steps: 2, layout: 'full',
     content: t => <>
       <h2>{t('3-2 · Every warning, an error', '3-2 · Todos los warnings, errores')}</h2>
-      <Code lang="xml" file={t('ds-connect/src/Directory.Build.props (line 7)', 'ds-connect/src/Directory.Build.props (línea 7)')} className="big" mark={[1]} lines={[
+      <Code lang="xml" file="src/Directory.Build.props" className="big" mark={[1]} lines={[
         '<TreatWarningsAsErrors>true</TreatWarningsAsErrors>',
         '<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>',
       ]} />
@@ -497,11 +495,11 @@ export const scenes: Scene[] = [
       <Code lang="yaml" file={t('.github/workflows/lint.yml (excerpt)', '.github/workflows/lint.yml (fragmento)')} mark={[2, 4]} lines={[
         '- name: ESLint check',
         '  run: npx eslint . --max-warnings=0',
-        '- name: Design-system adherence and token-drift check',
-        '  run: bash .claude/skills/ds-connect-design/scripts/validate-design-system.sh',
+        '- name: Design tokens check',
+        '  run: node scripts/check-tokens.mjs src',
       ]} />
       <At at={1}><p className="lead">{t('The hooks again, on the PR: --no-verify doesn’t skip this.', 'Los hooks, otra vez en el PR: --no-verify no se salta esto.')}</p></At>
-      <At at={2}><p className="lead amber">{t('In ds-connect, main has no required checks: red warns, but doesn’t stop the merge.', 'En ds-connect, main no tiene checks obligatorios: el rojo avisa, pero no para el merge.')}</p></At>
+      <At at={2}><p className="lead amber">{t('Without required checks on main, red warns but doesn’t stop the merge.', 'Sin checks obligatorios en main, el rojo avisa pero no para el merge.')}</p></At>
     </>,
   },
   {

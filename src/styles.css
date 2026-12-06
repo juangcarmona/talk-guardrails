@@ -505,7 +505,7 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .sheet[data-layout='full'] .scene > .rv > .lead { font-size: 40px; margin-top: 18px; }
 .sheet[data-layout='full'] .scene > .rv > .lead.amber { border-left-color: var(--amber); }
 
-/* Round 7: ds-connect examples and the workflow table */
+/* Round 7: more paint and steel examples, and the workflow table */
 .code.soft-file figcaption { color: #fff; background: color-mix(in srgb, var(--soft) 55%, transparent); letter-spacing: .04em; }
 .code.hard-file figcaption { color: #fff; background: color-mix(in srgb, var(--hard) 55%, transparent); letter-spacing: .04em; }
 .code.soft-file .dot, .code.hard-file .dot { background: #fff; }

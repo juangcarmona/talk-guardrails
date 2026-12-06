@@ -63,26 +63,26 @@ If the rule matters, make it executable. The rest of the talk is about where to 
 
 ## soft-practice
 
-This is the soft stuff almost all of us have in a .NET repo, and for each rule the question I ask is who checks it. Nobody checks the DbContext one. The ADR one, the reviewer, if they remember the ADR exists. CA1848 asks you to use LoggerMessage so you don't pay for log formatting; as a warning nobody checks it, because nobody looks at one warning among four hundred [confirm how many warnings the ds-connect build has].
+This is the soft stuff almost all of us have in a .NET repo, and for each rule the question I ask is who checks it. Nobody checks the DbContext one. The ADR one, the reviewer, if they remember the ADR exists. CA1848 asks you to use LoggerMessage so you don't pay for log formatting; as a warning nobody checks it, because nobody looks at one warning among four hundred [confirm how many warnings a real build of ours has, or drop the sentence].
 
 ## paint-claude-md
 
-Now, real examples from ds-connect. First, CLAUDE.md. Claude Code looks for that file, so it exists only to send the agent to AGENTS.md. The last line is a rule: don't write instructions here.
+Now, examples of things we see in real repos. First, CLAUDE.md. Claude Code looks for that file, so it exists only to send the agent to AGENTS.md. The last line is a rule: don't write instructions here.
 [click] Who checks it? Nobody. If an agent adds an instruction to this file tomorrow, nothing fails. It's paint, and that's fine: it's a preference, not a failure that costs us money.
 
 ## paint-adr
 
-I like this one because the ADR says it itself. We decided that before closing a task with skip ci, CI has to be green. And under the negative consequences we wrote: the guarantee lives in a prompt, it depends on the agent following the steps in order, and no test checks it.
+I like this one because the ADR says it itself. We decided that before closing a task CI has to be green, and that the agent checks it by following a command. And under the negative consequences we wrote: the guarantee lives in a prompt, it depends on the agent following the steps in order, and no test checks it.
 [click] It's a written, documented decision, and it's still paint. If the agent skips the step, nobody finds out until something red reaches main.
 
 ## paint-skill
 
-The same design skill has both. This rule asks the agent to open the reference cards and compare its output. That's judgement: nobody can write a test for "looks like".
-[click] And this one, in the file next to it: no hex colours, everything through a token. That one is checked: validate-design-system.sh applies it in CI. This is its real output on a test component with a hand-typed red: it fails. Same skill, same agent: one rule is read, the other is enforced.
+The same design skill can have both. This rule asks the agent to open the reference screens and compare its result. That's judgement: nobody can write a test for "looks like".
+[click] And this one, in the file next to it: no hex colours, everything through a token. That one is checked: a twenty-line script that looks for hex colours and runs in CI. This is its real output on a test component with a hand-typed red: it fails. The script is in the talk's repo. Same skill, same agent: one rule is read, the other is enforced.
 
 ## paint-pragma
 
-And a rule about the rules, in the editorconfig. The MOD rules below are errors: that's steel. But the comment above says every suppression must carry a reason.
+And a rule about the rules, in the editorconfig. The MOD rules below are errors: that's steel. But the comment above says every pragma that switches one off has to say why.
 [click] That's paint. A pragma warning disable with no reason builds just the same. It's exactly the first trick we'll see later: if you want this followed, you need a CI check that looks for it.
 
 ## good-paint
@@ -94,7 +94,7 @@ Soft guardrails are still useful. They are what the agent reads before acting, a
 
 ## surfaces
 
-A .NET project has four barriers, and I order them by who can remove each one. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin; without one, as we'll see in ds-connect, red only warns. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
+A .NET project has four barriers, and I order them by who can remove each one. If the agent can remove it, for the agent it isn't a barrier. Anyone skips the commit with a flag. The build changes with whoever edits the csproj, and the agent edits csproj files. CI with a protected branch is only touched by an admin; without one, as we'll see, red only warns. The fourth isn't on the road any more, it's inside the car: it limits what the driver can do, and it's controlled by whoever manages the managed settings, out of the agent's reach.
 
 ## kerb
 
@@ -102,7 +102,7 @@ A .NET project has four barriers, and I order them by who can remove each one. I
 
 ## commit
 
-These are the husky hooks we have in ds-connect. In pre-commit, CSharpier formats the staged .cs files and lint-staged does the same for the frontend. In commit-msg, commitlint checks the message. It's the cheapest to set up and the easiest to skip: the agent only has to add --no-verify. We close that in the last stage.
+These are husky hooks like the ones we have in .NET projects with a frontend. In pre-commit, CSharpier formats the staged .cs files and lint-staged does the same for the frontend. In commit-msg, commitlint checks the message. It's the cheapest to set up and the easiest to skip: the agent only has to add --no-verify. We close that in the last stage.
 
 ## fence
 
@@ -126,14 +126,14 @@ Another analyzer, a ready-made one this time: Microsoft's BannedApiAnalyzers. Yo
 
 The .NET classic. With nullable on, the compiler warns when you might be using a null. A warning, again, that nobody looks at. With WarningsAsErrors nullable, all of those warnings are errors.
 [click] Real output: the repository can return null and the service uses the order without checking. The build fails.
-[click] And here's the trick: the exclamation mark tells the compiler "trust me", and it builds. It's a very short way from red to green, and an agent finds it [confirm whether you've seen it in ds-connect]. The compiler doesn't stop this; whoever reviews the diff does, or an analyzer that bans the operator if you really care.
+[click] And here's the trick: the exclamation mark tells the compiler "trust me", and it builds. It's a very short way from red to green, and an agent finds it [confirm whether we've seen it in a project]. The compiler doesn't stop this; whoever reviews the diff does, or an analyzer that bans the operator if you really care.
 
 
 ## warnings-errors
 
 One line in Directory.Build.props, inherited by every project: TreatWarningsAsErrors. With EnforceCodeStyleInBuild, the editorconfig style rules count in the build too.
 [click] I tried it with the sample project: CA1848 as a warning, as in the table earlier, plus this line. The build fails.
-[click] So in ds-connect, CA1848 "as warning" isn't paint: it breaks the build. The same editorconfig line is soft or hard depending on a property in another file. That's why the question isn't what the rule says, but who checks it.
+[click] So with that line, the table's CA1848 "as warning" isn't paint: it breaks the build. The same editorconfig line is soft or hard depending on a property in another file. That's why the question isn't what the rule says, but who checks it.
 
 ## eslint
 
@@ -151,18 +151,18 @@ Who should have stopped the controller from the start? This. It's a NetArchTest 
 ## migrations
 
 One for CI that isn't a test. You change the EF Core model and forget the migration: it builds, the in-memory tests pass, and it fails on deploy. Since EF Core 8 there's a command for that: has-pending-model-changes compares the model with the last migration.
-[click] Real output: I added a Total field to the order with no migration. The command says so and exits with 1, so the check fails and the merge doesn't go in. An agent changes the model without blinking, and it can forget the migration [confirm whether this has happened in ds-connect].
+[click] Real output: I added a Total field to the order with no migration. The command says so and exits with 1, so the check fails and the merge doesn't go in. An agent changes the model without blinking, and it can forget the migration [confirm whether it has happened to us in a project].
 
 
 ## lint-ci
 
 And in CI we run all of it again: CSharpier, not on screen, ESLint with zero warnings allowed, and the design-system script.
 [click] It's the same as the commit hooks. The difference is who can remove it: --no-verify skips the hook locally, but it meets it again here.
-[click] And here I have to confess something. In ds-connect, main has no required checks: it's a private repo on the free plan and GitHub won't let us, ADR-0009 says so itself. So this CI warns in red, but doesn't block the merge. It's a barrier painted red. If you want it for real, a protected branch with required checks is what turns this red into a no.
+[click] And a warning from experience: if main has no required checks, for example in a private repo on GitHub's free plan, which doesn't allow them, this CI warns in red but doesn't block the merge. It's a barrier painted red. If you want it for real, a protected branch with required checks is what turns this red into a no.
 
 ## openspec
 
-And the spec. In ds-connect changes are described with OpenSpec, and a workflow validates every change that touches openspec. The spec stops being a wiki page: if the change doesn't validate, the check goes red.
+And the spec. If changes are described with OpenSpec, a workflow can validate every change that touches the openspec folder. The spec stops being a wiki page: if the change doesn't validate, the check goes red.
 
 ## in-car
 
@@ -195,7 +195,7 @@ This is how the hook answers with the sample project's tests failing: the messag
 
 ## gaming
 
-This is how the AI gets round a rule. An agent optimises for green. If the shortest path goes through switching the barrier off or covering the lamp, it takes it. These are the four ways we see most [confirm which ones you've actually seen in ds-connect].
+This is how the AI gets round a rule. An agent optimises for green. If the shortest path goes through switching the barrier off or covering the lamp, it takes it. These are the four ways we see most [confirm which ones we've actually seen in projects].
 [click] Suppressing the analyzer with a pragma. Against that, a CI check that rejects new suppressions without a justification.
 [click] Marking the test as flaky and skipping it. CODEOWNERS on the tests folder, so that change needs a person.
 [click] Changing the architecture test itself so it passes. Same thing: someone reviews the test diff.
@@ -219,13 +219,13 @@ How hard should you go? I take the rule from the start and move it up one rung a
 To finish, the practical part: how to put this into the agent workflow, so hardening is one more step and not a separate project.
 If the same review comment comes up twice, before closing the PR we turn it into a test or an analyzer.
 Every time a rule goes into AGENTS.md, we ask whether it can be checked; if it can, the check goes in with it.
-If the agent skips a step in a prompt, as in ADR-0009, that step moves into a script.
+If the agent skips a step in a prompt, as in the ADR earlier, that step moves into a script.
 If it says "done" with tests red, a Stop hook.
 And if a pragma or a Skip shows up, a reason and a person.
 
 ## takeaway
 
-I wrote this line for the first version of this talk. Our design system validation script started as a document, and the MOD00x analyzers started as a convention in .editorconfig.
+I wrote this line for the first version of this talk. We've seen it happen: a design system check that started as a document, architecture analyzers that started as a convention in .editorconfig.
 [click] Where to start? With the one that always breaks on the same bend. It's in your PR history: look for the review comment you've written most often.
 
 ## contact
