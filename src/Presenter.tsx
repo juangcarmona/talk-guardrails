@@ -15,7 +15,9 @@ function clock(seconds: number) {
 /** Speaker view in a second window: notes for the current step, timer, current and next position. */
 export function Presenter() {
   const { position, go, ref } = usePosition({ broadcast: true, transitions: false })
-  const [started, setStarted] = useState<number | null>(null)
+  // The timer starts when the presenter window opens, including the title beat.
+  // Starting only after leaving the title made the declared opening time invisible.
+  const [started, setStarted] = useState<number>(() => Date.now())
   const [now, setNow] = useState(Date.now())
   const [, setBlackout] = useState(false)
   const [lang, setLang] = useLang()
@@ -28,13 +30,12 @@ export function Presenter() {
 
   useEffect(() => { channel?.postMessage({ type: 'hello' } satisfies Message) }, [])
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer) }, [])
-  useEffect(() => { if (started === null && (position.index > 0 || position.step > 0)) setStarted(Date.now()) }, [position, started])
   useEffect(() => { document.title = `Presenter · ${t(...scenes[position.index].title)}` }, [position.index, t])
 
   const scene = scenes[position.index]
   const upcoming = next(position)
   const segments = (lang === 'es' ? notesEs : notes)[scene.id] ?? ['(no notes)']
-  const elapsed = started === null ? 0 : (now - started) / 1000
+  const elapsed = (now - started) / 1000
   const remaining = TARGET_MINUTES * 60 - elapsed
   const base = location.pathname
 

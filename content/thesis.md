@@ -1,19 +1,27 @@
 # Thesis
 
 **Talk:** Soft & Hard Guardrails (EN) · Guardarraíles blandos y duros (ES)
-**Speaker:** Juan G. Carmona, Software Development Engineer at Plain Concepts
-**Source deck:** `presentations/talks/soft-and-hard-guardrails` (DevEx Chapter Roundtable, 2026)
+**Speaker:** Juan G. Carmona
+**Duration:** 45 minutes
+**Audience:** software engineers, .NET developers, architects and DevEx teams
 
 ## The idea in one sentence
 
-> Guardrails keep changes within acceptable boundaries; soft ones guide and depend on someone choosing to follow them, hard ones are part of the execution path and refuse. When a rule matters enough, make it executable, and when agents do the work, guard the verdicts as well as the code.
+> Soft guardrails shape agent behaviour; hard guardrails constrain agent authority; independent verification establishes evidence.
+
+The goal is not deterministic agents. The goal is to prevent non-deterministic decisions from producing unacceptable consequences.
 
 ## What the audience takes home
 
-1. **Two kinds.** Soft guardrails guide (docs, ADRs, `AGENTS.md`, warnings, checklists). Hard guardrails block (compiler, analyzers as errors, hooks, required CI checks, harness policies).
-2. **Four enforcement surfaces.** Build, commit, CI/merge, and the agent harness. The first three guard the code; the fourth guards the agent: its verdicts and its process.
-3. **Soft to hard.** "Every soft guardrail is a hard one someone hasn't written yet." Promote the rules that matter; leave preferences as guidance.
+1. **Keep the axes separate.** Soft/hard describes enforcement. Deterministic/probabilistic/human describes evaluation. A tool is not inherently hard; the workflow that rejects its negative result is.
+2. **Follow one change through fourteen families.** Instructions and context; product and specifications; probabilistic evaluation; human controls; language and compiler; architecture; testing; security and supply chain; identity, permissions and isolation; hooks; bounded autonomy; Git and delivery; runtime and observability; meta-guardrails.
+3. **Promote recurring failures deliberately.** Turn a repeated failure into an executable check, a trusted authorization decision, a bounded workflow or an explicitly owned human decision.
+4. **Protect the verdict.** Termination is not acceptance. A green result is evidence only when the candidate cannot rewrite the question, the verifier or the binding.
+
+## The recurring example
+
+The agent implements `GET /invoices/{id}`. The talk keeps the same invoice while the failure changes: wrong product intent, crossed architecture, cross-tenant exposure, vulnerable dependency, unauthorized action, weakened tests, runaway correction and delivery of unverified bytes.
 
 ## The metaphor
 
-A road at night. Paint tells you where to drive and you can still cross it. A barrier does not ask. A *punto negro* (accident black spot) is where the road authority stops painting and installs steel: the same rule broken again and again is the signal to make it hard.
+The audience drives a coastal mountain road from sunset to night. Paint and chevrons guide the car. Concrete, timber and steel refuse certain exits. The traffic officer represents runtime authorization and human authority. The black spot is a failure that repeats at the same bend: the place where the next barrier earns its cost.

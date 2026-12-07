@@ -101,7 +101,7 @@ The agent writes a public, unsealed handler. It compiles, the build is green, an
 - None of these documents guarantees the agent will read, interpret or obey every instruction.
 - A rule written in Markdown is not a compiler rule. A very visible sign is still a sign.
 - Compliance with context-file instructions has been measured to degrade as a session grows (1,650 Claude Code sessions; odds of compliance fell about 5.6% per function written; post-hoc, non-linear). Context files in general have also been measured not to improve task success and to raise inference cost by more than 20% (ETH Zurich, 2026). What you put there has to earn its place.
-- Good uses of paint: preferences and judgement (names, style, when to stop and ask), and the repo's tooling (which command builds, which runs the tests). Test for each rule: if you can't write the check, it's a preference.
+- Good uses of paint: preferences and judgement (names, style, when to stop and ask), and the repo's tooling (which command builds, which runs the tests). If a requirement cannot be fully formalised, it is not therefore a preference: pair it with the most appropriate verification mechanism available—human judgement, probabilistic evaluation, a partial executable check, or a hybrid.
 
 ## 2. Product and specifications
 
@@ -488,7 +488,7 @@ A coding agent can read private code, run shell commands, install packages, modi
 | Secret brokerage | A trusted service mediates privileged operations. |
 | Input provenance | Identify the origin and trust level of instructions. |
 
-**Example: Claude Code deny rules.** In `managed-settings.json`, `permissions.deny` lists commands neither the agent nor the user can re-enable. `git push --force origin main` matches and is refused; `git -C . push --force origin main` doesn't match, and `git commit -n` skips hooks. The rule compares text, not effect, and the documentation says it isn't a security boundary. It narrows; required CI closes. (OWASP: Excessive Agency.)
+**Example: Claude Code deny rules.** In `managed-settings.json`, `permissions.deny` lists commands neither the agent nor the user can re-enable. `git push --force origin main` matches and is refused; `git -C . push --force origin main` doesn't match, and `git commit -n` skips hooks. The rule compares text, not effect, and the documentation says it isn't a security boundary. It narrows one command path. Required CI protects an integration transition, but does not close arbitrary authorisation, credential, network or exfiltration paths; those require the appropriate server-side policy, identity, sandbox and mediation controls. (OWASP: Excessive Agency.)
 
 **Limitations**
 
@@ -512,12 +512,12 @@ A coding agent can read private code, run shell commands, install packages, modi
 | Subagent completion | Validate worker output. |
 | Context compaction | Restore required context or constraints. |
 
-A hook can run a deterministic script, consult a probabilistic evaluator, record an event, warn the agent or deny an operation. Its classification depends on what it does and whether the host enforces its result. A hook intercepts; a policy decides; enforcement determines whether the decision can be bypassed.
+A hook can run a deterministic script, consult a probabilistic evaluator, record an event, warn the agent or deny an operation. Its classification depends on what it does and whether the host enforces its result. A hook intercepts; a policy decides; enforcement determines whether the decision can be bypassed. Text matching inside a hook is an educational interception technique, not proof that the intended command semantics were used.
 
 **Examples with real output**
 
 - *PreToolUse, no piped verdicts.* Blocks `dotnet test | tail` without `pipefail`, because the exit code would be `tail`'s and the agent would read a pass. Exits with code 2, Claude Code's convention for a blocking hook; don't generalise it.
-- *Stop hook.* Runs `dotnet test` when the agent is about to finish; on failure exits 2 and the agent keeps working. It must check `stop_hook_active`, or a test that can't pass loops forever.
+- *Stop hook.* Runs `dotnet test` when the agent is about to finish; on failure exits 2 and the agent keeps working. It must check `stop_hook_active`, or a test that can't pass loops forever. This is a bounded termination control, not a guarantee that the final process cannot terminate unsuccessfully. Acceptance must be decided by a trusted workflow that runs the verification command directly, checks its exit status and binds the result to the candidate.
 
 **Trusted action execution (mediation)**
 

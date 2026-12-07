@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 
+// Educational interception only: this text check does not prove that a
+// command used pipefail or that every wrapper path is covered. A trusted
+// executor should run verification directly and capture its exit status.
 const { tool_input } = JSON.parse(readFileSync(0, 'utf8'));
 const cmd = tool_input.command ?? '';
 const runsTests = /\b(dotnet test|pytest|npm test)\b/.test(cmd);
