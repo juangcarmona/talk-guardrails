@@ -346,7 +346,10 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   }
   if (hero.lorry?.outcome === 'crash') drift = .7
   // Lean towards the drop and shudder on the rumble of the edge; zoom a touch so the corners stay covered.
-  const amp = (2 + 7 * swerve) * swerve
+  // A thump as we leave the lip.
+  const c = hero.crash
+  const jolt = c < 0 ? 0 : 10 * Math.max(0, 1 - Math.abs(c - FLIGHT.lip) / .15)
+  const amp = (2 + 7 * swerve) * swerve + jolt
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   cine = hero.cine ?? null
   camU = cine ? 0 : hero.cam?.u ?? 0
@@ -1093,17 +1096,17 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
     contact = Math.max(0, want - HERO_RAIL) / .45
     u = Math.min(want, HERO_RAIL) - contact * .06 * (1 + Math.sin(t * 38))
   }
-  // Over the edge: the car slides out past the lip, tips, and drops out of sight.
+  // Over the edge: the car skids to the lip, takes off from it, flies out spinning and falls into the sea.
   const c = hero.crash
-  let lift = 0, roll = 0, fade = 1
+  let lift = 0, roll = 0, tumble = 0, fade = 1, z = HERO_Z
   if (c >= 0) {
-    u += 3.2 * Math.min(c, 1.2) ** 2
-    lift = c < .3 ? .25 * Math.sin(c / .3 * Math.PI) : -9 * (c - .3) ** 2
-    roll = 1.6 * Math.min(1, c / 1.1) ** 1.5
-    fade = 1 - smooth((c - .9) / .6)
+    const at = flight(u, c)
+    drawSplash(v, f, put, u, c)
+    u = at.u; z = at.z; lift = at.h; roll = at.roll; tumble = at.tumble
+    fade = 1 - smooth((c - FLIGHT.land + .04) / .08)
   }
   const alpha = f.car * fade * hero.spawn
-  const foot = project(v, u, HERO_Z, lift)
+  const foot = c >= 0 ? fly(v, u, z, lift) : project(v, u, z, lift)
   const w = HERO_W * foot.k
   const h = HERO_H * foot.k
   // The car holds still on the screen; it only shudders against the barrier.
@@ -1116,15 +1119,23 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.translate(foot.x, foot.y + bob)
-    if (roll) ctx.rotate(roll)
-    ctx.fillStyle = 'rgb(0 0 0 / .4)'
-    ctx.beginPath(); ctx.ellipse(0, 0, w * .56, h * .07, 0, 0, Math.PI * 2); ctx.fill()
+    if (c < FLIGHT.lip) {
+      ctx.fillStyle = 'rgb(0 0 0 / .4)'
+      ctx.beginPath(); ctx.ellipse(0, 0, w * .56, h * .07, 0, 0, Math.PI * 2); ctx.fill()
+    }
+    // In the air it turns about its own middle: a barrel roll, and end over end.
+    if (roll || tumble) {
+      ctx.translate(0, -h / 2)
+      ctx.rotate(roll)
+      ctx.scale(1, Math.cos(tumble) || .01)
+      ctx.translate(0, h / 2)
+    }
     ctx.scale(k, k)
     drawCar(ctx, 170, 128, light, brake)
     ctx.restore()
   }
   // Gravel spitting off the edge from under the right wheel while we hug it, and a shower of it as we go.
-  const spit = c >= 0 ? Math.max(0, 1 - c / 1.4) : railed ? 0 : Math.max(0, swerve - .4) * 1.7
+  const spit = c >= 0 ? Math.max(0, 1 - c / .9) : railed ? 0 : Math.max(0, swerve - .4) * 1.7
   if (spit > .01) {
     const wheel = project(v, (c >= 0 ? ROAD.rail + LIP : u + HERO_W / 2 - .1), HERO_Z, 0)
     for (let k = 0; k < (c >= 0 ? 90 : 46); k++) {
@@ -1181,11 +1192,67 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
   }
 }
 
+/**
+ * The flight, in seconds from going over: a skid to the lip, the take-off, the landing far below.
+ * Positions are in the road's metres: `u` across, `z` ahead, `h` up.
+ */
+const FLIGHT = { lip: .35, land: 2.05, ahead: 30, out: 13, up: 8, g: 5.75, rolls: 2.25, flips: 1.5 }
+
+/** A point of the flight to the screen: the car leaves the road's line and goes straight on, out over the drop. */
+function fly(v: View, u: number, z: number, h: number) {
+  return toScreen(v, u + along(v.bend, HERO_Z), z, h)
+}
+
+/** Where the car is `c` seconds after going over, starting from `u0` across. */
+function flight(u0: number, c: number) {
+  const lipU = ROAD.rail + LIP + .4
+  if (c < FLIGHT.lip) {
+    const p = smooth(c / FLIGHT.lip)
+    return { u: u0 + (lipU - u0) * p, z: HERO_Z + .8 * p, h: 0, roll: .25 * p, tumble: 0 }
+  }
+  const tau = Math.min(c, FLIGHT.land) - FLIGHT.lip
+  const p = tau / (FLIGHT.land - FLIGHT.lip)
+  return {
+    u: lipU + FLIGHT.out * p ** 1.4,
+    z: HERO_Z + .8 + FLIGHT.ahead * p ** 1.1,
+    h: FLIGHT.up * tau - FLIGHT.g * tau * tau,
+    roll: .25 + Math.PI * 2 * FLIGHT.rolls * p ** 1.2,
+    tumble: Math.PI * 2 * FLIGHT.flips * p,
+  }
+}
+
+const SPRAY = ['#f2f8ff', '#cfe4f5', '#9cc3e0']
+
+/** The splash where the car goes into the sea: spray thrown up and falling back, and rings of foam spreading out. */
+function drawSplash(v: View, f: Light, put: ReturnType<typeof putter>, u0: number, c: number) {
+  if (c < FLIGHT.land) return
+  const end = flight(u0, FLIGHT.land)
+  const hit = fly(v, end.u, end.z, end.h)
+  const e = c - FLIGHT.land
+  const a = f.car
+  for (let k = 0; k < 140; k++) {
+    const life = e / (.9 + hash(k * 5) * .8)
+    if (life >= 1) continue
+    const x = hit.x + (hash(k * 13) - .5) * hit.k * 5 * (.3 + life)
+    const y = hit.y - (4 * life - 4 * life * life) * hit.k * (3 + hash(k * 17) * 7)
+    put(SPRAY[k % SPRAY.length], life < .4 ? '*' : life < .7 ? ':' : '.', x, y, hit.k * (1.3 - .6 * life), a * (1 - life))
+  }
+  for (let r = 0; r < 3; r++) {
+    const life = (e - r * .35) / 2.5
+    if (life <= 0 || life >= 1) continue
+    for (let k = 0; k < 24; k++) {
+      const ang = k / 24 * Math.PI * 2
+      put(SPRAY[1], '-', hit.x + Math.cos(ang) * hit.k * 7 * life, hit.y + Math.sin(ang) * hit.k * 1.6 * life, hit.k * .9, a * .8 * (1 - life))
+    }
+  }
+}
 const GO_X = 1300
 const GO_Y = 560
+/** GAME OVER comes up once the car is in the sea. */
+const GO_AT = FLIGHT.land + .6
 /** The arcade card after we go over: GAME OVER, then a countdown to try again. */
 function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
-  const show = smooth((c - 1.4) / .3) * (1 - smooth((c - 4.1) / .3))
+  const show = smooth((c - GO_AT) / .35) * (1 - smooth((c - GO_AT - 2.7) / .3))
   if (show <= .01) return
   ctx.save()
   ctx.globalAlpha = show * .55
@@ -1199,8 +1266,8 @@ function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
   ctx.fillText('GAME OVER', GO_X + 7, GO_Y + 7)
   ctx.fillStyle = color.hard
   ctx.fillText('GAME OVER', GO_X, GO_Y)
-  const left = Math.max(1, Math.ceil(4 - c))
-  if (c >= 2 || Math.floor(c * 3) % 2 === 0) {
+  const left = Math.max(1, Math.ceil(GO_AT + 2.6 - c))
+  if (c >= GO_AT + .6 || Math.floor(c * 3) % 2 === 0) {
     ctx.font = '700 54px ui-monospace, Menlo, Consolas, monospace'
     ctx.fillStyle = color.amber
     ctx.fillText(`CONTINUE? ${left}`, GO_X, GO_Y + 120)
@@ -1616,7 +1683,7 @@ export class RoadField {
     const since = this.clock - this.sheetAt
     if (typeof end === 'number') return since >= end
     // On GAME OVER, with CONTINUE? 2 showing.
-    if (end === 'crash') return crash >= 2.05
+    if (end === 'crash') return crash >= GO_AT + .65
     if (end === 'halt') return since > 2 && this.kmh < .5
     // A beat after the last lorry has gone past.
     if (this.fired < this.cues.length || this.lorry || this.crashAt >= 0) return false
@@ -1703,7 +1770,7 @@ export class RoadField {
     if (this.outro?.phase === 'swing') { this.paintOutro(light, t - this.outro.at); return }
     let crash = this.crashAt < 0 ? -1 : t - this.crashAt
     // After the countdown, start again a little further on, with the lorry gone.
-    if (crash > 4.4) { this.respawn(); crash = -1 }
+    if (crash > GO_AT + 3) { this.respawn(); crash = -1 }
     if (!this.held && !this.frozen && this.ended(crash)) this.frozen = true
     // Once over the edge the camera stops at the lip and watches.
     const pace = crash < 0 ? 1 : Math.max(0, 1 - crash * 2.5)
