@@ -1,66 +1,45 @@
-# Outline
+# OutRun at NetCoreConf Barcelona
 
-*OutRun: Guardrails for coding agents* is a 45-minute engineering story about one recurring change: adding `GET /invoices/{id}` safely. The audience sees the same change fail, then discovers the guardrail family that addresses each failure. The companion catalog remains complete in [`research/guardrails-catalog.md`](../research/guardrails-catalog.md).
+The talk expands the six-page *Soft & Hard Guardrails for Coding Agents* roundtable PDF in its original order. Compare soft and hard controls, look at repository guidance, see .NET enforcement, follow a change through hooks and CI, then ask what the team would harden next. The official event cover and sponsor sheet come before the first road shot.
 
-## Editorial shape
+The three passes through the bend and the labels identifying captured output draw on the [15-sheet comparison](https://github.com/juangcarmona/talk-guardrails/commit/8468ae85f07ac64ad31d87e8ec1a2d947750a3ca). The controller example connects repository guidance and the architecture test. Other controls use the smallest example that shows where each acts.
 
-The road is continuous. A scene creates the failure; the following visual explains the control that would have changed the outcome. Slides keep the road visible rather than replacing it with a disconnected document canvas.
+## Running order
 
-The taxonomy is explicit but not the plot:
+| Time | Slide | Scene ID | Emphasis |
+| ---: | --- | --- | --- |
+| 00:00–00:40 | Official title | event-cover | What are you already using? |
+| 00:40–01:10 | Sponsors | sponsors | Official sponsor artwork |
+| 01:10–02:00 | Arcade opening | title | Press M, then the deck advances after the drive |
+| 02:00–04:30 | The same bend three times | three-roads | Gravel, paint, steel |
+| 04:30–05:30 | Soft and hard | two-kinds | Advice versus enforcement |
+| 05:30–07:00 | Two separate questions | axes | Deterministic, probabilistic and human judgments |
+| 07:00–10:20 | What the agent reads | guidance | Skills, instructions, ADRs, specs, templates |
+| 10:20–13:00 | The rule was written down | written | Controller depends on EF Core and can compile |
+| 13:00–16:20 | Architecture test | as-test | xUnit and NetArchTest identify the controller |
+| 16:20–19:35 | Roslyn | in-build | The same rule at warning and error severity |
+| 19:35–21:55 | MSBuild | msbuild | Reject a project reference during build |
+| 21:55–24:00 | Checks by rule | checks | Architecture, integration and mutation testing |
+| 24:00–28:00 | From commit to merge | commit-ci | Design guidance to script to required check |
+| 28:00–31:00 | Dependency to production | delivery | NuGet audit, SBOM, artifact policy, runtime |
+| 31:00–34:00 | A tool call through a hook | hook | PreToolUse and trusted exit status |
+| 34:00–36:00 | Agent authority | authority | Identity, isolation, budgets and approvals |
+| 36:00–38:00 | Stop and acceptance | evidence | Independent verification and binding to commit |
+| 38:00–38:40 | Where to put the next barrier | takeaway | Pick one recurring failure |
+| 38:40–39:00 | Overlook | contact | Close with the question visible |
+| 39:00–40:00 | Flex minute | contact | Finish the chosen example or use it for the first question |
+| 40:00–45:00 | Q&A | contact | Keep the question visible |
 
-> Soft guardrails shape agent behaviour. Hard guardrails constrain agent authority. Independent verification establishes evidence.
+If time is short, skip the mutation testing aside and the delivery terminology before cutting any of the four code and console examples.
 
-Soft/hard (enforcement) and deterministic/probabilistic/human (evaluation) are independent. A mechanism is not hard merely because it has a tool name; it is hard when the surrounding workflow rejects the negative result.
+## Catalog coverage
 
-## Timed running order
+| Families | Live slides |
+| --- | --- |
+| 1 Instructions and context · 2 Product and specs | guidance, written, commit-ci |
+| 3 Probabilistic evaluation · 4 Human controls | axes, authority |
+| 5 Language and compiler · 6 Architecture · 7 Testing | as-test, in-build, msbuild, checks |
+| 8 Security and supply chain · 12 Git and delivery · 13 Runtime | commit-ci, delivery |
+| 9 Identity and isolation · 10 Hooks · 11 Bounded autonomy · 14 Meta-guardrails | hook, authority, evidence |
 
-| # | Scene | Family / story beat | Target |
-| ---: | --- | --- | ---: |
-| 1 | `title` | Open on the road and the mission | 0:40 |
-| 2 | `mission` | One invoice change, eight failure modes | 1:20 |
-| 3 | `first-crash` | Green build, wrong invoice | 0:20 |
-| 4 | `axes` | Enforcement and evaluation are different axes | 1:40 |
-| 5 | `thesis` | Shape, constrain, verify | 0:40 |
-| 6 | `family-context` | 01 · Instructions and context | 1:50 |
-| 7 | `family-product` | 02 · Product and specifications | 2:00 |
-| 8 | `family-probabilistic` | 03 · Probabilistic evaluation | 1:50 |
-| 9 | `family-human` | 04 · Human controls | 1:20 |
-| 10 | `family-compiler` | 05 · Language and compiler | 2:30 |
-| 11 | `family-architecture` | 06 · Architecture | 2:10 |
-| 12 | `tenant-leak` | Wrong tenant reaches the edge | 0:25 |
-| 13 | `family-testing` | 07 · Testing and functional verification | 3:00 |
-| 14 | `family-supply-chain` | 08 · Security and supply chain | 2:20 |
-| 15 | `family-identity` | 09 · Identity, permissions and isolation | 2:20 |
-| 16 | `family-hooks` | 10 · Hooks and action mediation | 2:10 |
-| 17 | `family-autonomy` | 11 · Bounded autonomy | 2:10 |
-| 18 | `officer` | Someone else can stop | 0:20 |
-| 19 | `family-delivery` | 12 · Git and delivery | 2:10 |
-| 20 | `family-runtime` | 13 · Runtime and observability | 1:50 |
-| 21 | `family-meta` | 14 · Meta-guardrails | 2:30 |
-| 22 | `stop-hook` | Termination is not acceptance | 1:35 |
-| 23 | `trusted-evidence` | Chain of custody for evidence | 1:35 |
-| 24 | `defence-in-depth` | All layers on one road | 1:25 |
-| 25 | `maturity` | Proposed → configured → executed → enforced | 1:15 |
-| 26 | `black-spot` | Put the next barrier where failure repeats | 0:35 |
-| 27 | `where-next` | Risk-based hardening | 1:25 |
-| 28 | `takeaway` | Return to the invoice | 1:00 |
-| 29 | `references` | Sources and companion catalog | 0:20 |
-| 30 | `contact` | Continue? | 0:15 |
-|  |  | **Total** | **45:00** |
-
-The presentation uses three exposure levels: deep dives for the invoice failure, `.NET` enforcement, permissions, hooks and evidence; brief explanations for each family; and visual recognition for the full tool vocabulary. The catalog is the durable reference, not a second live talk.
-
-## Visual map
-
-- **Road scenes:** `title`, `first-crash`, `tenant-leak`, `officer`, `black-spot`, `contact`.
-- **Maps:** `axes`, `architecture`, `defence-in-depth`, trust rings and the risk wheel.
-- **Artifacts:** invoice spec, `Directory.Build.props`, C# diff, Stop hook.
-- **Pipelines:** probabilistic evaluation, supply chain, delivery, runtime and evidence.
-- **Catalogs:** one meaningful catalog per family, with tools and limitations visible.
-
-## Technical corrections carried into the talk
-
-- A compiler warning, SAST report, coverage result, SBOM, signature or scan is not inherently hard; a required workflow that rejects its negative result is hard.
-- A Stop hook can keep an agent working after a failing test. It does not by itself prove that the final process cannot terminate unsuccessfully; acceptance belongs to the trusted verifier.
-- A command-text deny rule narrows a path. Required CI protects integration, not arbitrary authorization, credentials, network access or exfiltration.
-- A requirement that is difficult or impossible to fully formalise still needs an appropriate verification mechanism: human, probabilistic, partial executable, or hybrid.
+The [companion catalog](../research/guardrails-catalog.md) contains the detailed mechanisms, examples and limits. [Snippet sources](../research/snippets/README.md) identify the code and captured outputs used in the deck.

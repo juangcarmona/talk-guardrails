@@ -1909,7 +1909,7 @@ export class RoadField {
     }
     const cue = this.cues[this.fired]
     if (!cue || this.lorry || this.crashAt >= 0 || this.clock - this.sheetAt < cue.at) return
-    if (cue.outcome === 'crash') {
+    if (cue.outcome === 'crash' || cue.mark) {
       // Wait for the pass to fall on a left-hand bend, where we are on the outside; give up after 20 s.
       const meet = this.travel + this.kmh / 3.6 * WORLD * (LENGTH - Z_MIN) / closing
       const late = this.clock - this.sheetAt - cue.at > (cue.patience ?? 20)

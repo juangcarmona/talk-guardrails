@@ -1,139 +1,81 @@
 # Speaker notes
 
-Each section is one navigable scene. `[click]` marks the next reveal.
+40 minutes of talk and 5 minutes of questions. Each [click] matches a reveal.
+
+## event-cover
+⏱ 0:40 · Open with the roundtable question. What guardrails does your repo already have? Ask people to think of their last failed build, PR comment or missing approval. We will see what each protects when a coding agent writes the change.
+
+## sponsors
+⏱ 0:30 · Thank NetCoreConf and its sponsors. Advance to the car scene to start the drive.
 
 ## title
-⏱ 0:40 · This is not a talk about making agents clever. It is about making the consequences of their work acceptable.
+⏱ 0:50 · Press M to start. The shot takes about ten seconds and advances automatically. Ask the room to watch the outside edge of the road. We will take the same bend three times and change what is at the edge.
 
-## mission
-⏱ 1:30 · Our mission is one small change: add `GET /invoices/{id}`. The agent can misunderstand the product, cross an architectural boundary, leak another tenant, add a vulnerable package, use an unauthorised tool, weaken its tests, loop forever, or ship different bytes from the ones we verified.
-[click] Keep this invoice in mind. We will not change examples; we will add protection as the failure changes.
+## three-roads
+⏱ 2:30 · Let the first run play out. On gravel we meet a lorry and the edge has no protection. Ask people to watch where the car leaves the road.
+[click] On the second pass there is paint and a sign. We now know where we should go. The line can still be crossed. An instruction changes what an agent tends to do and the outcome can vary.
+[click] Third pass. The car drifts again and the steel keeps it on the road. The barrier also guides by imposing a physical limit. It works on the side and stretch where we installed it. Software controls have a place where they act too.
 
-## first-crash
-⏱ 0:20 · The rule was written down and the build is green. The invoice is still wrong. A sign guides; it does not physically stop the car.
+## two-kinds
+⏱ 1:00 · Ask for one example on each side. A naming convention shows where to go. A remote service that refuses an operation has a different effect.
+[click] The same rule can warn or error depending on where and how we run it. That gives the team a way to turn up enforcement over time.
 
 ## axes
-⏱ 2:10 · Soft and hard describe enforcement. Deterministic, probabilistic and human describe evaluation. They are independent axes.
-[click] A deterministic warning can be soft. A probabilistic decision can be hard. A human approval can be advisory or mandatory.
-[click] Hard does not mean correct, and deterministic does not mean complete.
+⏱ 1:30 · Read the columns and the rows. How do we reach the verdict? What does it cause? An analyzer applies a rule to the code. An AI reviewer makes a judgment that can vary. A named human owner can advise or veto. The team chooses how each verdict is used.
+[click] Ask whether requiring an AI evaluator to pass a change makes it more accurate. The workflow can enforce the verdict perfectly while the evaluator gets it wrong. Rules we can express benefit from repeatable checks. Some decisions call for human judgment.
 
-## thesis
-⏱ 0:40 · Soft guardrails shape behaviour. Hard guardrails constrain authority. Independent verification establishes evidence.
-[click] The goal is not deterministic agents. It is acceptable consequences when the agent is not deterministic.
-[click] Back to the invoice.
+## guidance
+⏱ 3:20 · Walk through the examples. Where would you put a repository rule, what does a skill add, and why keep an ADR near a working example? A skill can provide a procedure, commands, and examples. The agent still interprets when to apply them. The design system's executable validator can be invoked separately.
+[click] Move to product intent. “Cancel an order” leaves open a decision that changes the behavior. A specification says when to allow it. An acceptance example makes it concrete. A test can exercise it. Show why scoped context and an existing example help an agent find the right answer. OpenSpec and product knowledge as code can keep that material reviewable.
 
-## family-context
-⏱ 2:20 · Family one is paint: prompts, AGENTS.md, scoped instructions, skills, commands, examples, ADRs, RAG and context selection.
-[click] These names are useful because they give us a vocabulary. They are still feedforward guidance.
-[click] More context is not automatically better; it has to earn its place.
-[click] If the handler can ignore the rule and compile, the rule is still paint.
+## written
+⏱ 2:40 · Read the AGENTS.md rule. If the agent understands “keep persistence in infrastructure,” it will keep the controller apart from EF Core. Give the room a moment to think about what a normal build actually checks.
+[click] Point to OrdersDbContext and the EF Core import. Both are legal when the relevant references are present. The violation is against an architecture chosen by the team.
+[click] Ask what a check would need to observe to detect it. The next slide inspects the compiled assembly. Keep this example in mind while we look at separate ways of enforcing a rule.
 
-## family-product
-⏱ 2:20 · Family two is product and specification. The invoice rule says the caller's tenant must match the invoice tenant, and cross-tenant lookup is a non-goal.
-[click] PDaC, ProductShape, OpenSpec, GitHub Spec Kit, acceptance criteria, traceability and lifecycle controls make intent structured.
-[click] A valid specification proves conformance to selected properties. It does not prove that the business decision itself was correct.
+## as-test
+⏱ 3:20 · Read the test. It starts with the API assembly, narrows the scope to the controller namespace, and looks for dependencies on EF Core. NetArchTest and ArchUnitNET let us express more rules for layers, namespaces and dependencies.
+[click] Connect the output to the previous snippet. xUnit names OrdersController as the offender. We captured the output from the sample solution. If you move persistence to the appropriate layer, run the same assertion again. The test can detect the coupling it was built to find.
+[click] Follow the result to its effect. A failed test only protects merge when the integration workflow requires it to pass.
 
-## family-probabilistic
-⏱ 2:00 · Family three is probabilistic evaluation: self-review, independent review, adversarial review, model scoring, consensus and visual evaluation.
-[click] A cheap model can implement, another can evaluate, deterministic checks can produce evidence, and a stronger evaluator can inspect what remains difficult.
-[click] Models can share blind spots, confidence can be uncalibrated, and consensus can agree on the wrong thing. Use judges for judgement; use predicates for what can be formalised.
+## in-build
+⏱ 3:15 · In the PDF, CA1848 stays a warning and MOD002 is an error. Here we demonstrate the same severity change using a simple rule you can read. BannedSymbols.txt lists DateTime.Now and suggests TimeProvider. Explain why an injectable clock is useful in tests. The warning setting is illustrative.
+[click] Switch to error and point out RS0030 in the real output. The Roslyn analyzer checks the C# symbol and severity makes the build fail. Ask which projects the .editorconfig applies to. Local compilation is fast feedback. A required build protects integration.
+[click] Mention nullable and CS8602, TreatWarningsAsErrors, and DiagnosticAnalyzer if the available tools do not express your convention. Promote the rule you care about and decide what to do with suppressions.
 
-## family-human
-⏱ 1:20 · Family four is human control. Product, architecture, security and production decisions need named authority.
-[click] Human-in-the-loop, human-on-the-loop, separation of duties and four-eyes are control shapes, not correctness guarantees.
+## msbuild
+⏱ 2:20 · Switch enforcement surfaces. A reference can be architecturally forbidden before anything analyzes code using it. In this example Orders.Api references Billing.Infrastructure.
+[click] Read the captured output from Directory.Build.targets. It inspects ProjectReference and raises an Error when the module prefix differs. A real module can expose contracts that you explicitly allow. This sample checks the declared reference you see on screen.
+[click] Contrast this with NetArchTest. If you care about project edges, check the project graph. If you care which types a controller uses, inspect the dependencies on those types. You can apply both.
 
-## family-compiler
-⏱ 2:40 · Family five is the familiar .NET hardening surface: nullable, warnings as errors, SDK analyzers, Roslyn, editorconfig, dotnet format, BannedApiAnalyzers, ApiCompat and central MSBuild policy.
-[click] The C# mechanism is not inherently hard. It becomes hard when the required build rejects its negative result.
-[click] `Directory.Build.props` gives every project the same starting policy, but enabling analyzers does not prove the code is good.
+## checks
+⏱ 2:05 · Read the left column and let the room pick the surface before showing the tools. The compiler does not know when to allow cancellation. A domain test expresses the invariant. An integration test with Testcontainers checks behavior with persistence. Stryker.NET asks how the suite responds to deliberate mutations. When short on time, stay with the order example.
 
-## family-architecture
-⏱ 2:20 · Family six turns architecture into an executable graph. The diagram shows an allowed application-to-contract path and a prohibited application-to-infrastructure path.
-[click] NetArchTest, ArchUnitNET, custom Roslyn rules, Lighthouse LH1001/LH1002, visibility and fitness functions can make that graph testable.
-[click] The important distinction is not “we have an architecture tool”; it is whether a forbidden edge is rejected before integration.
+## commit-ci
+⏱ 4:00 · Distinguish the local machine and the server. Husky can run dotnet format or commitlint and refuse this local commit. There are other clients and ways to generate commits. CI can run the same command against the merge candidate.
+[click] Return to the design skill. It asks for tokens, gives examples and suggests a procedure. The part we can check is where raw colors may appear. The PDF tells how a design guide became a script. The exit status is how that script feeds the workflow.
+[click] Follow the outcome to GitHub. Running the check gives feedback. Requiring it changes the effect of a failure on the branch. Apply that to OpenSpec validation where there is a machine-readable rule, and require owners’ review where judgment is needed. Identify who can change the checks or grant exceptions.
 
-## tenant-leak
-⏱ 0:25 · The invoice crosses tenants. We now have a failure worth making expensive: a negative authorization test must catch it.
+## delivery
+⏱ 3:00 · Start at restore. A lockfile records the expected resolution with locked restore, and NuGet Audit reports known vulnerabilities. An SBOM describes components. A signature provides something to verify about the artifact’s identity and integrity. Say where the deployment decision is made. At runtime, a canary, an error threshold and rollback can limit the impact of what escaped.
+[click] Ask the room to classify an SBOM. Producing it provides evidence. A policy rejecting a package or image is a separate operation. Apply the same reasoning to OpenTelemetry alerts and a configured rollback.
 
-## family-testing
-⏱ 3:10 · Family seven tests the road from several angles: xUnit, Testcontainers, WebApplicationFactory, PactNet, FsCheck, Stryker.NET, SharpFuzz, BenchmarkDotNet, Z3 and TLA+.
-[click] The important test is negative: another tenant gets 404 or 403, not an invoice.
-[click] Mutation testing asks whether the suite notices when the authorization check disappears.
-[click] Tests are evidence only when the relevant test actually runs and its result is required.
+## hook
+⏱ 3:00 · Trace a tool call. The agent proposes an action, the host receives it, and the configured hook runs at that point. Event and return formats depend on the platform.
+[click] We captured the output by feeding the script the input PreToolUse receives. The hook rejects the pattern shown so the agent does not confuse the two commands’ exit statuses. Exit 2 refers to this Claude Code integration. Pattern matching only covers the patterns it recognizes.
+[click] Connect back to xUnit. To accept a change, have the trusted executor run dotnet test directly, capture the result and attach it to the commit it actually verified.
 
-## family-supply-chain
-⏱ 2:40 · Family eight treats dependencies and artifacts as part of the change: NuGet Audit, locked restore, SCA, SAST, SBOM, signing, provenance and scanning.
-[click] A scan reports. A policy rejects. A signature proves identity or integrity claims; it does not prove business correctness.
-[click] `packages.lock.json`, CycloneDX, Cosign and SLSA answer different questions. None is automatically a hard guardrail.
+## authority
+⏱ 2:00 · Trace the boundaries. The sandbox governs what the process can read, write and reach. Credentials and the service govern which remote actions are accepted. Approvals and budgets decide how far the agent can get and how often it can try. Give the example of an identity that can propose a change while integration requires authorization outside the run. A CI check protects the transition it is required for.
 
-## family-identity
-⏱ 2:30 · Family nine asks who has the keys: Entra workload identity, least privilege, OAuth scopes, GitHub Apps, read-only filesystems, egress policy, OCI sandboxing and MCP authorization.
-[click] The agent is inside a set of boundaries. A command-text deny rule is one narrow control, not the boundary itself.
-[click] Required CI protects a merge transition. It does not authorise credentials, arbitrary Git commands, network access or exfiltration.
-
-## family-hooks
-⏱ 2:20 · Family ten mediates actions. PreToolUse can inspect, PostToolUse can record, and Stop can run a final verification attempt.
-[click] Exit code 2 can block an action in a host that enforces the result.
-[click] A regex that spots a test command or the word `pipefail` is useful education, not proof that the command ran with the intended semantics. A trusted executor should run verification directly and capture its exit status.
-
-## family-autonomy
-⏱ 2:20 · Family eleven bounds autonomy with iteration, time, token and cost budgets, retries with backoff, checkpoints and a circuit breaker.
-[click] Safe Outputs is the key separation: the agent proposes; a trusted process executes.
-[click] If the agent cannot resolve the failure inside the budget, escalation is a successful control outcome.
-
-## officer
-⏱ 0:20 · The agent can propose. Someone else can stop. Authority is not a prompt.
-
-## family-delivery
-⏱ 2:20 · Family twelve is Git and delivery: branch protection, rulesets, required checks, CODEOWNERS, merge queues, signed commits, tags and deployment approvals.
-[click] The merge decision belongs on the server and is a separate authority from implementation.
-[click] Required CI closes an integration path; it does not become a universal security boundary.
-[click] Delivery governance is where the verified candidate is allowed to change state.
-
-## family-runtime
-⏱ 2:10 · Family thirteen is runtime and observability: OpenTelemetry, structured logs, tool audit, model and prompt versions, cost, SLOs, anomaly detection, admission, containment and rollback.
-[click] A trace tells what happened; a metric describes a state; a guardrail decides what happens next.
-[click] A probabilistic anomaly detector can still trigger hard containment. Again: evaluation and enforcement are different.
-
-## family-meta
-⏱ 2:40 · Family fourteen protects the mechanism that judges the change. The red diff removes the negative authorization assertion; it can make the suite green by changing the question.
-[click] Protect tests, analyzers, CI configuration and the runner. Bind evidence to commit, artifact and review.
-[click] Add scoped exceptions, freshness, compensating controls and guardrail regression tests.
-
-## stop-hook
-⏱ 1:45 · A Stop hook can run `dotnet test` and keep the agent working after a failing result. It can also be bounded against an infinite loop.
-[click] The precise claim is not “it cannot finish red”. Termination and acceptance are different events.
-[click] Acceptance belongs to a trusted workflow that checks the exit status and binds evidence to the candidate.
-
-## trusted-evidence
-⏱ 1:45 · Evidence has a chain of custody: authorised requirement, candidate commit, trusted runner, fresh result, artifact binding and integration decision.
-[click] Changing acceptance criteria is itself a sensitive change. The checker belongs in the threat model.
-[click] We trust the result because we protected the verifier, not because the agent declared done.
-
-## defence-in-depth
-⏱ 1:20 · These fourteen families are layers on one road: intent, context, harness, code, verification, delivery and runtime.
-[click] Independent authority, evidence, audit, observability and human accountability span the layers.
-
-## maturity
-⏱ 1:20 · Proposed means named. Configured means installed. Executed means it ran. Enforced means a negative result blocked the operation.
-[click] Ask whether we deliberately tested rejection, not only the happy path.
-[click] The catalog is vocabulary; enforcement is observable behaviour.
-
-## black-spot
-⏱ 0:35 · The black spot is a repeated failure at a known bend.
-[click] That is where the next barrier goes—not because everything must be hard, but because this failure is frequent, costly and formalizable enough.
-
-## where-next
-⏱ 1:30 · Choose the next barrier using severity, frequency, blast radius, reversibility, detectability, friction, formalisation and residual risk.
-[click] A wrong tenant may need a negative test, an authorization policy and runtime containment. A loop needs a budget or circuit breaker. A gameable green needs protected verification.
-[click] A requirement that cannot be fully formalised is not a preference. It needs an appropriate human, probabilistic, partial executable or hybrid verification mechanism.
+## evidence
+⏱ 2:00 · A Stop hook can ask for more work after a failing test. A retry limit lets the run end in failure. Stopping and accepting are separate decisions.
+[click] Imagine the tests change with the code. Sometimes fixing a test is legitimate. Trustworthy evidence requires reviewing that change, securing the verification workflow and running against the integration candidate.
+[click] Bind the review and check to that commit. If the candidate changes, verify again. Apply the same binding to the release artifact at deploy time.
 
 ## takeaway
-⏱ 1:00 · Do not ask the agent to be safe. Shape it, constrain it, verify it and protect the proof.
-[click] The objective is useful autonomy within acceptable limits.
-
-## references
-⏱ 0:20 · The companion catalog contains every family, mechanism, example and limitation, plus the supporting sources.
+⏱ 0:40 · Return to the bend and the dangerous stretch of road. What failure keeps recurring in your repo?
+[click] Say how to detect it, who should be allowed through and which result should block. Some rules stay as guidance. Some need a person to judge the result.
 
 ## contact
-⏱ 0:15 · Continue the conversation. The road is never finished; the next repeated failure tells us where to add the next barrier.
+⏱ 1:20 · Close at the overlook. From 40:00, leave the question visible for five minutes of Q&A. Return to the matrix or build and testing map for examples if needed.

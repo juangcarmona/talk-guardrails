@@ -1,139 +1,81 @@
 # Notas del ponente
 
-Cada sección es una escena navegable. `[click]` marca la siguiente revelación.
+40 minutos de charla y 5 de preguntas. Cada [click] coincide con una revelación.
+
+## event-cover
+⏱ 0:40 · Abre con la pregunta del Roundtable: ¿qué guardarraíles tiene ya vuestro repositorio? Pensad en la última vez que os falló un build, alguien os dejó un comentario en una PR o GitHub os pidió una aprobación. Hoy vamos a ver qué protege cada uno cuando los cambios los escribe un agente.
+
+## sponsors
+⏱ 0:30 · Agradece a NetCoreConf y a los patrocinadores. Avanza a la escena del coche para arrancar.
 
 ## title
-⏱ 0:40 · Esta no es una charla sobre hacer agentes más listos. Es sobre hacer aceptables las consecuencias de su trabajo.
+⏱ 0:50 · Pulsa M cuando quieras arrancar. La escena dura unos diez segundos y avanza sola. Mientras, pide al público que observe el borde exterior. Vamos a pasar una curva tres veces y a cambiar la protección del borde.
 
-## mission
-⏱ 1:30 · La misión es un cambio pequeño: añadir `GET /invoices/{id}`. El agente puede entender mal el producto, cruzar la arquitectura, filtrar otro tenant, añadir un paquete vulnerable, usar una tool no autorizada, debilitar sus tests, entrar en un bucle o desplegar bytes distintos de los verificados.
-[click] Mantengamos esta factura en mente. No cambiaremos de ejemplo; añadiremos protección cuando cambie el fallo.
+## three-roads
+⏱ 2:30 · Deja que termine la primera pasada. En grava, el conductor se encuentra con un camión y no hay protección al borde. Pide que se fijen en el punto por el que se sale.
+[click] Segunda pasada. Con pintura y señalización ya sabemos por dónde deberíamos ir. La línea sigue siendo cruzable. Con un agente, una instrucción concreta cambia lo que suele hacer, pero el resultado puede variar.
+[click] Tercera pasada. El coche se desvía de nuevo y el acero lo contiene. La barrera también guía, mediante el límite físico. La protección vale para ese lado y ese tramo. En software también importa dónde instalamos nuestro control.
 
-## first-crash
-⏱ 0:20 · La regla estaba escrita y la build está verde. La factura sigue mal. Una señal guía; no detiene físicamente el coche.
+## two-kinds
+⏱ 1:00 · Pide al público un ejemplo de cada lado. Una convención de nombres ayuda a orientarse. Una operación que el servidor rechaza tiene una consecuencia distinta.
+[click] La misma regla puede emitir un aviso o provocar un error según dónde y cómo configuremos su ejecución. Esto también permite endurecer una regla existente de forma gradual.
 
 ## axes
-⏱ 2:10 · Blando y duro describen el enforcement. Determinista, probabilístico y humano describen la evaluación. Son ejes independientes.
-[click] Un warning determinista puede ser blando. Una decisión probabilística puede ser dura. Una aprobación humana puede ser informativa u obligatoria.
-[click] Duro no significa correcto y determinista no significa completo.
+⏱ 1:30 · Lee la matriz por columnas y por filas. ¿Cómo llegamos al veredicto? ¿Qué efecto tiene? Un analizador aplica una regla sobre el código. Un revisor de IA emite un juicio que puede variar. Un responsable humano puede dar consejo o tener derecho de veto. En cada caso, el equipo decide qué consecuencia tendrá el veredicto.
+[click] Pregunta si exigir un «aprobado» a un evaluador de IA lo hace más preciso. El flujo puede aplicar el veto con exactitud y el evaluador seguir equivocándose. Para reglas claras nos interesa un chequeo reproducible, y para juicios difíciles puede convenir una revisión humana.
 
-## thesis
-⏱ 0:40 · Los guardarraíles blandos moldean el comportamiento. Los duros limitan la autoridad. La verificación independiente aporta evidencia.
-[click] El objetivo no es que el agente sea determinista. Es que sus consecuencias sean aceptables aunque no lo sea.
-[click] Volvamos a la factura.
+## guidance
+⏱ 3:20 · Recorre las cuatro filas. Enseña dónde escribirías una regla compartida del repo, qué pondrías en un skill y por qué mantendrías el ADR junto al módulo que lo implementa. Un skill puede aportar procedimiento, comandos y ejemplos. El agente interpreta cuándo usarlo y cómo seguirlo. La validación ejecutable del sistema de diseño se puede invocar aparte.
+[click] Baja al producto. «Cancelar un pedido» deja abierta una decisión que cambia el comportamiento. La especificación dice cuándo se permite, un ejemplo de aceptación lo hace concreto, y el test puede probarlo. Explica qué gana un agente cuando recibe solo el contexto de la tarea, incluido un ejemplo real del repo. OpenSpec y producto como código sirven para mantener ese conocimiento revisable.
 
-## family-context
-⏱ 2:20 · La familia uno es la pintura: prompts, AGENTS.md, instrucciones acotadas, skills, comandos, ejemplos, ADRs, RAG y selección de contexto.
-[click] Estos nombres nos dan vocabulario. Siguen siendo guía feedforward.
-[click] Más contexto no es automáticamente mejor; tiene que ganarse su sitio.
-[click] Si el handler puede ignorar la regla y compilar, la regla sigue siendo pintura.
+## written
+⏱ 2:40 · Lee la regla de AGENTS.md. Si el agente entiende «deja persistencia en infraestructura», debería mantener el controlador separado de EF Core. Dale al público unos segundos para pensar qué comprobaría el build normal.
+[click] El ejemplo de OrdersController está en el repo. Señala la referencia a OrdersDbContext y el using de EF Core. Ambos son válidos para el compilador cuando tiene esas referencias. La infracción está en la arquitectura elegida por el equipo.
+[click] Pregunta qué tendría que observar un chequeo para detectar el problema. En la siguiente diapositiva veremos un test que inspecciona el ensamblado. Conserva este ejemplo durante el bloque, con el contexto necesario para interpretar cada salida.
 
-## family-product
-⏱ 2:20 · La familia dos es producto y especificación. La regla de la factura dice que el tenant del caller debe coincidir y que una consulta cross-tenant no es objetivo.
-[click] PDaC, ProductShape, OpenSpec, GitHub Spec Kit, criterios de aceptación, trazabilidad y ciclo de vida estructuran la intención.
-[click] Una spec válida demuestra conformidad con propiedades elegidas. No demuestra que la decisión de negocio sea correcta.
+## as-test
+⏱ 3:20 · Lee el test de arriba abajo. Inspecciona el ensamblado de la API, acota el namespace de los controladores y busca dependencias de EF Core. Señala que estamos comprobando una propiedad específica del código compilado. NetArchTest y ArchUnitNET permiten expresar más reglas sobre capas, namespaces y dependencias.
+[click] Dibuja la relación de la salida con el código anterior. xUnit lista OrdersController como infractor. La salida se capturó en la solución de ejemplo. Supón que la corrección pasa el acceso a la capa adecuada y vuelve a correr ese test. Un test puede detectar el acoplamiento que se diseñó para buscar.
+[click] Sigue el resultado hasta su efecto. Si un desarrollador puede omitir el check al integrar, un test rojo por sí solo no protege la rama. Haz que el check sea requerido donde se hace el merge.
 
-## family-probabilistic
-⏱ 2:00 · La familia tres es evaluación probabilística: autorrevisión, review independiente, adversarial, puntuación, consenso y evaluación visual.
-[click] Un modelo barato puede implementar, otro evaluar, los checks deterministas aportar evidencia y un evaluador más fuerte mirar lo difícil.
-[click] Los modelos pueden compartir puntos ciegos, la confianza puede no estar calibrada y el consenso puede equivocarse. Usa jueces para el juicio; predicados para lo formalizable.
+## in-build
+⏱ 3:15 · En el PDF original, CA1848 se quedaba como warning y MOD002 era error. Aquí enseñamos el mismo cambio de severidad con una regla sencilla que cualquiera puede ver. BannedSymbols.txt veta DateTime.Now y sugiere TimeProvider. Explica por qué ayuda a controlar el reloj en pruebas. La configuración de warning es ilustrativa.
+[click] Cambia a error y señala RS0030 en la salida real. El analizador evalúa el símbolo en C# y el build falla por la severidad configurada. Discute a qué proyectos se aplica el .editorconfig. La compilación local da feedback rápido, y un build requerido protege la integración.
+[click] Conecta Nullable y CS8602, TreatWarningsAsErrors y DiagnosticAnalyzer para cuando las reglas disponibles no cubren la convención del equipo. Promueve el diagnóstico específico que te interesa y revisa cómo gestionas las supresiones.
 
-## family-human
-⏱ 1:20 · La familia cuatro es control humano. Producto, arquitectura, seguridad y producción necesitan autoridad identificada.
-[click] Human-in-the-loop, human-on-the-loop, separación de funciones y cuatro ojos son formas de control, no garantías de corrección.
+## msbuild
+⏱ 2:20 · Cambia de superficie. Un enlace de proyecto puede estar prohibido por arquitectura antes de analizar el código que lo usa. El ejemplo añade a Orders.Api una referencia a Billing.Infrastructure.
+[click] Lee la salida capturada de Directory.Build.targets. El target inspecciona ProjectReference y dispara Error si el prefijo del módulo no coincide. Un módulo real puede exponer proyectos de contratos que deba permitir la regla. La demo inspecciona la referencia declarada que aparece en el proyecto.
+[click] Contrasta con NetArchTest y da una regla de elección. Si te importa la referencia entre proyectos, puedes cambiar el grafo y protegerlo en build. Si te importa qué tipos usa un controlador, comprueba los tipos. Ambas capas se pueden combinar.
 
-## family-compiler
-⏱ 2:40 · La familia cinco es el hardening .NET: nullable, warnings como errores, analizadores SDK, Roslyn, editorconfig, dotnet format, BannedApiAnalyzers, ApiCompat y política MSBuild central.
-[click] El mecanismo C# no es inherentemente duro. Lo es cuando la build obligatoria rechaza su resultado negativo.
-[click] `Directory.Build.props` da la misma política a todos los proyectos, pero activar analizadores no demuestra que el código sea bueno.
+## checks
+⏱ 2:05 · Lee la primera columna y pide que el público elija el sitio antes de mirar a la derecha. Un compilador no conoce cuándo se puede cancelar un pedido. Un test de dominio expresa ese invariante y un test de integración con Testcontainers comprueba que el resultado coincide con el entorno de persistencia. Stryker.NET responde a una pregunta distinta: cuánto falla la suite cuando cambiamos el programa deliberadamente. Si el tiempo se acorta, quédate con el ejemplo de cancelación.
 
-## family-architecture
-⏱ 2:20 · La familia seis convierte la arquitectura en un grafo ejecutable. El diagrama muestra un camino permitido y una referencia prohibida.
-[click] NetArchTest, ArchUnitNET, reglas Roslyn, Lighthouse LH1001/LH1002, visibilidad y fitness functions hacen testeable el grafo.
-[click] La distinción no es «tenemos una herramienta»; es si una arista prohibida se rechaza antes de integrar.
+## commit-ci
+⏱ 4:00 · Distingue la máquina local del servidor. Husky puede invocar dotnet format o commitlint. Esa ejecución puede impedir este commit local, pero hay otros clientes y otras vías para generar commits. En CI puedes ejecutar el mismo comando contra el candidato a merge.
+[click] Recupera el skill de diseño. Pide usar tokens, da ejemplos y muestra el procedimiento. La condición medible es dónde se permiten colores sueltos. El PDF original cuenta que la guía de diseño se convirtió en un script. La reunión entre ambas capas es el código de salida.
+[click] Sigue el efecto hasta GitHub. Automatizar la ejecución de un script aporta feedback. Configurar el check como obligatorio para esa rama cambia la consecuencia. Lo mismo con OpenSpec cuando hay un formato verificable, y con revisión de propietarios cuando hace falta criterio. Identifica quién puede cambiar los checks o aplicar una excepción.
 
-## tenant-leak
-⏱ 0:25 · La factura cruza tenants. Tenemos un fallo que merece encarecerse: un test negativo de autorización debe detectarlo.
+## delivery
+⏱ 3:00 · Empieza en restore. Un lockfile fija la resolución esperada en modo bloqueado y NuGet Audit informa de vulnerabilidades conocidas. En el artefacto, un SBOM describe componentes y una firma da una forma de verificar identidad e integridad. Explica con un ejemplo dónde se toma la decisión de despliegue. En ejecución, un canary, un umbral de errores y un rollback limitan el efecto de un fallo que se escapó.
+[click] Pide clasificar un SBOM. Generarlo aporta evidencia. Rechazar un paquete o una imagen por una política explícita es otra operación. Aplica la misma distinción a alertas de OpenTelemetry y a un rollback configurado.
 
-## family-testing
-⏱ 3:10 · La familia siete prueba la carretera desde varios ángulos: xUnit, Testcontainers, WebApplicationFactory, PactNet, FsCheck, Stryker.NET, SharpFuzz, BenchmarkDotNet, Z3 y TLA+.
-[click] El test importante es negativo: el otro tenant recibe 404 o 403, no una factura.
-[click] Mutation testing pregunta si la suite nota que desaparece el check de autorización.
-[click] Los tests son evidencia solo si el test relevante corre y su resultado es obligatorio.
+## hook
+⏱ 3:00 · Dibuja la frontera de la llamada de herramienta. El agente propone, el host recibe y el hook se dispara en un punto configurado. Menciona que los eventos y el formato de respuesta dependen de la plataforma.
+[click] La salida viene de ejecutar el script con la entrada que recibe PreToolUse. Este hook rechaza el patrón mostrado para evitar una lectura falsa del código de salida. El exit 2 se refiere a esta integración de Claude Code. La comprobación de patrones tiene una cobertura limitada.
+[click] Conecta con el ejemplo de xUnit. Para aceptar un cambio, el ejecutor de confianza puede correr dotnet test directamente, guardar el resultado y atribuirlo al commit que realmente verificó.
 
-## family-supply-chain
-⏱ 2:40 · La familia ocho trata dependencias y artefactos como parte del cambio: NuGet Audit, restore bloqueado, SCA, SAST, SBOM, firma, procedencia y escaneo.
-[click] Un scan informa. Una política rechaza. Una firma demuestra afirmaciones de identidad o integridad; no demuestra corrección de negocio.
-[click] `packages.lock.json`, CycloneDX, Cosign y SLSA responden preguntas distintas. Ninguno es automáticamente un guardarraíl duro.
+## authority
+⏱ 2:00 · Traza las tres fronteras. El sandbox gobierna lo que el proceso puede leer, escribir o alcanzar. Las credenciales y el servicio gobiernan qué operaciones remotas se aceptan. La aprobación y el presupuesto gobiernan si el agente puede seguir por sí solo y cuántos intentos tiene. Pon como ejemplo una identidad que puede proponer un cambio pero requiere una autorización externa para integrarlo. Un check de CI protege la transición que le han asignado.
 
-## family-identity
-⏱ 2:30 · La familia nueve pregunta quién tiene las llaves: Entra workload identity, mínimo privilegio, scopes OAuth, GitHub Apps, filesystem de solo lectura, egress, sandbox OCI y autorización MCP.
-[click] El agente está dentro de varias fronteras. Una regla deny por texto es un control estrecho, no la frontera completa.
-[click] La CI obligatoria protege el merge. No autoriza credenciales, comandos Git arbitrarios, red ni exfiltración.
-
-## family-hooks
-⏱ 2:20 · La familia diez media acciones. PreToolUse inspecciona, PostToolUse registra y Stop puede lanzar una verificación final.
-[click] El código de salida 2 puede bloquear una acción en un host que haga cumplir el resultado.
-[click] Un regex que detecta un comando de test o la palabra `pipefail` es educación, no prueba de semántica. Un ejecutor fiable debe ejecutar la verificación directamente y capturar su salida.
-
-## family-autonomy
-⏱ 2:20 · La familia once limita la autonomía con presupuestos de iteraciones, tiempo, tokens y coste, retries con backoff, checkpoints y circuit breaker.
-[click] Safe Outputs separa las responsabilidades: el agente propone; un proceso fiable ejecuta.
-[click] Si el agente no resuelve el fallo dentro del presupuesto, escalar es un resultado correcto del control.
-
-## officer
-⏱ 0:20 · El agente puede proponer. Alguien más puede parar. La autoridad no es un prompt.
-
-## family-delivery
-⏱ 2:20 · La familia doce es Git y entrega: branch protection, rulesets, checks obligatorios, CODEOWNERS, merge queues, commits y tags firmados y aprobaciones de despliegue.
-[click] La decisión de merge pertenece al servidor y es otra autoridad distinta de la implementación.
-[click] La CI obligatoria cierra una ruta de integración; no es una frontera de seguridad universal.
-[click] El gobierno de entrega es donde el candidato verificado puede cambiar de estado.
-
-## family-runtime
-⏱ 2:10 · La familia trece es runtime y observabilidad: OpenTelemetry, logs estructurados, auditoría de tools, versiones de modelo y prompt, coste, SLOs, anomalías, admisión, contención y rollback.
-[click] Una traza cuenta; una métrica describe; un guardarraíl decide qué ocurre después.
-[click] Un detector probabilístico de anomalías puede activar una contención dura. Evaluación y enforcement vuelven a ser distintos.
-
-## family-meta
-⏱ 2:40 · La familia catorce protege el mecanismo que juzga el cambio. El diff rojo quita el assert de autorización negativa; así puede poner verde la suite cambiando la pregunta.
-[click] Protege tests, analizadores, configuración de CI y runner. Liga la evidencia a commit, artefacto y review.
-[click] Añade excepciones acotadas, freshness, controles compensatorios y tests de regresión de guardarraíles.
-
-## stop-hook
-⏱ 1:45 · Un Stop hook puede ejecutar `dotnet test` y mantener trabajando al agente después de un fallo. También puede limitarse para no entrar en un bucle infinito.
-[click] La afirmación precisa no es «no puede acabar en rojo». Terminación y aceptación son eventos distintos.
-[click] La aceptación pertenece a un flujo fiable que comprueba el código de salida y liga la evidencia al candidato.
-
-## trusted-evidence
-⏱ 1:45 · La evidencia tiene cadena de custodia: requisito autorizado, commit candidato, runner fiable, resultado fresco, binding del artefacto y decisión de integración.
-[click] Cambiar los criterios de aceptación también es un cambio sensible. El comprobador forma parte del threat model.
-[click] Confiamos en el resultado porque protegimos al verificador, no porque el agente dijera «hecho».
-
-## defence-in-depth
-⏱ 1:20 · Las catorce familias son capas de una carretera: intención, contexto, harness, código, verificación, entrega y runtime.
-[click] La autoridad independiente, evidencia, auditoría, observabilidad y responsabilidad humana atraviesan las capas.
-
-## maturity
-⏱ 1:20 · Propuesto significa nombrado. Configurado, instalado. Ejecutado, que corrió. Aplicado, que un resultado negativo bloqueó la operación.
-[click] Pregunta si hemos probado deliberadamente el rechazo, no solo el camino feliz.
-[click] El catálogo es vocabulario; el enforcement es comportamiento observable.
-
-## black-spot
-⏱ 0:35 · El punto negro es un fallo que se repite en una curva conocida.
-[click] Ahí va la siguiente barrera: no porque todo deba ser duro, sino porque este fallo es frecuente, costoso y suficientemente formalizable.
-
-## where-next
-⏱ 1:30 · Elige la siguiente barrera con gravedad, frecuencia, radio de impacto, reversibilidad, detectabilidad, fricción, formalización y riesgo residual.
-[click] Un tenant equivocado puede necesitar test negativo, política de autorización y contención runtime. Un bucle necesita presupuesto o circuit breaker. Un verde manipulable necesita verificación protegida.
-[click] Un requisito que no se puede formalizar por completo no es una preferencia. Necesita verificación humana, probabilística, ejecutable parcial o híbrida.
+## evidence
+⏱ 2:00 · Un Stop hook puede pedir otra corrección tras un fallo. El límite de reintentos debe permitir terminar con estado fallido. Terminar y aceptar tienen responsables distintos.
+[click] Imagina que cambian los tests junto con el código. A veces corregir el test es legítimo. La evidencia requiere revisar ese cambio, proteger el flujo de verificación y ejecutar sobre el commit que se va a integrar.
+[click] El mismo commit debe llegar a la revisión y al check. Si cambia, se vuelve a verificar. Para el despliegue se puede aplicar el mismo vínculo al artefacto.
 
 ## takeaway
-⏱ 1:00 · No le pidas al agente que sea seguro. Guíalo, limítalo, verifícalo y protege la evidencia.
-[click] El objetivo es autonomía útil dentro de límites aceptables.
-
-## references
-⏱ 0:20 · El catálogo contiene cada familia, mecanismo, ejemplo y limitación, además de las fuentes.
+⏱ 0:40 · Vuelve a la curva y al punto negro. ¿Qué fallo se repite en vuestro repo?
+[click] Escribe cómo observarlo, quién debe poder dar el paso y qué resultado tiene que bloquearlo. Algunas reglas seguirán siendo guía, y los casos que requieren criterio pueden resolverse con revisión.
 
 ## contact
-⏱ 0:15 · Continuemos la conversación. La carretera nunca termina; el siguiente fallo repetido nos dice dónde poner la próxima barrera.
+⏱ 1:20 · Cierra con el mirador y deja visible la pregunta. A partir de 40:00, cinco minutos de preguntas. Si el público necesita ejemplos, vuelve a la matriz o al mapa de compilación y tests.

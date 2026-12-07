@@ -5,7 +5,8 @@ import { channel, next, toHash, type Message } from './nav'
 import { notes, notesEs } from './notes'
 import { acts, scenes } from './scenes'
 
-const TARGET_MINUTES = 45
+const TALK_SECONDS = 40 * 60
+const SESSION_SECONDS = 45 * 60
 
 function clock(seconds: number) {
   const s = Math.max(0, Math.floor(Math.abs(seconds)))
@@ -36,16 +37,23 @@ export function Presenter() {
   const upcoming = next(position)
   const segments = (lang === 'es' ? notesEs : notes)[scene.id] ?? ['(no notes)']
   const elapsed = (now - started) / 1000
-  const remaining = TARGET_MINUTES * 60 - elapsed
+  const inQuestions = elapsed >= TALK_SECONDS
+  const remaining = (inQuestions ? SESSION_SECONDS : TALK_SECONDS) - elapsed
   const base = location.pathname
 
   return <main className="presenter">
     <header>
       <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...acts[scene.act]) || '—'} · <b>{scene.kind === 'scene' ? '▶ ' : ''}{t(...scene.title)}</b> · <code>{scene.id}</code> · step {position.step}/{scene.steps}</span>
-      <span className={`p-timer ${remaining < 300 ? 'warn' : ''}`}>{clock(elapsed)} <small>/ {TARGET_MINUTES}:00 · {clock(remaining)} left</small></span>
+      <span className={`p-timer ${remaining < (inQuestions ? 60 : 300) ? 'warn' : ''}`}>
+        {clock(elapsed)} <small>/ 45:00 · {inQuestions ? t('Q&A', 'Preguntas') : t('Talk', 'Charla')} {clock(remaining)}</small>
+      </span>
       <span className="p-clock">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
       <button type="button" onClick={() => setLang(lang === 'en' ? 'es' : 'en')}>{lang === 'en' ? 'ES' : 'EN'}</button>
-      <button type="button" onClick={() => setStarted(Date.now())}>Reset timer</button>
+      <button type="button" onClick={() => {
+        const resetAt = Date.now()
+        setStarted(resetAt)
+        setNow(resetAt)
+      }}>{t('Reset timer', 'Reiniciar reloj')}</button>
     </header>
     <section className="p-current"><iframe title="Current" src={`${base}?embed&lang=${lang}${toHash(position)}`} /></section>
     <section className="p-next">

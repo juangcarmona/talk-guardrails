@@ -50,6 +50,8 @@ export const FORMS = {
   paintAlone: { ...base, coverage: 0, head: .6, paintTint: 1, alone: 1 },
   /** The black spot before the steel: paint, nobody else, and a steady pace so its signs come up at the same moment every time. */
   blackSpot: { ...base, coverage: 0, head: .6, paintTint: 1, alone: 1, speed: 3.2 },
+  bareBend: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1, alone: 1, speed: 3.2 },
+  steelBend: { ...base, coverage: 1.05, paintTint: 1, alone: 1, speed: 3.2 },
   /** Hard, level 1: a raised kerb along the edge. Low, but it throws the wheel back. */
   stones: { ...base, paint: .3, dash: .3, coverage: .7, head: .5, rail: 0, stones: 1 },
   /** The scenes of stage 3: the same protection along the whole edge, and nobody but the lorry. */
