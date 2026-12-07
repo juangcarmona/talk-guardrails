@@ -158,11 +158,13 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 
 /* Title: the words above the horizon, the title block on the left verge */
 .title { position: absolute; left: 120px; top: 120px; width: 1100px; display: grid; gap: 18px; }
+.cover-brand { display: flex; align-items: center; gap: 24px; }
+.cover-brand img { width: 210px; height: auto; max-height: 100px; object-fit: contain; }
 .eyebrow { margin: 0; display: flex; align-items: center; gap: 18px; font: 600 26px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--amber); }
 .title h1 { margin: 0; font-size: 136px; line-height: 1.02; letter-spacing: -.025em; font-weight: 800; text-shadow: 0 4px 40px rgb(0 0 0 / 70%); }
 .title .amp { color: var(--muted); font-weight: 500; }
 .subtitle { margin: 6px 0 0; font-size: 44px; color: var(--muted); font-weight: 500; }
-.title-block { position: absolute; left: 96px; top: 742px; margin: 0; display: grid; grid-template-columns: auto auto; border: 1.5px solid rgb(255 178 28 / 40%); background: rgb(8 9 11 / 90%); font-size: 23px; }
+.title-block { position: absolute; left: 96px; top: 790px; margin: 0; display: grid; grid-template-columns: auto auto; border: 1.5px solid rgb(255 178 28 / 40%); background: rgb(8 9 11 / 90%); font-size: 23px; }
 .title-block div { display: contents; }
 .title-block dt, .title-block dd { margin: 0; padding: 8px 18px; border-bottom: 1px solid rgb(255 178 28 / 18%); }
 .title-block dt { font: 600 17px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--amber); border-right: 1px solid rgb(255 178 28 / 18%); display: flex; align-items: center; }

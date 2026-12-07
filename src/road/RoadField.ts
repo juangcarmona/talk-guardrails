@@ -1603,6 +1603,7 @@ export class RoadField {
   // speaker moves on; behind a slide the drive is held where the last scene left it (`held`).
   private end: End | undefined
   private frozen = false
+  private announcedEnd = false
   private held = false
   private passedAt = -1
   /** The dashboard warning lamp, 0 off to 1 fully lit. */
@@ -1651,6 +1652,7 @@ export class RoadField {
     this.cues = [...cues].sort((a, b) => a.at - b.at)
     this.end = end
     this.frozen = false
+    this.announcedEnd = false
     this.passedAt = -1
     this.lorry = null
     this.armed = true
@@ -1771,7 +1773,13 @@ export class RoadField {
     let crash = this.crashAt < 0 ? -1 : t - this.crashAt
     // After the countdown, start again a little further on, with the lorry gone.
     if (crash > GO_AT + 3) { this.respawn(); crash = -1 }
-    if (!this.held && !this.frozen && this.ended(crash)) this.frozen = true
+    if (!this.held && !this.frozen && this.ended(crash)) {
+      this.frozen = true
+      if (!this.announcedEnd) {
+        this.announcedEnd = true
+        dispatchEvent(new Event('road:scene-ended'))
+      }
+    }
     // Once over the edge the camera stops at the lip and watches.
     const pace = crash < 0 ? 1 : Math.max(0, 1 - crash * 2.5)
     if (!this.reduced) {

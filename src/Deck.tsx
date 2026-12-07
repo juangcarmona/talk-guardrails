@@ -115,6 +115,15 @@ export function Deck() {
   }, [ref, lang])
   useKeys(go, ref, extra)
 
+  // The opening road scene advances on its own once its scripted drive reaches the last frame.
+  useEffect(() => {
+    const advanceOpening = () => {
+      if (ref.current.index === 0) go(next(ref.current))
+    }
+    addEventListener('road:scene-ended', advanceOpening)
+    return () => removeEventListener('road:scene-ended', advanceOpening)
+  }, [go, ref])
+
   useEffect(() => {
     const onMessage = (event: MessageEvent<Message>) => {
       if (event.data.type === 'blackout') setBlackout(event.data.on)
