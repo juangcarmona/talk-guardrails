@@ -795,3 +795,11 @@ tr.rv { transform: none; }
 .loop-art { height: 500px; }
 .def { padding: 16px 28px; }
 .counters b { font-size: 40px; white-space: nowrap; }
+
+/* Fifteen sheets: the last grid of guardrails, and the spectrum's nodes. */
+.many { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
+.many .group li { font-size: 30px; }
+.many .group header { font-size: 28px; }
+.flow > .node b { font: 800 34px var(--mono); }
+.flow > .node span { font-size: 30px; color: #c4cad4; }
+.code.allowed figcaption .ctag.real { color: #0b0c10; }

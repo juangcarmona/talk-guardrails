@@ -75,7 +75,7 @@ From Spanish road signs, so it reads without a legend.
 
 ## The lorry script
 
-Lorries no longer come round on a loop. Only scenes (▶) have them, listed in their `shot` in `src/acts/` (`traffic`): when the lorry appears, in seconds after the scene opens, and how the pass ends. `crash` waits for a left-hand bend, where we are on the outside; steel never lets us over. Slides have no traffic.
+Lorries no longer come round on a loop. Only scenes (▶) have them, listed in their `shot` in `src/talk.tsx` (`traffic`): when the lorry appears, in seconds after the scene opens, and how the pass ends. `crash` waits for a left-hand bend, where we are on the outside; steel never lets us over. Slides have no traffic.
 
 | Scene | Lorry | Ends |
 | --- | --- | --- |

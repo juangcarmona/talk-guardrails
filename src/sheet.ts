@@ -11,8 +11,8 @@ export type Shot = {
   end?: End
 }
 
-/** 0 is the title and the goodbye; 1 to 8 are the stages of the drive. */
-export type Act = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+/** 0 is the title and the goodbye; 1 to 5 are the stages of the drive. */
+export type Act = 0 | 1 | 2 | 3 | 4 | 5
 
 export type Scene = {
   id: string
