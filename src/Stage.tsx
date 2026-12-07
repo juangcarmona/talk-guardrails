@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { StepContext } from './components'
 import { Field } from './Field'
 import { translator, type Lang } from './i18n'
+import { MiniMap } from './kit'
 import { acts, scenes, type Shot } from './scenes'
 
 /**
@@ -19,8 +20,9 @@ export function shotFor(index: number, step: number): { shot: Shot; at: number; 
 
 // Each act has a kind of road marking for its chapter bar: none, the amber
 // attention line, dashed blue paint (soft), red and white barrier (hard).
-export const actRail = ['none', 'amber', 'soft', 'hard', 'amber', 'hard', 'amber'] as const
-export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)', 'var(--hard)', 'var(--amber)']
+// Title, first crash, driving, building, testing, keys, guarding, runaway, black spot.
+export const actRail = ['none', 'amber', 'soft', 'hard', 'hard', 'amber', 'hard', 'amber', 'amber'] as const
+export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--hard)', 'var(--amber)', 'var(--hard)', 'var(--amber)', 'var(--amber)']
 
 type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?: (lang: Lang) => void }
 
@@ -33,6 +35,7 @@ export function Stage({ index, step, lang, still = false, onLang }: Props) {
     <Field form={shot.form} dusk={at / (scenes.length - 1)} still={still} sheet={sheet} traffic={shot.traffic} end={shot.end} hold={hold} />
     {scene.act > 0 && <div className="chapter-bar" aria-hidden="true" />}
     {scene.act > 0 && <p className="chapter-label">{t(...acts[scene.act])}</p>}
+    {scene.act > 1 && <MiniMap act={scene.act} />}
     <StepContext.Provider value={step}>
       <article className="scene" key={scene.id} data-scene={scene.id} aria-label={t(...scene.title)}>{scene.content(t)}</article>
     </StepContext.Provider>

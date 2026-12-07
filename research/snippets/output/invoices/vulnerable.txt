@@ -1,0 +1,14 @@
+$ dotnet build src/Billing.Api
+  Determining projects to restore...
+src\Billing.Api\Billing.Api.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+  Restored src\Catalog.Contracts\Catalog.Contracts.csproj (in 245 ms).
+  Failed to restore src\Billing.Api\Billing.Api.csproj (in 245 ms).
+
+Build FAILED.
+
+src\Billing.Api\Billing.Api.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.19
+exit 1

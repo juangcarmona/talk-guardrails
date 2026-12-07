@@ -1,0 +1,23 @@
+$ dotnet test --filter TenantA_CannotRead_TenantB_Invoice
+  Determining projects to restore...
+  Restored src\Billing.Api\Billing.Api.csproj (in 341 ms).
+  Restored src\Catalog\Catalog.csproj (in 341 ms).
+  Restored src\Catalog.Contracts\Catalog.Contracts.csproj (in 341 ms).
+  Restored tests\Billing.Tests\Billing.Tests.csproj (in 443 ms).
+  Catalog.Contracts -> src\Catalog.Contracts\bin\Debug\net10.0\Catalog.Contracts.dll
+  Billing.Api -> src\Billing.Api\bin\Debug\net10.0\Billing.Api.dll
+  Billing.Tests -> tests\Billing.Tests\bin\Debug\net10.0\Billing.Tests.dll
+Test run for tests\Billing.Tests\bin\Debug\net10.0\Billing.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed Billing.Tests.InvoiceAuthorizationTests.TenantA_CannotRead_TenantB_Invoice [713 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Forbidden
+Actual:   OK
+  Stack Trace:
+     at Billing.Tests.InvoiceAuthorizationTests.TenantA_CannotRead_TenantB_Invoice() in tests\Billing.Tests\InvoiceAuthorizationTests.cs:line 21
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 729 ms - Billing.Tests.dll (net10.0)
+[xUnit.net 00:00:01.68]     Billing.Tests.InvoiceAuthorizationTests.TenantA_CannotRead_TenantB_Invoice [FAIL]
+exit 1

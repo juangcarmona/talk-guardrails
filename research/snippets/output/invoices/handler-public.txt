@@ -1,0 +1,23 @@
+$ dotnet test --filter Handlers_are_internal_and_sealed
+  Determining projects to restore...
+  Restored src\Catalog\Catalog.csproj (in 238 ms).
+  Restored src\Catalog.Contracts\Catalog.Contracts.csproj (in 238 ms).
+  Restored src\Billing.Api\Billing.Api.csproj (in 238 ms).
+  Restored tests\Billing.Tests\Billing.Tests.csproj (in 304 ms).
+  Catalog.Contracts -> src\Catalog.Contracts\bin\Debug\net10.0\Catalog.Contracts.dll
+  Billing.Api -> src\Billing.Api\bin\Debug\net10.0\Billing.Api.dll
+  Billing.Tests -> tests\Billing.Tests\bin\Debug\net10.0\Billing.Tests.dll
+Test run for tests\Billing.Tests\bin\Debug\net10.0\Billing.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed Billing.Tests.HandlerRules.Handlers_are_internal_and_sealed [642 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["Billing.Api.Features.Invoices.CreateInvoiceHandler"]
+  Stack Trace:
+     at Billing.Tests.HandlerRules.Handlers_are_internal_and_sealed() in tests\Billing.Tests\HandlerRules.cs:line 10
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 657 ms - Billing.Tests.dll (net10.0)
+[xUnit.net 00:00:01.47]     Billing.Tests.HandlerRules.Handlers_are_internal_and_sealed [FAIL]
+exit 1

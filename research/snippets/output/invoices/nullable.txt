@@ -1,0 +1,17 @@
+$ dotnet build src/Billing.Api
+  Determining projects to restore...
+  Restored src\Billing.Api\Billing.Api.csproj (in 277 ms).
+  Restored src\Catalog.Contracts\Catalog.Contracts.csproj (in 277 ms).
+  Catalog.Contracts -> src\Catalog.Contracts\bin\Debug\net10.0\Catalog.Contracts.dll
+src\Billing.Api\InvoiceService.cs(17,16): error CS8602: Dereference of a possibly null reference. [src\Billing.Api\Billing.Api.csproj]
+src\Billing.Api\InvoiceService.cs(17,16): error CS8602: Dereference of a possibly null reference. [src\Billing.Api\Billing.Api.csproj]
+
+Build FAILED.
+
+src\Billing.Api\InvoiceService.cs(17,16): error CS8602: Dereference of a possibly null reference. [src\Billing.Api\Billing.Api.csproj]
+src\Billing.Api\InvoiceService.cs(17,16): error CS8602: Dereference of a possibly null reference. [src\Billing.Api\Billing.Api.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:03.02
+exit 1

@@ -335,9 +335,9 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .closing .email { font-size: 40px; margin-top: 6px; }
 
 /* Scenes and slides (NetCoreConf 2026). A scene plays on the road and holds its last frame;
-   a slide holds the road still, blurred and darkened, so the text reads on a calm ground. */
+   a slide holds the road still and dimmed, still in sight, and its text sits on panels. */
 .field { transition: filter .9s var(--ease), transform .9s var(--ease); }
-.sheet[data-kind='slide'] .field { filter: blur(10px) brightness(.34) saturate(.65); transform: scale(1.04); }
+.sheet[data-kind='slide'] .field { filter: brightness(.42) saturate(.75); }
 
 /* A scene's caption: one line, top left, on its own plate */
 .sheet[data-layout='caption'] .scene { left: 96px; top: 130px; right: 96px; }
@@ -604,3 +604,194 @@ tr.rv { transform: none; }
 .dodge { padding: 20px 34px; }
 .dodge code { font-size: 36px; }
 .dodge b { font-size: 36px; }
+
+/* The invoice mission (8 acts): one feature, eight failures, the map of the whole road.
+   The road stays in sight behind slides, so every block of text sits on its own panel. */
+.sheet[data-kind='slide'] .scene h2 { text-shadow: 0 2px 18px rgb(0 0 0 / 95%), 0 0 40px rgb(0 0 0 / 80%); }
+
+/* The mission banner */
+.mission { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding: 22px 32px; background: rgb(13 15 18 / 92%); border-left: 10px solid var(--amber); }
+.mission i { font: 800 26px var(--mono); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--paper); background: var(--amber); padding: 6px 16px; }
+.mission p { margin: 0; font-size: 40px; font-weight: 700; line-height: 1.2; }
+.mission small { font: 600 24px var(--mono); color: #c4cad4; white-space: nowrap; }
+
+/* The failure that opens an act: a red plate with its number, the failure in arcade type */
+.failure p { display: inline-grid; gap: 6px; margin: 0; padding: 16px 34px 18px; background: rgb(8 9 11 / 84%); border-left: 12px solid var(--hard); font: 800 54px/1.1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px var(--hard); }
+.failure p b { justify-self: start; font: 800 26px var(--mono); letter-spacing: .16em; color: #fff; background: var(--hard); padding: 4px 14px; text-shadow: none; }
+.failure + .caption.later { margin-top: 22px; }
+.failure-tag { display: flex; align-items: center; gap: 22px; margin: 0; padding: 14px 26px; background: rgb(13 15 18 / 92%); border-left: 10px solid var(--hard); font-size: 36px; font-weight: 700; line-height: 1.2; }
+.failure-tag b { flex: none; font: 800 24px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: var(--hard); padding: 5px 14px; }
+
+/* A definition, on its own line */
+.def { margin: 0; padding: 22px 32px; font-size: 44px; font-weight: 650; line-height: 1.25; background: rgb(13 15 18 / 90%); border-left: 10px solid var(--amber); }
+
+/* Groups: a column of guardrail names under a heading */
+.group { display: grid; align-content: start; gap: 10px; padding: 18px 22px 20px; background: rgb(13 15 18 / 92%); border-top: 8px solid var(--c); --c: var(--amber); --c-strong: #ffd27a; }
+.group.soft { --c: var(--soft); --c-strong: var(--soft-strong); }
+.group.hard { --c: var(--hard); --c-strong: #ff8a99; }
+.group.ok { --c: #4ec98a; --c-strong: #7fe0ad; }
+.group header { font: 800 24px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c-strong); }
+.group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.group li { position: relative; padding-left: 22px; font-size: 26px; line-height: 1.25; }
+.group li::before { content: ''; position: absolute; left: 0; top: .48em; width: 10px; height: 10px; background: var(--c); }
+.group > p { margin: 4px 0 0; font: italic 24px/1.3 var(--sans); color: var(--c-strong); }
+.lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: start; }
+.lanes .group { border-top-style: dashed; }
+
+/* Stations along a line: commit, PR, CI… each one a stop with an arrow to the next */
+.stations { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 54px; align-items: start; }
+.stations > .group { position: relative; }
+.stations > .group + .group::before { content: '→'; position: absolute; left: -46px; top: 8px; font: 700 38px var(--mono); color: var(--amber); }
+.policy-bar { margin: -8px 0 0; padding: 14px 26px; text-align: center; font: 600 26px var(--mono); color: #ffd27a; background: rgb(13 15 18 / 92%); border: 2px dashed var(--amber); }
+.stack-mini { display: grid; gap: 18px; align-content: start; }
+
+/* Module map: Billing, Catalog.Contracts and Catalog, and the reference that crosses */
+.modmap svg { display: block; width: 100%; height: auto; }
+.modmap .mod rect { fill: rgb(13 15 18 / 94%); stroke: var(--steel); stroke-width: 3; }
+.modmap .mod.billing rect { stroke: var(--amber); }
+.modmap .mod.contracts rect { stroke: #4ec98a; }
+.modmap .mod.impl rect { stroke-dasharray: 14 10; }
+.modmap .mname { font: 800 40px var(--mono); fill: var(--ink); }
+.modmap .mpart { font: 500 30px var(--mono); fill: #c4cad4; }
+.modmap .edge { fill: none; stroke-width: 6; }
+.modmap .edge.ok { stroke: #4ec98a; }
+.modmap .edge.no { stroke: var(--hard); stroke-dasharray: 18 12; }
+.modmap .elabel { font: 700 28px var(--mono); }
+.modmap .elabel.ok { fill: #4ec98a; }
+.modmap .elabel.no { fill: #ff8a99; }
+.modmap .catch rect { fill: var(--hard); }
+.modmap .catch text { font: 800 28px var(--mono); fill: #fff; }
+.modmap g.rv, .loop-art g.rv { transform: none; }
+
+/* Paint in our own repos */
+.wild { display: grid; gap: 18px; }
+.wild-pair { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; align-items: start; }
+
+/* The test map: a ladder by how much runs, and three questions beside it */
+.testmap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 34px; align-items: start; }
+.ladder { display: grid; gap: 10px; }
+.ladder-head, .ladder-tags { margin: 0; font: 600 24px var(--mono); color: #c4cad4; }
+.ladder-head { color: var(--amber); text-transform: uppercase; letter-spacing: .08em; }
+.ladder-tags { margin-top: 6px; padding: 12px 18px; line-height: 1.45; background: rgb(13 15 18 / 90%); }
+.rung { display: grid; gap: 2px; padding: 14px 24px; background: rgb(13 15 18 / 94%); border-left: 8px solid var(--amber); }
+.rung b { font-size: 34px; line-height: 1.15; }
+.rung span { font: 500 24px var(--mono); color: #c4cad4; }
+.rung.w1 { width: 100%; }
+.rung.w2 { width: 88%; }
+.rung.w3 { width: 76%; }
+.rung.w4 { width: 64%; }
+.rung.deep { box-shadow: inset 0 0 0 3px var(--amber); background: color-mix(in srgb, var(--amber) 14%, rgb(13 15 18 / 94%)); }
+.testcols { display: grid; gap: 16px; }
+.testcols .group ul { grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+
+/* Trust boundaries: rings round the agent, lit from the inside out */
+.rings { display: grid; grid-template-columns: 640px 1fr; gap: 40px; align-items: center; }
+.ring-art { width: 640px; }
+.ring { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 34px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 14%); background: rgb(13 15 18 / 30%); transition: border-color .5s var(--ease), background .5s var(--ease); }
+.ring > .ring { width: 100%; }
+.ring.lit { border-color: var(--amber); background: rgb(13 15 18 / 55%); }
+.ring-label { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 17px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
+.ring.lit > .ring-label { color: #ffd27a; }
+.ring-art .core { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; font: 800 34px var(--mono); text-transform: uppercase; color: #fff; background: color-mix(in srgb, var(--hard) 60%, transparent); box-shadow: 0 0 40px var(--hard); }
+.ring-list { display: grid; gap: 10px; }
+.ring-row { display: grid; gap: 2px; padding: 10px 22px; background: rgb(13 15 18 / 92%); border-left: 6px solid var(--amber); }
+.ring-row b { font-size: 30px; line-height: 1.2; }
+.ring-row span { font-size: 24px; line-height: 1.3; color: #c4cad4; }
+
+/* Hooks along the agent's session, left to right */
+.timeline { margin: 20px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; counter-reset: hook; }
+.timeline li { position: relative; display: grid; align-content: start; gap: 8px; padding: 34px 16px 18px; background: rgb(13 15 18 / 92%); border-top: 6px solid var(--soft); counter-increment: hook; }
+.timeline li::before { content: counter(hook); position: absolute; top: -24px; left: 16px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font: 800 22px var(--mono); color: var(--paper); background: var(--soft-strong); }
+.timeline li:nth-child(3) { border-top-color: var(--hard); }
+.timeline li:nth-child(3)::before { background: var(--hard); color: #fff; }
+.timeline b { font-size: 28px; line-height: 1.15; }
+.timeline span { font-size: 24px; line-height: 1.3; color: #c4cad4; }
+
+/* Three ways to turn a check off */
+.diffs { display: grid; gap: 16px; }
+
+/* Meta-guardrails: five locks */
+.locks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: start; }
+.locks .group header::before { content: '■ '; color: var(--hard); }
+
+/* The loop that doesn't stop, and the breaker */
+.loopbox { display: grid; grid-template-columns: 820px 1fr; gap: 40px; align-items: start; }
+.loop-art { display: block; width: 100%; height: 520px; }
+.loop-art .track { fill: none; stroke: var(--amber); stroke-width: 6; stroke-dasharray: 22 16; animation: loop-run 1.4s linear infinite; }
+@keyframes loop-run { to { stroke-dashoffset: -38; } }
+.loop-art .lnode rect { fill: rgb(13 15 18 / 96%); stroke: var(--steel); stroke-width: 3; }
+.loop-art .lnode.hard rect { stroke: var(--hard); }
+.loop-art .lnode.soft rect { stroke: var(--soft); }
+.loop-art .lnode text { font: 700 27px var(--sans); fill: var(--ink); text-anchor: middle; }
+.loop-art .breaker rect { fill: var(--hard); }
+.loop-art .breaker text { font: 800 26px var(--mono); fill: #fff; text-anchor: middle; letter-spacing: .06em; }
+.loop-side { display: grid; gap: 18px; align-content: start; }
+.loop-side > .counters { grid-row: 2; grid-column: 1; }
+.ctag-line { margin: 0; font: 700 22px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #9aa3b2; }
+.counters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.counters > div { display: grid; gap: 2px; padding: 14px 20px; background: rgb(13 15 18 / 94%); border-top: 6px solid var(--steel); }
+.counters span { font: 600 22px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #c4cad4; }
+.counters b { font: 800 48px var(--mono); }
+.counters.hot > div { border-top-color: var(--hard); }
+.counters.hot b { color: #ff6b7d; }
+.counters.held > div { border-top-color: #4ec98a; }
+.counters.held b { color: #4ec98a; }
+
+/* The controls of bounded autonomy: a dashboard of four panels */
+.dash { display: grid; grid-template-columns: 1.2fr .9fr 1.1fr .9fr; gap: 20px; align-items: start; }
+.dash .group ul { gap: 8px; }
+
+/* The defence-in-depth map: seven layers, an authority across them, the eight failures on it */
+.ddmap { display: grid; grid-template-columns: 1fr 380px; gap: 18px; }
+.ddlayers { display: grid; gap: 6px; }
+.ddlayer { display: grid; grid-template-columns: 330px 1fr auto; align-items: center; gap: 16px; padding: 7px 18px; background: rgb(13 15 18 / 88%); border-left: 8px solid #3a404b; }
+.ddlayer b { font-size: 29px; line-height: 1.15; color: #9aa3b2; }
+.ddlayer > span { font-size: 24px; line-height: 1.25; color: #8b929c; }
+.ddlayer.lit { border-left-color: var(--amber); background: rgb(13 15 18 / 95%); }
+.ddlayer.lit b { color: var(--ink); }
+.ddlayer.lit > span { color: #c4cad4; }
+.ddauth { display: grid; align-content: start; gap: 12px; padding: 20px 22px; background: rgb(13 15 18 / 90%); border: 3px dashed #3a404b; }
+.ddauth.lit { border-color: var(--amber); }
+.ddauth b { font: 800 24px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #ffd27a; }
+.ddauth ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 26px; }
+.ddauth li::before { content: '· '; color: var(--amber); }
+.signs-on { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ddauth .signs-on { justify-content: flex-start; margin-top: 6px; }
+.fsign { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; font: 600 24px var(--sans); color: #fff; background: color-mix(in srgb, var(--hard) 26%, rgb(13 15 18)); border-radius: 30px; white-space: nowrap; }
+.fsign i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 800 20px var(--mono); font-style: normal; background: var(--hard); }
+
+/* The same map, small, top right of every sheet in the drive */
+.minimap { position: absolute; right: 72px; top: 58px; z-index: 2; display: grid; gap: 5px; padding: 6px; background: rgb(8 9 11 / 70%); }
+.minimap div { display: flex; gap: 5px; }
+.minimap i { display: block; width: 30px; height: 12px; background: rgb(255 255 255 / 14%); }
+.minimap i.lit { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+.minimap i.auth { width: auto; height: 6px; }
+
+/* Eight principles */
+.principles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; }
+.principles li { display: flex; align-items: center; gap: 22px; padding: 18px 26px; font-size: 38px; font-weight: 650; line-height: 1.2; background: rgb(13 15 18 / 92%); border-left: 8px solid var(--amber); }
+.principles li i { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font: 800 28px var(--mono); font-style: normal; color: var(--paper); background: var(--amber); }
+
+/* Fit pass after the first audit */
+.mission-pair { grid-template-columns: .8fr 1.2fr; }
+.props-pair .code pre { font-size: 25px; }
+.lanes { grid-template-columns: 1.9fr 1fr 1fr 1fr; }
+.lanes .group li { font-size: 24px; }
+.lanes .group:first-child ul { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.diffs .code pre { font-size: 26px; padding: 10px 0; }
+.diffs .code figcaption { padding: 6px 18px; }
+.rules.process.tight { font-size: 28px; }
+.rules.process.tight td { padding: 10px 18px; }
+.rules.process.tight td:first-child { width: 36%; }
+.code-pair.even.mission-pair { grid-template-columns: .8fr 1.2fr; }
+.code-pair.even.props-pair .code.mid pre { font-size: 24px; }
+.sheet[data-layout='full'] .scene:has(.diffs), .sheet[data-layout='full'] .scene:has(.ddmap) { gap: 20px; }
+.diffs { gap: 12px; }
+.ring-label { top: 4px; font-size: 20px; color: #6b7280; }
+.ring-row b { display: flex; align-items: center; gap: 14px; }
+.ring-row b i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 800 20px var(--mono); font-style: normal; color: var(--paper); background: var(--amber); }
+.sheet[data-kind='slide'] .small-note, .sheet[data-kind='slide'] .cite { align-self: start; padding: 10px 22px; background: rgb(13 15 18 / 88%); }
+.sheet[data-kind='slide'] .cite { padding: 6px 18px; }
+.loop-art { height: 500px; }
+.def { padding: 16px 28px; }
+.counters b { font-size: 40px; white-space: nowrap; }

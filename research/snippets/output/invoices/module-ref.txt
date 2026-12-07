@@ -1,0 +1,15 @@
+$ dotnet build src/Billing.Api
+  Determining projects to restore...
+  Restored src\Catalog.Contracts\Catalog.Contracts.csproj (in 300 ms).
+  Restored src\Billing.Api\Billing.Api.csproj (in 300 ms).
+  Restored src\Catalog\Catalog.csproj (in 300 ms).
+Directory.Build.targets(11,5): error : Module 'Billing' must not reference 'Catalog': use its Contracts [src\Billing.Api\Billing.Api.csproj]
+
+Build FAILED.
+
+Directory.Build.targets(11,5): error : Module 'Billing' must not reference 'Catalog': use its Contracts [src\Billing.Api\Billing.Api.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.78
+exit 1
