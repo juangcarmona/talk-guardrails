@@ -118,7 +118,7 @@ export function Deck() {
   // The opening road scene advances on its own once its scripted drive reaches the last frame.
   useEffect(() => {
     const advanceOpening = () => {
-      if (ref.current.index === 0) go(next(ref.current))
+      if (scenes[ref.current.index]?.id === 'title') go(next(ref.current))
     }
     addEventListener('road:scene-ended', advanceOpening)
     return () => removeEventListener('road:scene-ended', advanceOpening)

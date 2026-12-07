@@ -50,6 +50,15 @@ code, pre, kbd { font-family: var(--mono); }
   background-repeat: no-repeat;
 }
 .field { position: absolute; inset: 0; width: 100%; height: 100%; view-transition-name: field; }
+.sheet[data-layout='event-cover']::after, .sheet[data-layout='sponsors']::after { display: none; }
+.sheet[data-layout='event-cover'] .sheet-block, .sheet[data-layout='sponsors'] .sheet-block { display: none; }
+.sheet[data-layout='event-cover'] .scene, .sheet[data-layout='sponsors'] .scene { inset: 0; }
+.event-cover, .sponsors-art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+.event-cover-art, .sponsors-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+.event-cover-copy { position: absolute; left: 1000px; top: 280px; width: 900px; color: #fff; text-shadow: 0 3px 22px rgb(22 4 38 / 75%); }
+.event-cover-copy h1 { margin: 0; font-size: 136px; line-height: 1; letter-spacing: -.035em; font-weight: 850; }
+.event-cover-subtitle { margin: 22px 0 0; max-width: 900px; font-size: 40px; line-height: 1.12; font-weight: 650; }
+.event-cover-speakers { margin: 54px 0 0; font-size: 27px; font-weight: 550; }
 
 /* Chapter bar: the act's road marking along the top edge */
 .chapter-bar { position: absolute; left: 28px; right: 28px; top: 28px; height: 10px; background: var(--act); view-transition-name: chapter-bar; }
