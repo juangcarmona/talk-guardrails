@@ -24,7 +24,11 @@ export function Presenter() {
     if (action === 'blackout') setBlackout(on => { channel?.postMessage({ type: 'blackout', on: !on } satisfies Message); return !on })
     if (action === 'pause') channel?.postMessage({ type: 'pause' } satisfies Message)
   }, [])
-  useKeys(go, ref, extra)
+  // The talk starts on the title sheet, so the first key pressed here starts the clock, wherever it is.
+  const begin = useCallback(() => setStarted(s => s ?? Date.now()), [])
+  const goAndBegin = useCallback((p: typeof position) => { begin(); go(p) }, [begin, go])
+  const extraAndBegin = useCallback((action: string) => { begin(); extra(action) }, [begin, extra])
+  useKeys(goAndBegin, ref, extraAndBegin)
 
   useEffect(() => { channel?.postMessage({ type: 'hello' } satisfies Message) }, [])
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer) }, [])
@@ -44,7 +48,7 @@ export function Presenter() {
       <span className={`p-timer ${remaining < 300 ? 'warn' : ''}`}>{clock(elapsed)} <small>/ {TARGET_MINUTES}:00 · {clock(remaining)} left</small></span>
       <span className="p-clock">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
       <button type="button" onClick={() => setLang(lang === 'en' ? 'es' : 'en')}>{lang === 'en' ? 'ES' : 'EN'}</button>
-      <button type="button" onClick={() => setStarted(Date.now())}>Reset timer</button>
+      <button type="button" onClick={() => setStarted(Date.now())}>{started === null ? 'Start timer' : 'Reset timer'}</button>
     </header>
     <section className="p-current"><iframe title="Current" src={`${base}?embed&lang=${lang}${toHash(position)}`} /></section>
     <section className="p-next">

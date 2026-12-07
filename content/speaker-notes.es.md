@@ -71,7 +71,7 @@ Imaginad que pedimos el mismo cambio diez veces.
 
 ⏱ 0:40 · Clave: esto está medido · Límite: el efecto no es lineal; es una señal, no una ley · Sigue: dos ejes.
 Un estudio de este año lanzó 1.650 sesiones de Claude Code con una instrucción trivial en CLAUDE.md: anotar cada función. Cuantas más funciones escribe el agente en la sesión, menos la cumple: por cada una, las posibilidades bajan un 5,6 %. Técnicamente son odds. Los autores lo encontraron analizando a posteriori y no es lineal, así que lo tomo como señal.
-[click] Lo segundo es de Thinking Machines: el mismo prompt mil veces a Qwen3-235B con temperatura cero, 80 respuestas distintas. Coinciden hasta el token 102. La causa es el tamaño del lote en el servidor: la respuesta depende de con quién compartís la GPU.
+[click] Lo segundo es de Thinking Machines: el mismo prompt mil veces a Qwen3-235B con temperatura cero, 80 respuestas distintas. Coinciden hasta el token 102. La causa es el tamaño del lote en el servidor: la respuesta depende de con quién compartís la GPU. Y el matiz: con kernels invariantes al lote sacaron las 1.000 idénticas. Esto no dice que verificar con un modelo no sirva, ni que un modelo determinista cumpla las reglas.
 
 ## two-axes
 
@@ -206,7 +206,7 @@ Lo que no garantiza. Varios modelos pueden compartir puntos ciegos, y nombres di
 Lo blando no sobra: es lo que el agente lee antes de actuar.
 [click] Preferencias y criterio: nombres, estilo, cuándo parar y preguntar.
 [click] Las herramientas del repo: qué comando compila y cuál pasa los tests. Un estudio de ETH Zúrich de este año vio que los ficheros de contexto en general no mejoran el éxito y encarecen la inferencia más de un 20 %, así que lo que pongáis tiene que ganarse el sitio.
-[click] Y una prueba para cada regla: si no sabéis escribir el test, es una preferencia.
+[click] Y una prueba para cada regla: si no se puede formalizar del todo, no por eso deja de importar. Sigue necesitando verificación: una persona, una review con IA o checks parciales.
 
 ## kerb
 
@@ -454,7 +454,7 @@ Lo que no es una frontera.
 ⏱ 0:30 · Clave: una regla deny estrecha, no cierra.
 En Claude Code, reglas deny: comandos que el agente no puede ejecutar. En managed-settings.json, ni el agente ni el usuario pueden quitarlas.
 [click] git push --force origin main coincide y no se ejecuta.
-[click] El mismo push con -C punto en medio sí. La regla compara el texto, no lo que hace; git commit -n también se la salta. Lo dice la documentación: no es una frontera de seguridad. Esto estrecha; lo cierra el CI obligatorio. OWASP lo llama Excessive Agency.
+[click] El mismo push con -C punto en medio sí. La regla compara el texto, no lo que hace; git commit -n también se la salta. Lo dice la documentación: no es una frontera de seguridad. Esto estrecha, no es una frontera. La frontera depende de la operación: credenciales limitadas, reglas del repo que aplica el servidor, sandbox de ficheros y de red, o un intermediario de confianza. El CI obligatorio no para un push con otras credenciales ni una exfiltración. OWASP lo llama Excessive Agency.
 
 ## hooks
 
@@ -466,7 +466,7 @@ Los hooks son puntos de interceptación: al empezar la sesión, al enviar el pro
 ## agent-hook
 
 ⏱ 0:25
-Un PreToolUse de Claude Code: mira si el agente lanza los tests por una tubería sin pipefail. Si es así sale con código 2, el comando no se ejecuta y el agente lee el motivo. El código 2 es el convenio de Claude Code para bloquear; no lo generalicéis a otros agentes.
+Un PreToolUse de Claude Code: mira si el agente lanza los tests por una tubería sin pipefail. Si es así sale con código 2, el comando no se ejecuta y el agente lee el motivo. El código 2 es el convenio de Claude Code para bloquear; no lo generalicéis a otros agentes. Y es un ejemplo para enseñar: mira el texto, no prueba que pipefail esté activo ni cubre otros envoltorios. Lo robusto es que el ejecutor de confianza lance los tests, capture su código y lo ligue al candidato.
 
 ## agent-console
 
@@ -476,9 +476,9 @@ Salida real. Con una tubería, el código de salida es el de tail: el agente ve 
 
 ## stop-console
 
-⏱ 0:30 · Clave: no le dejamos decir «hecho» con tests en rojo.
+⏱ 0:30 · Clave: terminar no es aceptar.
 Un hook Stop: corre cuando el agente va a dar el trabajo por acabado. Lanza dotnet test; si falla sale con 2 y el agente sigue trabajando. Salida real con los tests en rojo del proyecto de ejemplo.
-[click] Y la línea importante: si ya está trabajando por culpa de este hook, Claude Code se lo dice con stop_hook_active. Sin mirarlo, un test que no puede pasar deja al agente en bucle. Este bucle es el primer aviso de lo que viene en dos hojas.
+[click] Y la línea importante: si ya está trabajando por culpa de este hook, Claude Code se lo dice con stop_hook_active. Sin mirarlo, un test que no puede pasar deja al agente en bucle. Así que a la segunda le deja parar, aunque siga en rojo. El agente puede terminar sin éxito; lo que no puede es que se acepte la entrega, porque eso lo decide CI lanzando los tests. Este bucle es el primer aviso de lo que viene en dos hojas.
 
 ## safe-outputs
 

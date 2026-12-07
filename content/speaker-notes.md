@@ -71,7 +71,7 @@ Imagine we ask for the same change ten times.
 
 ⏱ 0:40 · Key: this has been measured · Limit: the effect isn't linear; it's a signal, not a law · Next: two axes.
 A study this year ran 1,650 Claude Code sessions with a trivial instruction in CLAUDE.md: annotate every function. The more functions the agent writes in the session, the less it complies: for each one, the chances drop 5.6%. Technically they're odds. The authors found it in post-hoc analysis and it isn't linear, so I take it as a signal.
-[click] The second is from Thinking Machines: the same prompt a thousand times to Qwen3-235B at temperature zero, 80 different answers. They agree up to token 102. The cause is the batch size on the server: the answer depends on who you share the GPU with.
+[click] The second is from Thinking Machines: the same prompt a thousand times to Qwen3-235B at temperature zero, 80 different answers. They agree up to token 102. The cause is the batch size on the server: the answer depends on who you share the GPU with. And the nuance: with batch-invariant kernels they got all 1,000 identical. This doesn't say model-based checking is useless, or that a deterministic model follows the rules.
 
 ## two-axes
 
@@ -206,7 +206,7 @@ What it doesn't guarantee. Several models can share blind spots, and different n
 Soft isn't wasted: it's what the agent reads before acting.
 [click] Preferences and judgement: names, style, when to stop and ask.
 [click] The repo's tooling: which command builds and which runs the tests. An ETH Zurich study this year found context files generally don't improve success and raise inference cost by more than 20%, so whatever you put there has to earn its place.
-[click] And a test for each rule: if you can't write the test, it's a preference.
+[click] And a test for each rule: if it can't be fully formalised, that doesn't make it matter less. It still needs checking: a person, an AI review or partial checks.
 
 ## kerb
 
@@ -454,7 +454,7 @@ What isn't a boundary.
 ⏱ 0:30 · Key: a deny rule narrows; it doesn't close.
 In Claude Code, deny rules: commands the agent can't run. In managed-settings.json, neither the agent nor the user can remove them.
 [click] git push --force origin main matches and doesn't run.
-[click] The same push with -C dot in the middle does. The rule compares the text, not what it does; git commit -n gets past it too. The documentation says so: it isn't a security boundary. This narrows; required CI closes it. OWASP calls it Excessive Agency.
+[click] The same push with -C dot in the middle does. The rule compares the text, not what it does; git commit -n gets past it too. The documentation says so: it isn't a security boundary. This narrows; it isn't a boundary. The boundary depends on the operation: restricted credentials, repo rules enforced by the server, a file and network sandbox, or a trusted broker. Required CI doesn't stop a push with other credentials or an exfiltration. OWASP calls it Excessive Agency.
 
 ## hooks
 
@@ -466,7 +466,7 @@ Hooks are interception points: at session start, on prompt submit, before and af
 ## agent-hook
 
 ⏱ 0:25
-A Claude Code PreToolUse: it checks whether the agent runs the tests through a pipe without pipefail. If so it exits with code 2, the command doesn't run and the agent reads the reason. Code 2 is Claude Code's convention for blocking; don't generalise it to other agents.
+A Claude Code PreToolUse: it checks whether the agent runs the tests through a pipe without pipefail. If so it exits with code 2, the command doesn't run and the agent reads the reason. Code 2 is Claude Code's convention for blocking; don't generalise it to other agents. And it's a teaching example: it reads the text, doesn't prove pipefail is on and doesn't cover other wrappers. The robust version is a trusted executor that runs the tests, captures the exit code and binds it to the candidate.
 
 ## agent-console
 
@@ -476,9 +476,9 @@ Real output. With a pipe, the exit code is tail's: the agent sees zero and says 
 
 ## stop-console
 
-⏱ 0:30 · Key: we don't let it say "done" with failing tests.
+⏱ 0:30 · Key: finishing isn't accepting.
 A Stop hook: it runs when the agent is about to call the work finished. It runs dotnet test; if it fails it exits with 2 and the agent keeps working. Real output with the sample project's failing tests.
-[click] And the important line: if it's already working because of this hook, Claude Code tells it with stop_hook_active. Without checking that, a test that can't pass leaves the agent in a loop. That loop is the first hint of what's coming in two sheets.
+[click] And the important line: if it's already working because of this hook, Claude Code tells it with stop_hook_active. Without checking that, a test that can't pass leaves the agent in a loop. So the second time round it lets it stop, even if still red. The agent can finish without success; what it can't do is get the delivery accepted, because CI decides that by running the tests. That loop is the first hint of what's coming in two sheets.
 
 ## safe-outputs
 

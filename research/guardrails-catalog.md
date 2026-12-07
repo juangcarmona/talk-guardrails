@@ -101,7 +101,7 @@ The agent writes a public, unsealed handler. It compiles, the build is green, an
 - None of these documents guarantees the agent will read, interpret or obey every instruction.
 - A rule written in Markdown is not a compiler rule. A very visible sign is still a sign.
 - Compliance with context-file instructions has been measured to degrade as a session grows (1,650 Claude Code sessions; odds of compliance fell about 5.6% per function written; post-hoc, non-linear). Context files in general have also been measured not to improve task success and to raise inference cost by more than 20% (ETH Zurich, 2026). What you put there has to earn its place.
-- Good uses of paint: preferences and judgement (names, style, when to stop and ask), and the repo's tooling (which command builds, which runs the tests). Test for each rule: if you can't write the check, it's a preference.
+- Good uses of paint: preferences and judgement (names, style, when to stop and ask), and the repo's tooling (which command builds, which runs the tests). A requirement that can't be fully formalised still needs a verification mechanism: human judgement, probabilistic evaluation, partial executable checks or a mix.
 
 ## 2. Product and specifications
 
@@ -190,7 +190,7 @@ This can control cost while keeping stronger reasoning for difficult decisions. 
 - Reported confidence is not necessarily calibrated.
 - Scoring can encourage optimising the score instead of the real objective.
 - A model can miss defects outside its supplied context.
-- The same prompt at temperature zero is not reproducible in general: Thinking Machines sent one prompt 1,000 times to Qwen3-235B and got 80 distinct completions, caused by server batch size.
+- The same prompt at temperature zero is not reproducible in general: Thinking Machines sent one prompt 1,000 times to Qwen3-235B and got 80 distinct completions, caused by server batch size; with batch-invariant kernels all 1,000 were identical. Neither result says model-based checking is useless or that deterministic inference follows instructions.
 
 Use probabilistic evaluators for questions requiring judgement. Use executable predicates for properties that can be formalised.
 
@@ -488,7 +488,7 @@ A coding agent can read private code, run shell commands, install packages, modi
 | Secret brokerage | A trusted service mediates privileged operations. |
 | Input provenance | Identify the origin and trust level of instructions. |
 
-**Example: Claude Code deny rules.** In `managed-settings.json`, `permissions.deny` lists commands neither the agent nor the user can re-enable. `git push --force origin main` matches and is refused; `git -C . push --force origin main` doesn't match, and `git commit -n` skips hooks. The rule compares text, not effect, and the documentation says it isn't a security boundary. It narrows; required CI closes. (OWASP: Excessive Agency.)
+**Example: Claude Code deny rules.** In `managed-settings.json`, `permissions.deny` lists commands neither the agent nor the user can re-enable. `git push --force origin main` matches and is refused; `git -C . push --force origin main` doesn't match, and `git commit -n` skips hooks. The rule compares text, not effect, and the documentation says it isn't a security boundary. It narrows. The boundary depends on the operation: restricted credentials, server-side repository rules, filesystem and network isolation, trusted mediation. Required CI doesn't stop a push with other credentials, credential access or exfiltration. (OWASP: Excessive Agency.)
 
 **Limitations**
 
@@ -516,8 +516,8 @@ A hook can run a deterministic script, consult a probabilistic evaluator, record
 
 **Examples with real output**
 
-- *PreToolUse, no piped verdicts.* Blocks `dotnet test | tail` without `pipefail`, because the exit code would be `tail`'s and the agent would read a pass. Exits with code 2, Claude Code's convention for a blocking hook; don't generalise it.
-- *Stop hook.* Runs `dotnet test` when the agent is about to finish; on failure exits 2 and the agent keeps working. It must check `stop_hook_active`, or a test that can't pass loops forever.
+- *PreToolUse, no piped verdicts.* Blocks `dotnet test | tail` without `pipefail`, because the exit code would be `tail`'s and the agent would read a pass. Exits with code 2, Claude Code's convention for a blocking hook; don't generalise it. A teaching example of interception and fast feedback, not an integrity boundary: it matches text, doesn't prove `pipefail` is on and misses other wrappers. The robust version is a trusted executor that runs the verification itself, captures the exit status and binds it to the candidate.
+- *Stop hook.* Runs `dotnet test` when the agent is about to finish; on failure exits 2 and the agent keeps working. It must check `stop_hook_active`, or a test that can't pass loops forever, so the second time it lets the agent stop even with red tests. Termination isn't acceptance: the agent can finish unsuccessfully, but the delivery is accepted only by verification it doesn't control.
 
 **Trusted action execution (mediation)**
 
@@ -821,7 +821,7 @@ The goal isn't maximum restriction. It's useful, reliable autonomy within accept
 - SLSA: https://slsa.dev/
 - Microsoft, .NET code analysis: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview
 - Microsoft, .NET documentation: https://learn.microsoft.com/dotnet/
-- AWS Security (2026): the distinction between deterministic, non-deterministic and human controls for AI coding agents. No URL or quotation is given here because none is held in this repository.
+- AWS Security Blog (2026), *Balancing speed and safety: A control framework for AI coding agents*: https://aws.amazon.com/blogs/security/balancing-speed-and-safety-a-control-framework-for-ai-coding-agents/ (deterministic, non-deterministic and human controls).
 - D. McMillan, *Instruction Adherence in Coding Agent Configuration Files*, arXiv 2605.10039 (2026): https://arxiv.org/abs/2605.10039
 - Horace He and Thinking Machines, *Defeating Nondeterminism in LLM Inference* (2025): https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/
 - Gloaguen et al., *Evaluating AGENTS.md…*, arXiv 2602.11988 (2026): https://arxiv.org/abs/2602.11988

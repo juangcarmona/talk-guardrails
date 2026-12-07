@@ -276,7 +276,7 @@ export const scenes: Scene[] = [
           <p className="exp">{t('The same prompt, 1,000 times, to Qwen3-235B at temperature 0.', 'El mismo prompt, 1.000 veces, a Qwen3-235B con temperatura 0.')}</p>
           <i className="tag">{t('What came out', 'Qué salió')}</i>
           <b>80</b>
-          <p>{t('different answers. All 1,000 match up to token 102.', 'respuestas distintas. Las 1.000 coinciden hasta el token 102.')}</p>
+          <p>{t('different answers. With batch-invariant kernels, 1,000 identical.', 'respuestas distintas. Con kernels invariantes al lote, 1.000 idénticas.')}</p>
           <Cite>Thinking Machines, 2025</Cite>
         </At>
       </div>
@@ -298,7 +298,7 @@ export const scenes: Scene[] = [
         <At at={4} className="cell odd"><b>{t('Mandatory gate on an AI evaluator', 'Gate obligatorio sobre un evaluador IA')}</b></At>
       </div>
       <At at={5}><p className="lead amber">{t('Deterministic or not: how we decide. Soft or hard: what happens when the answer is no.', 'Determinista o no: cómo decidimos. Blando o duro: qué pasa cuando la respuesta es no.')}</p></At>
-      <Cite>{t('Human approval is a third way to decide, advisory or mandatory · Böckeler, 2026 · AWS Security, 2026', 'La aprobación humana es una tercera forma de decidir, consultiva u obligatoria · Böckeler, 2026 · AWS Security, 2026')}</Cite>
+      <Cite>{t('Human approval is a third way to decide, advisory or mandatory · Böckeler, 2026 · AWS Security Blog, 2026', 'La aprobación humana es una tercera forma de decidir, consultiva u obligatoria · Böckeler, 2026 · AWS Security Blog, 2026')}</Cite>
     </>,
   },
   inventory('axes-lessons', 1, ['What follows from the two axes', 'Lo que sale de los dos ejes'], 'amber', [
@@ -520,7 +520,7 @@ export const scenes: Scene[] = [
       <List kind="soft" items={[
         [t('Preferences and judgement', 'Preferencias y criterio'), t('Naming, style, when to stop and ask.', 'Nombres, estilo, cuándo parar y preguntar.')],
         [t('The repo’s own tools', 'Las herramientas del repo'), t('Which command builds, which one runs the tests.', 'Qué comando compila y cuál pasa los tests.')],
-        [t('The test for every rule', 'La prueba para cada regla'), t('If you can’t write the test, it’s a preference.', 'Si no sabes escribir el test, es una preferencia.')],
+        [t('The test for every rule', 'La prueba para cada regla'), t('If it can’t be fully formalised, it still needs checking: a person, an AI review, partial checks.', 'Si no se puede formalizar del todo, sigue necesitando verificación: una persona, una review con IA, checks parciales.')],
       ]} />
     </>,
   },
@@ -531,7 +531,7 @@ export const scenes: Scene[] = [
     shot: () => ({ form: 'stonesScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('The compiler doesn’t need persuading', 'Al compilador no hay que convencerlo')]]} />,
   },
-  inventory('inv-compiler-1', 3, ['Language and compiler · 1/2', 'Lenguaje y compilador · 1/2'], 'hard', [
+  inventory('inv-compiler-1', 3, ['Language and compiler · 1/2', 'Lenguaje y compilador · 1/2'], 'amber', [
     ['Compiler errors', 'Errores de compilación', 'The C# compiler.', 'El compilador de C#.'],
     ['Static typing', 'Tipado estático', 'Explicit types and contracts.', 'Tipos y contratos explícitos.'],
     ['Nullable reference types', '', 'Nullable analysis.', 'Análisis de nulabilidad.', true],
@@ -540,8 +540,8 @@ export const scenes: Scene[] = [
     ['Custom analyzers', 'Analizadores propios', 'Roslyn DiagnosticAnalyzer', '', true],
     ['Semantic analysis', 'Análisis semántico', 'Roslyn symbols and semantic models.', 'Símbolos y modelo semántico de Roslyn.'],
     ['Code style', 'Estilo de código', '.editorconfig', ''],
-  ]),
-  inventory('inv-compiler-2', 3, ['Language and compiler · 2/2', 'Lenguaje y compilador · 2/2'], 'hard', [
+  ], { head: ['None of these is hard by itself: it is when its failure blocks something.', 'Ninguno es duro por sí mismo: lo es cuando su fallo bloquea algo.'] }),
+  inventory('inv-compiler-2', 3, ['Language and compiler · 2/2', 'Lenguaje y compilador · 2/2'], 'amber', [
     ['Formatting verification', 'Formato verificado', 'dotnet format', ''],
     ['Naming rules', 'Reglas de nombres', 'Configured naming diagnostics.', 'Diagnósticos de nombres configurados.'],
     ['Forbidden APIs', 'APIs prohibidas', 'Banned API analyzers or custom rules.', 'BannedApiAnalyzers o reglas propias.', true],
@@ -616,7 +616,7 @@ export const scenes: Scene[] = [
     shot: () => ({ form: 'logsScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('Architecture as code', 'Arquitectura como código')]]} />,
   },
-  inventory('inv-arch-1', 3, ['Architecture as code · 1/2', 'Arquitectura como código · 1/2'], 'hard', [
+  inventory('inv-arch-1', 3, ['Architecture as code · 1/2', 'Arquitectura como código · 1/2'], 'amber', [
     ['Assembly boundaries', 'Límites de ensamblado', 'Domain, Application, Infrastructure.', ''],
     ['Dependency direction', 'Dirección de dependencias', 'Domain doesn’t reference Infrastructure.', 'Domain no referencia Infrastructure.'],
     ['Module isolation', 'Aislamiento de módulos', 'Billing can’t reference Catalog’s implementation.', 'Billing no referencia la implementación de Catalog.', true],
@@ -626,7 +626,7 @@ export const scenes: Scene[] = [
     ['Semantic architecture rules', 'Reglas semánticas', 'Custom Roslyn analyzers.', 'Analizadores Roslyn propios.', true],
     ['Forbidden dependencies', 'Dependencias prohibidas', 'Domain doesn’t depend on ASP.NET Core.', 'Domain no depende de ASP.NET Core.'],
   ]),
-  inventory('inv-arch-2', 3, ['Architecture as code · 2/2', 'Arquitectura como código · 2/2'], 'hard', [
+  inventory('inv-arch-2', 3, ['Architecture as code · 2/2', 'Arquitectura como código · 2/2'], 'amber', [
     ['Dependency cycles', 'Ciclos de dependencias', 'Reject cycles between modules.', 'Rechazar ciclos entre módulos.'],
     ['Layering rules', 'Reglas de capas', 'No direct access to persistence.', 'Nada de acceso directo a persistencia.'],
     ['Public contracts', 'Contratos públicos', 'Expose only the integration contracts you mean.', 'Exponer solo los contratos de integración que toca.'],
@@ -728,7 +728,7 @@ export const scenes: Scene[] = [
     shot: () => ({ form: 'barrierScene', traffic: [{ at: 1, outcome: 'scrape' }], end: 'pass' }),
     content: t => <Caption lines={[['hard', t('Tests: steel', 'Tests: la barrera metálica')]]} />,
   },
-  inventory('inv-tests-behaviour', 3, ['Tests · behaviour', 'Tests · comportamiento'], 'hard', [
+  inventory('inv-tests-behaviour', 3, ['Tests · behaviour', 'Tests · comportamiento'], 'amber', [
     ['Unit', 'Unitarios', 'xUnit, NUnit, MSTest', ''],
     ['Integration', 'Integración', 'Testcontainers for .NET', ''],
     ['Functional', 'Funcionales', 'WebApplicationFactory', ''],
@@ -740,8 +740,8 @@ export const scenes: Scene[] = [
     ['Contract', 'Contrato', 'PactNet', ''],
     ['Snapshot', '', 'Verify', ''],
     ['Golden master', '', 'Compare against an approved baseline.', 'Comparar con un comportamiento aprobado.'],
-  ]),
-  inventory('inv-tests-explore', 3, ['Tests · exploration and effectiveness', 'Tests · exploración y eficacia'], 'hard', [
+  ], { head: ['None of these is hard by itself: it is when its failure blocks something.', 'Ninguno es duro por sí mismo: lo es cuando su fallo bloquea algo.'] }),
+  inventory('inv-tests-explore', 3, ['Tests · exploration and effectiveness', 'Tests · exploración y eficacia'], 'amber', [
     ['Property-based', 'Basados en propiedades', 'FsCheck', '', true],
     ['Mutation testing', 'Tests de mutación', 'Stryker.NET', '', true],
     ['Fuzzing', '', 'SharpFuzz', '', true],
@@ -750,7 +750,7 @@ export const scenes: Scene[] = [
     ['Changed-code coverage', 'Cobertura del código cambiado', 'Only what was touched.', 'Solo lo que se ha tocado.'],
     ['Formal verification', 'Verificación formal', 'Z3, TLA+ where it applies.', 'Z3, TLA+ donde aplique.', true],
   ]),
-  inventory('inv-tests-ops', 3, ['Tests · operational properties', 'Tests · propiedades operativas'], 'hard', [
+  inventory('inv-tests-ops', 3, ['Tests · operational properties', 'Tests · propiedades operativas'], 'amber', [
     ['Performance regression', 'Regresión de rendimiento', 'BenchmarkDotNet', ''],
     ['Load', 'Carga', 'NBomber, k6', ''],
     ['Accessibility', 'Accesibilidad', 'axe-core', ''],
@@ -845,7 +845,7 @@ export const scenes: Scene[] = [
       </At>
     </>,
   },
-  inventory('inv-security-1', 3, ['Security and supply chain · 1/2', 'Seguridad y cadena de suministro · 1/2'], 'hard', [
+  inventory('inv-security-1', 3, ['Security and supply chain · 1/2', 'Seguridad y cadena de suministro · 1/2'], 'amber', [
     ['SAST', '', 'CodeQL, Semgrep, SonarQube', ''],
     ['SCA', '', 'NuGet Audit, Dependabot, Trivy', '', true],
     ['DAST', '', 'OWASP ZAP', ''],
@@ -857,8 +857,8 @@ export const scenes: Scene[] = [
     ['Dependency pinning', 'Versiones fijadas', 'Directory.Packages.props', ''],
     ['Locked restore', 'Restore bloqueado', 'packages.lock.json', '', true],
     ['SDK pinning', 'SDK fijado', 'global.json', ''],
-  ]),
-  inventory('inv-security-2', 3, ['Security and supply chain · 2/2', 'Seguridad y cadena de suministro · 2/2'], 'hard', [
+  ], { head: ['None of these is hard by itself: it is when its failure blocks something.', 'Ninguno es duro por sí mismo: lo es cuando su fallo bloquea algo.'] }),
+  inventory('inv-security-2', 3, ['Security and supply chain · 2/2', 'Seguridad y cadena de suministro · 2/2'], 'amber', [
     ['License compliance', 'Licencias', 'Reject forbidden licences.', 'Rechazar licencias prohibidas.'],
     ['SBOM', '', 'CycloneDX, Syft', ''],
     ['Artifact signing', 'Firma de artefactos', 'Sigstore, Cosign', ''],
@@ -921,7 +921,7 @@ export const scenes: Scene[] = [
       <p className="lead amber">{t('Skipped with', 'Se salta con')} <code>git commit --no-verify</code></p>
     </>,
   },
-  inventory('inv-delivery-1', 4, ['Git and delivery · 1/2', 'Git y entrega · 1/2'], 'hard', [
+  inventory('inv-delivery-1', 4, ['Git and delivery · 1/2', 'Git y entrega · 1/2'], 'amber', [
     ['Git hooks', '', 'Check local operations.', 'Validar operaciones en local.'],
     ['Commit conventions', 'Convenciones de commit', 'commitlint or similar.', 'commitlint o equivalente.'],
     ['Branch protection', 'Rama protegida', 'No direct pushes to main.', 'Nada de push directo a main.'],
@@ -934,8 +934,8 @@ export const scenes: Scene[] = [
     ['Stale approval dismissal', 'Aprobaciones caducadas', 'Old reviews stop counting.', 'Las reviews viejas dejan de contar.'],
     ['Signed commits', 'Commits firmados', 'Verifiable signatures.', 'Firmas verificables.'],
     ['Diff size limits', 'Límite de tamaño del diff', 'Escalate oversized changes.', 'Escalar cambios demasiado grandes.'],
-  ]),
-  inventory('inv-delivery-2', 4, ['Git and delivery · 2/2', 'Git y entrega · 2/2'], 'hard', [
+  ], { head: ['None of these is hard by itself: it is when its failure blocks something.', 'Ninguno es duro por sí mismo: lo es cuando su fallo bloquea algo.'] }),
+  inventory('inv-delivery-2', 4, ['Git and delivery · 2/2', 'Git y entrega · 2/2'], 'amber', [
     ['Path restrictions', 'Rutas restringidas', 'Protected surfaces need authorisation.', 'Superficies protegidas, con autorización.'],
     ['Issue traceability', 'Trazabilidad', 'Linked work item or requirement.', 'Trabajo o requisito asociado.'],
     ['Protected workflows', 'Workflows protegidos', 'Nobody tampers with verification.', 'Nadie manipula la verificación.', true],
@@ -985,7 +985,7 @@ export const scenes: Scene[] = [
       <At at={2}><p className="lead amber">{t('The instruction guides. Removing the capability prevents the operation.', 'La instrucción guía. Quitar la capacidad impide la operación.')}</p></At>
     </>,
   },
-  inventory('inv-identity-1', 4, ['Identity, permissions and isolation · 1/2', 'Identidad, permisos y aislamiento · 1/2'], 'hard', [
+  inventory('inv-identity-1', 4, ['Identity, permissions and isolation · 1/2', 'Identidad, permisos y aislamiento · 1/2'], 'amber', [
     ['Least privilege', 'Mínimo privilegio', 'A GitHub App with narrow permissions.', 'Una GitHub App con permisos estrechos.'],
     ['Read-only mode', 'Solo lectura', 'The reviewer can’t edit code.', 'El revisor no puede editar código.'],
     ['Filesystem sandbox', '', 'Writes only to the authorised workspace.', 'Escribir solo en el workspace autorizado.'],
@@ -997,7 +997,7 @@ export const scenes: Scene[] = [
     ['MCP authorisation', 'Autorización MCP', 'Specific tools and capabilities.', 'Herramientas y capacidades concretas.'],
     ['Parameter validation', 'Validación de parámetros', 'Tool arguments against a schema.', 'Argumentos contra un esquema.'],
   ]),
-  inventory('inv-identity-2', 4, ['Identity, permissions and isolation · 2/2', 'Identidad, permisos y aislamiento · 2/2'], 'hard', [
+  inventory('inv-identity-2', 4, ['Identity, permissions and isolation · 2/2', 'Identidad, permisos y aislamiento · 2/2'], 'amber', [
     ['Short-lived credentials', 'Credenciales efímeras', 'Temporary tokens through OIDC.', 'Tokens temporales con OIDC.'],
     ['Credential isolation', 'Credenciales aisladas', 'Production secrets outside the agent process.', 'Secretos de producción fuera del proceso del agente.'],
     ['Environment separation', 'Entornos separados', 'Development, verification, deployment.', 'Desarrollo, verificación y despliegue.'],
@@ -1039,7 +1039,7 @@ export const scenes: Scene[] = [
       </At>
       <At at={2}>
         <Code lang="console" file={t('IT RUNS · the same push, other text', 'SE EJECUTA · el mismo push, otro texto')} className="slips" lines={['$ git [[-C .]] push --force origin main']} />
-        <p className="small-note">{t('The rule compares the command’s text, not what it does. It narrows; required CI closes.', 'La regla compara el texto del comando, no lo que hace. Esto estrecha; lo cierra el CI obligatorio.')}</p>
+        <p className="small-note">{t('The rule compares the command’s text, not what it does. It narrows. The boundary is elsewhere: restricted credentials, server-side repo rules, file and network sandbox.', 'La regla compara el texto del comando, no lo que hace. Esto estrecha. La frontera está en otro sitio: credenciales limitadas, reglas del repo en el servidor, sandbox de ficheros y red.')}</p>
       </At>
       <Cite>{t('Claude Code docs, permissions · OWASP LLM06:2025 Excessive Agency', 'Documentación de Claude Code, permissions · OWASP LLM06:2025 Excessive Agency')}</Cite>
     </>,
@@ -1090,7 +1090,7 @@ export const scenes: Scene[] = [
         'The exit code comes from tail, not from the tests. Use set -o pipefail.',
         'exit 2',
       ]} />
-      <p className="small-note">{t('The agent reads this message and tries again.', 'El agente lee este mensaje y reintenta.')}</p>
+      <p className="small-note">{t('The agent reads this message and tries again. A teaching example: it reads the command’s text and doesn’t prove pipefail is on.', 'El agente lee este mensaje y reintenta. Es un ejemplo para enseñar: mira el texto del comando y no prueba que pipefail esté activo.')}</p>
       <At at={1}>
         <Code lang="console" file={t('ALLOWED', 'PERMITIDO')} className="allowed" note={real(t)} lines={[
           '# the agent tries: set -o pipefail && dotnet test | tail -5',
@@ -1100,9 +1100,9 @@ export const scenes: Scene[] = [
     </>,
   },
   {
-    id: 'stop-console', act: 4, kind: 'slide', title: ['A Stop hook: it can’t finish with failing tests', 'Un hook Stop: con tests en rojo no termina'], steps: 1, layout: 'full',
+    id: 'stop-console', act: 4, kind: 'slide', title: ['A Stop hook: finishing isn’t accepting', 'Un hook Stop: terminar no es aceptar'], steps: 1, layout: 'full',
     content: t => <>
-      <h2>{t('A Stop hook: it can’t finish with failing tests', 'Un hook Stop: con tests en rojo no termina')}</h2>
+      <h2>{t('A Stop hook: finishing isn’t accepting', 'Un hook Stop: terminar no es aceptar')}</h2>
       <Code lang="console" file={t('BLOCKED · the agent keeps working', 'BLOQUEADO · el agente sigue trabajando')} className="blocked" note={real(t)} mark={[2]} lines={[
         '$ echo \'{"stop_hook_active":false}\' | node tests-before-done.mjs',
         'dotnet test is failing. Fix it before you finish.',
@@ -1113,7 +1113,7 @@ export const scenes: Scene[] = [
           '$ echo \'{"stop_hook_active":true}\' | node tests-before-done.mjs',
           'exit 0',
         ]} />
-        <p className="small-note">{t('Without that line, a test that can’t pass keeps the agent in a loop.', 'Sin esa línea, un test que no puede pasar deja al agente en bucle.')}</p>
+        <p className="small-note">{t('Without that line, a test that can’t pass keeps the agent in a loop. So the agent can stop with red tests; what it can’t do is get the change accepted, because CI runs the tests itself.', 'Sin esa línea, un test que no puede pasar deja al agente en bucle. Así que el agente puede terminar en rojo; lo que no puede es que se acepte el cambio, porque CI lanza los tests por su cuenta.')}</p>
       </At>
     </>,
   },
@@ -1134,7 +1134,7 @@ export const scenes: Scene[] = [
       <At at={3}><p className="lead amber">{t('Valid JSON is not an authorised operation. You need the schema and the authorisation.', 'Un JSON válido no es una operación autorizada. Hace falta el esquema y la autorización.')}</p></At>
     </>,
   },
-  inventory('inv-autonomy-1', 4, ['Bounded autonomy · 1/2', 'Autonomía acotada · 1/2'], 'hard', [
+  inventory('inv-autonomy-1', 4, ['Bounded autonomy · 1/2', 'Autonomía acotada · 1/2'], 'amber', [
     ['Maximum iterations', 'Máximo de iteraciones', 'Stop after N cycles.', 'Parar tras N ciclos.'],
     ['Retry limits', 'Límite de reintentos', 'No endless retries.', 'Nada de reintentar sin fin.'],
     ['Correction budgets', 'Presupuesto de correcciones', 'Bounded review-and-repair rounds.', 'Rondas de revisión y arreglo, acotadas.', true],
@@ -1147,7 +1147,7 @@ export const scenes: Scene[] = [
     ['Circuit breakers', '', 'Stop after repeated failures.', 'Parar tras fallos repetidos.'],
     ['Loop detection', 'Detección de bucles', 'Repeated actions or errors.', 'Acciones o errores repetidos.'],
   ]),
-  inventory('inv-autonomy-2', 4, ['Bounded autonomy · 2/2', 'Autonomía acotada · 2/2'], 'hard', [
+  inventory('inv-autonomy-2', 4, ['Bounded autonomy · 2/2', 'Autonomía acotada · 2/2'], 'amber', [
     ['No-progress detection', 'Sin progreso', 'Work that doesn’t improve the result.', 'Trabajo que no mejora el resultado.'],
     ['Idempotency', 'Idempotencia', 'No repeated side effects.', 'Sin efectos secundarios repetidos.', true],
     ['Deduplication', 'Deduplicación', 'No duplicate issues, tasks or PRs.', 'Ni issues, ni tareas, ni PRs duplicados.', true],
@@ -1241,7 +1241,7 @@ export const scenes: Scene[] = [
       </div>
     </>,
   },
-  inventory('inv-meta-1', 5, ['Meta-guardrails · 1/2', 'Meta-guardarraíles · 1/2'], 'hard', [
+  inventory('inv-meta-1', 5, ['Meta-guardrails · 1/2', 'Meta-guardarraíles · 1/2'], 'amber', [
     ['Immutable verification policy', 'Política de verificación inmutable', 'Stops: the candidate redefining its own criteria.', 'Evita: que el candidato redefina sus criterios.'],
     ['Protected tests', 'Tests protegidos', 'Stops: assertions removed or weakened.', 'Evita: asserts quitados o debilitados.', true],
     ['Protected analyzer config', 'Config de analizadores protegida', 'Stops: architecture rules switched off.', 'Evita: reglas de arquitectura apagadas.'],
@@ -1254,7 +1254,7 @@ export const scenes: Scene[] = [
     ['Analyzer activation checks', 'Analizadores activos', 'Stops: a project silently missing them.', 'Evita: un proyecto que los omite en silencio.'],
     ['Required check availability', 'Checks presentes', 'Stops: missing evidence read as success.', 'Evita: confundir evidencia ausente con éxito.'],
   ]),
-  inventory('inv-meta-2', 5, ['Meta-guardrails · 2/2', 'Meta-guardarraíles · 2/2'], 'hard', [
+  inventory('inv-meta-2', 5, ['Meta-guardrails · 2/2', 'Meta-guardarraíles · 2/2'], 'amber', [
     ['Evidence integrity', 'Integridad de la evidencia', 'Stops: results altered afterwards.', 'Evita: resultados alterados después.'],
     ['Evidence freshness', 'Evidencia fresca', 'Stops: old results for new code.', 'Evita: resultados viejos para código nuevo.'],
     ['Commit binding', 'Ligada al commit', 'Stops: evidence from another revision.', 'Evita: evidencia de otra revisión.'],
@@ -1440,7 +1440,7 @@ export const scenes: Scene[] = [
         <li><b>OWASP</b> · GenAI Security Project, LLM06 Excessive Agency <code>genai.owasp.org</code> · AI Agent Security Cheat Sheet <code>cheatsheetseries.owasp.org</code></li>
         <li><b>NIST</b> · SSDF <code>csrc.nist.gov/Projects/ssdf</code> · <b>SLSA</b> <code>slsa.dev</code></li>
         <li><b>Microsoft</b> · .NET code analysis <code>learn.microsoft.com/dotnet/fundamentals/code-analysis</code></li>
-        <li><b>AWS Security</b>, 2026 · {t('deterministic, non-deterministic and human controls for AI coding agents', 'controles deterministas, no deterministas y humanos para agentes de código')}</li>
+        <li><b>AWS Security Blog</b>, 2026 · <i>Balancing speed and safety: A control framework for AI coding agents</i></li>
         <li><b>McMillan</b>, 2026 <code>arXiv 2605.10039</code> · <b>Thinking Machines</b>, 2025 · <b>Gloaguen et al.</b>, 2026 <code>arXiv 2602.11988</code></li>
         <li><b>{t('Our own work', 'Trabajo propio')}</b> · Lighthouse <code>github.com/juangcarmona/lighthouse</code> · PDaC <code>pdac.dev</code> · ProductShape · Skills <code>github.com/juangcarmona/skills</code></li>
       </ul>
