@@ -1,50 +1,115 @@
 # Outline
 
-Scene by scene. It started from the first version of the deck: `presentations` commit `56b7388` (2026-09-22), the version given at the DevEx Chapter Roundtable. On-screen wording stays close to verbatim; the Spanish is a translation of it. **Source** is the page in `talks/soft-and-hard-guardrails/deck/pages/` at that commit. Status: *content* (original text restored, drawing still to come) or *designed*.
+Sheet by sheet, for NetCoreConf Barcelona 2026 (10:15–11:00). The deck began as the DevEx Chapter Roundtable version (`presentations` commit `56b7388`, 2026-09-22) and was rebuilt for this event around six stages: the road, paint, steel, who is driving, guarding the guardrails and the whole road. Every inventory shown on screen, with its examples and limits, is in [`research/guardrails-catalog.md`](../research/guardrails-catalog.md).
 
-## NetCoreConf Barcelona 2026 (31 sheets, 40 minutes)
+## NetCoreConf Barcelona 2026 (96 sheets, about 43 minutes)
 
-The road no longer moves under every sheet. A scene (▶) is a short scripted moment on the road with one arcade caption; it plays once and holds its last frame. A slide keeps the road still behind it, blurred and darkened, where the previous scene left it. Each scene's script is its `shot` in `src/scenes.tsx`: form, lorries and `end` (`crash` holds on GAME OVER, `pass` a beat after the lorry, `halt` when the car stops, or a number of seconds).
+A scene (▶) is a short scripted moment on the road with one arcade caption; it plays once and holds its last frame. A slide keeps the road still behind it, blurred and darkened. Each scene's script is its `shot` in `src/scenes.tsx`; the form is listed after the title. Inventory sheets (`inv-*`) reveal their tiles row by row and are not explained tile by tile.
 
-Timing: opening to 3:00, Stage 1 to 13:00, Stage 2 to 18:00, Stage 3 to 34:00, Stage 4 to 39:00, questions until 45:00.
+Timing (running total at the end of each stage): opening 1:40 · Stage 1 6:55 · Stage 2 13:45 · Stage 3 25:35 · Stage 4 34:12 · Stage 5 39:07 · Stage 6 42:42 · goodbye 42:57. That leaves about two minutes of slack in 45. If running late, cut `process`, `lh1002-refs`, `paint-claude-md`, `inv-tests-ops` and `references`, in that order.
 
-| PK | Sheet | Kind | Stage | Road / content |
-| --- | --- | --- | --- | --- |
-| 01 | `title` | ▶ | — | `start`: parked, INSERT COIN, drives off and holds after 10 s |
-| 02 | `soft-code` | slide | — | The AGENTS.md rule, `OrdersController` going straight to `_db.Orders`, everything green. The question is left open |
-| 03 | `all-green` | ▶ | — | `paint`, lorry, over the edge. PINTURA PERFECTA. TODO EN VERDE. |
-| 04 | `definition` | slide | 1 | Guardrail: keeps a change within acceptable limits. Some guide, others block |
-| 05 | `no-rails` | ▶ | 1 | `gravel`, over the edge |
-| 06 | `paint-scene` | ▶ | 1 | `paint`, a close pass we survive |
-| 07 | `barrier-scene` | ▶ | 1 | `barrier`, a scrape, back on the road |
-| 08 | `two-kinds` | slide | 1 | Soft and hard: where the rule lives |
-| 09 | `determinism` | slide | 1 | Same change ten times: neutral marks, one red mark that reaches production (an example); 1 vs 0 reach production |
-| 10 | `evidence` | slide | 1 | −5.6 % lower odds per function written (McMillan 2026) and 80 different answers in 1,000 (Thinking Machines 2025), with sources |
-| 11 | `two-axes` | slide | 1 | "Blocking is not the same as being deterministic": 2×2, AI reviewer as the odd cell (Böckeler 2026) |
-| 12 | `thesis` | slide | 1 | "If the rule matters, make it executable." |
-| 13 | `soft-practice` | slide | 2 | Who checks each rule; "Nobody" in red |
-| 14 | `good-paint` | slide | 2 | Preferences, the repo's tools, checkable rules |
-| 15 | `surfaces` | slide | 3 | Commit, Build, CI, In the car: what each stops and who can remove it |
-| 16 | `kerb` | ▶ | 3 | `stones`, a scrape |
-| 17 | `commit` | slide | 3 | `.husky` hooks for a .NET repo with a frontend; skipped with `--no-verify` |
-| 18 | `fence` | ▶ | 3 | `logs`, a scrape |
-| 19 | `build` | slide | 3 | `.editorconfig`: `MOD002` error, `CA1848` warning |
-| 20 | `build-console` | slide | 3 | The `<Error/>` of the MSBuild reference guard, then the real `dotnet build` output (the ItemGroup is in the notes) |
-| 21 | `steel` | ▶ | 3 | `barrier`, a scrape |
-| 22 | `arch-test` | slide | 3 | NetArchTest rule and real failing `dotnet test` output: answers sheet 02 |
-| 23 | `in-car` | ▶ | 3 | `paint`, lorry; the car drifts, a large warning lamp with BLOQUEADO lights and the car corrects itself (`assist`) |
-| 24 | `deny` | slide | 3 | The limiter: the two `permissions.deny` rules, large; the docs' caveat in a small line; OWASP LLM06 |
-| 25 | `agent-hook` | slide | 3 | PreToolUse hook that blocks piped test runs without pipefail |
-| 26 | `agent-console` | slide | 3 | Real hook output under BLOCKED and ALLOWED headers; the agent reads the message and retries |
-| 27 | `gaming` | slide | 3 | Four ways an agent gets round hard rules, each with its countermeasure |
-| 28 | `black-spot` | ▶ | 4 | `paint` and over the edge, then `steel` and a scrape |
-| 29 | `ladder` | slide | 4 | Remembered, warned, detected, impossible (`PrivateAssets="compile"`), blue to amber to red |
-| 30 | `takeaway` | slide | 4 | "Every soft guardrail is a hard one nobody has written yet" |
-| 31 | `contact` | ▶ | — | `mirador`, CONTINUE?, QR and email |
+Durations come from the first line of each sheet in `content/speaker-notes.es.md` (main) and `speaker-notes.md`.
 
-Speaker notes: `content/speaker-notes.es.md` (main) and `speaker-notes.md`.
+| PK | Sheet | Kind | Stage | Title · road | Clicks | Time |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | `title` | ▶ | — | OutRun: guardrails for coding agents · `start` | 0 | 0:40 |
+| 02 | `soft-code` | slide | — | The rule was written down | 2 | 0:50 |
+| 03 | `all-green` | ▶ | — | Perfect paint, all green · `paint` | 0 | 0:10 |
+| 04 | `definition` | slide | 1 | Guardrail | 1 | 0:30 |
+| 05 | `no-rails` | ▶ | 1 | Nothing at the edge · `gravel` | 0 | 0:10 |
+| 06 | `paint-scene` | ▶ | 1 | Paint warns · `paint` | 0 | 0:10 |
+| 07 | `barrier-scene` | ▶ | 1 | Steel won’t let you through · `barrierScene` | 0 | 0:10 |
+| 08 | `road-map` | slide | 1 | The road and the repo | 0 | 0:30 |
+| 09 | `two-kinds` | slide | 1 | Two kinds of guardrail | 2 | 0:30 |
+| 10 | `determinism` | slide | 1 | The same change, ten times | 2 | 0:30 |
+| 11 | `evidence` | slide | 1 | Two experiments | 1 | 0:40 |
+| 12 | `two-axes` | slide | 1 | Hard is not the same as deterministic | 5 | 0:50 |
+| 13 | `axes-lessons` | slide | 1 | What follows from the two axes | 2 | 0:25 |
+| 14 | `feed` | slide | 1 | Before and after: feedforward and feedback | 2 | 0:30 |
+| 15 | `thesis` | slide | 1 | Shape, constrain, verify | 2 | 0:20 |
+| 16 | `soft-practice` | slide | 2 | Who checks each rule | 0 | 0:25 |
+| 17 | `inv-context-1` | slide | 2 | Instructions and context · 1/2 | 2 | 0:30 |
+| 18 | `inv-context-2` | slide | 2 | Instructions and context · 2/2 | 2 | 0:25 |
+| 19 | `md-not-compiler` | slide | 2 | A rule in Markdown is not a compiler rule | 1 | 0:15 |
+| 20 | `paint-claude-md` | slide | 2 | Paint · CLAUDE.md | 1 | 0:20 |
+| 21 | `paint-adr` | slide | 2 | Paint · an ADR that says so | 1 | 0:25 |
+| 22 | `paint-skill` | slide | 2 | The same skill, paint and steel | 1 | 0:30 |
+| 23 | `inv-product-1` | slide | 2 | Product and specification · 1/2 | 1 | 0:30 |
+| 24 | `inv-product-2` | slide | 2 | Product and specification · 2/2 | 2 | 0:25 |
+| 25 | `pdac` | slide | 2 | From described to checked | 2 | 0:40 |
+| 26 | `inv-ai-1` | slide | 2 | Probabilistic verification · 1/2 | 2 | 0:25 |
+| 27 | `inv-ai-2` | slide | 2 | Probabilistic verification · 2/2 | 2 | 0:25 |
+| 28 | `ai-pipeline` | slide | 2 | Cheap where possible, strong where it matters | 5 | 0:35 |
+| 29 | `ai-limits` | slide | 2 | What an AI evaluator doesn’t guarantee | 4 | 0:30 |
+| 30 | `good-paint` | slide | 2 | Paint that works | 3 | 0:30 |
+| 31 | `kerb` | ▶ | 3 | The compiler: a kerb · `stonesScene` | 0 | 0:10 |
+| 32 | `inv-compiler-1` | slide | 3 | Language and compiler · 1/2 | 1 | 0:30 |
+| 33 | `inv-compiler-2` | slide | 3 | Language and compiler · 2/2 | 1 | 0:25 |
+| 34 | `build-props` | slide | 3 | One file for every project | 2 | 0:35 |
+| 35 | `banned` | slide | 3 | Banned APIs | 1 | 0:30 |
+| 36 | `nullable` | slide | 3 | Null warnings as errors | 2 | 0:30 |
+| 37 | `fence` | ▶ | 3 | Architecture as code: a fence · `logsScene` | 0 | 0:10 |
+| 38 | `inv-arch-1` | slide | 3 | Architecture as code · 1/2 | 1 | 0:30 |
+| 39 | `inv-arch-2` | slide | 3 | Architecture as code · 2/2 | 1 | 0:25 |
+| 40 | `lighthouse-rules` | slide | 3 | Lighthouse: two Roslyn diagnostics | 2 | 0:40 |
+| 41 | `lh1002-refs` | slide | 3 | The same module, two references | 1 | 0:20 |
+| 42 | `build-console` | slide | 3 | No analyzer: the same with MSBuild | 1 | 0:25 |
+| 43 | `arch-test` | slide | 3 | An architecture test in CI | 1 | 0:25 |
+| 44 | `five-levels` | slide | 3 | The same rule, five levels | 5 | 0:50 |
+| 45 | `steel` | ▶ | 3 | Tests: steel · `barrierScene` | 0 | 0:10 |
+| 46 | `inv-tests-behaviour` | slide | 3 | Tests · behaviour | 2 | 0:30 |
+| 47 | `inv-tests-explore` | slide | 3 | Tests · exploration and effectiveness | 1 | 0:25 |
+| 48 | `inv-tests-ops` | slide | 3 | Tests · operational properties | 1 | 0:20 |
+| 49 | `migrations` | slide | 3 | Migrations up to date | 1 | 0:25 |
+| 50 | `mutation` | slide | 3 | Who tests the tests? | 2 | 0:30 |
+| 51 | `explore-trio` | slide | 3 | Beyond the examples you picked | 3 | 0:35 |
+| 52 | `tenant-rule` | slide | 3 | A business rule becomes a test | 1 | 0:35 |
+| 53 | `tenant-fail` | slide | 3 | Someone removes the check | 2 | 0:35 |
+| 54 | `inv-security-1` | slide | 3 | Security and supply chain · 1/2 | 2 | 0:30 |
+| 55 | `inv-security-2` | slide | 3 | Security and supply chain · 2/2 | 2 | 0:20 |
+| 56 | `nuget` | slide | 3 | NuGet: locked and audited | 2 | 0:30 |
+| 57 | `officer` | ▶ | 4 | Who is driving? · `stop` | 0 | 0:12 |
+| 58 | `surfaces` | slide | 4 | Four surfaces, and who can remove them | 1 | 0:30 |
+| 59 | `commit` | slide | 4 | Commit: Git hooks | 0 | 0:15 |
+| 60 | `inv-delivery-1` | slide | 4 | Git and delivery · 1/2 | 2 | 0:30 |
+| 61 | `inv-delivery-2` | slide | 4 | Git and delivery · 2/2 | 2 | 0:20 |
+| 62 | `pipeline` | slide | 4 | A pipeline is not a gate | 2 | 0:30 |
+| 63 | `agent-can` | slide | 4 | What the agent can actually do | 2 | 0:30 |
+| 64 | `inv-identity-1` | slide | 4 | Identity, permissions and isolation · 1/2 | 2 | 0:25 |
+| 65 | `inv-identity-2` | slide | 4 | Identity, permissions and isolation · 2/2 | 2 | 0:20 |
+| 66 | `not-boundaries` | slide | 4 | What is not a boundary | 5 | 0:25 |
+| 67 | `in-car` | ▶ | 4 | In the car · `paintAlone` | 0 | 0:10 |
+| 68 | `deny` | slide | 4 | Commands the agent can’t run | 2 | 0:30 |
+| 69 | `hooks` | slide | 4 | Hooks: where you can step in | 2 | 0:25 |
+| 70 | `agent-hook` | slide | 4 | A PreToolUse hook | 0 | 0:25 |
+| 71 | `agent-console` | slide | 4 | The hook, two commands | 1 | 0:20 |
+| 72 | `stop-console` | slide | 4 | A Stop hook: it can’t finish with failing tests | 1 | 0:30 |
+| 73 | `safe-outputs` | slide | 4 | The agent proposes, someone else executes | 3 | 0:35 |
+| 74 | `inv-autonomy-1` | slide | 4 | Bounded autonomy · 1/2 | 2 | 0:25 |
+| 75 | `inv-autonomy-2` | slide | 4 | Bounded autonomy · 2/2 | 2 | 0:20 |
+| 76 | `runaway` | slide | 4 | The workflow that doesn’t stop | 3 | 0:35 |
+| 77 | `human` | slide | 4 | Human authority | 3 | 0:25 |
+| 78 | `who-guards` | ▶ | 5 | Who guards the barrier? · `steelAlone` | 0 | 0:10 |
+| 79 | `tamper` | slide | 5 | The test fails. The agent “fixes” it | 3 | 0:45 |
+| 80 | `tamper-more` | slide | 5 | Other ways to go green | 2 | 0:35 |
+| 81 | `gaming` | slide | 5 | Each trick, and what stops it | 4 | 0:30 |
+| 82 | `inv-meta-1` | slide | 5 | Meta-guardrails · 1/2 | 2 | 0:30 |
+| 83 | `inv-meta-2` | slide | 5 | Meta-guardrails · 2/2 | 2 | 0:25 |
+| 84 | `trusted-arch` | slide | 5 | Verification you can trust | 6 | 0:40 |
+| 85 | `lighthouse` | slide | 5 | Lighthouse: a reference implementation | 2 | 0:35 |
+| 86 | `maturity` | slide | 5 | Proposed, configured, executed, enforced | 5 | 0:45 |
+| 87 | `inv-runtime` | slide | 6 | Runtime and observability | 3 | 0:30 |
+| 88 | `layers` | slide | 6 | Defence in depth | 1 | 0:30 |
+| 89 | `black-spot` | ▶ | 6 | The black spot · `blackSpot → steelAlone` | 1 | 0:15 |
+| 90 | `black-spot-criteria` | slide | 6 | Where the next barrier goes | 2 | 0:35 |
+| 91 | `process` | slide | 6 | Hardening as part of the workflow | 0 | 0:20 |
+| 92 | `takeaway` | slide | 6 | Every soft guardrail is a hard one nobody has written yet | 2 | 0:30 |
+| 93 | `principles` | slide | 6 | Eight principles | 3 | 0:25 |
+| 94 | `closing-thesis` | slide | 6 | Useful autonomy, within limits | 3 | 0:20 |
+| 95 | `references` | slide | 6 | References | 0 | 0:10 |
+| 96 | `contact` | ▶ | — | Continue? · `mirador` | 0 | 0:15 |
 
-Every snippet and console output on screen was run for real. Sources and outputs are in `research/snippets/` (see its README).
+Code labelled REAL OUTPUT on screen was run for real; code labelled ILLUSTRATIVE is a teaching example. Sources and outputs are in `research/snippets/` (see its README).
 
 ## Research behind the rewrite
 
@@ -58,4 +123,4 @@ Every snippet and console output on screen was run for real. Sources and outputs
 - OWASP Top 10 for LLM Applications 2025, LLM06 Excessive Agency. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
 - GitHub Copilot hooks reference: `preToolUse` can deny. https://docs.github.com/en/copilot/reference/hooks-reference
 
-Readability pass (6 December 2026): line highlights in code are amber, red only means hard; code at 32 px; secondary grey `#c4cad4`; scene captions without "Stage n"; the audience footer shows only `PK nn / 31`, the id and the clock are in the presenter window.
+Readability pass (6 December 2026): line highlights in code are amber, red only means hard; code at 32 px; secondary grey `#c4cad4`; scene captions without "Stage n"; the audience footer shows only `PK nn / total`, the id and the clock are in the presenter window.

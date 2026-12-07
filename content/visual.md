@@ -34,7 +34,7 @@ Each form says how much of the road the barrier covers, measured by how sharp th
 | `stones` | Hard level 1: a raised concrete kerb along the bends | Surfaces 1 · Commit, commit sheet (`dimStones`) |
 | `logs` | Hard level 2: timber fence, the mountain kind | Surfaces 2 · CI, CI sheets (`dimLogs`) |
 | `barrier` | Hard level 3: steel W-beam on every bend that matters | `barrier-scene`, `steel`, `black-spot` step 2 |
-| `stop` | Not used any more: the officer with the STOP paddle. Stage 4 is now inside the car (`in-car`) | none |
+| `stop` | The officer with the STOP paddle; the car pulls up and halts | `officer`, the opening of Stage 4 · Who is driving? (`in-car` follows later in the stage) |
 | `steel` | The whole ravine | The black spot, after: paint became steel |
 | `dim` | As `road`, dimmed and slower | Text-heavy sheets |
 | `parked` | The whole ravine, no traffic | (spare) |
@@ -95,7 +95,7 @@ Lorries no longer come round on a loop. Only scenes (▶) have them, listed in t
 
 - **Opening** (`title`, form `start`): the car parked on a straight stretch of the gravel track, from behind, the sun over the sea. Nothing moves and INSERT COIN · PRESS M blinks top right until the first M; then the engine catches with a puff from the tailpipes and we pull away.
 - **The car is a flat picture**: a static drawing of the 992 Carrera S from behind, the same size and place on the screen all the way. It does not turn with the road or bob; it only shudders when it hits a barrier and tips when it goes over. Its paint keeps its colour after dark. The car brakes before each bend, down to the speed of its tightest point by the time the bend begins.
-- **The police** (`stop`): still drawn by the engine but no scene uses it.
+- **The police** (`stop`): opens Stage 4 (`officer`, end `halt`) with two captions: who is driving, and who lets them through. Stage 5 opens on `steelAlone` (`who-guards`).
 - **Closing** (`contact`, form `mirador`): we look for the next straight, a P sign and a lay-by over the bay at its end; the car pulls across into it and stops, and the camera turns right, away from the parked car, out over the bay: the full moon over the water, the QR and email on the left.
 - **M**, in either window: the first press starts the game (the coin); after that it freezes the drive (a small PAUSE · M mark shows above the dials) and starts it again.
 

@@ -19,8 +19,8 @@ export function shotFor(index: number, step: number): { shot: Shot; at: number; 
 
 // Each act has a kind of road marking for its chapter bar: none, the amber
 // attention line, dashed blue paint (soft), red and white barrier (hard).
-export const actRail = ['none', 'amber', 'soft', 'hard', 'amber'] as const
-export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)']
+export const actRail = ['none', 'amber', 'soft', 'hard', 'amber', 'hard', 'amber'] as const
+export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)', 'var(--hard)', 'var(--amber)']
 
 type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?: (lang: Lang) => void }
 

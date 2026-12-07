@@ -1,0 +1,3 @@
+$ dotnet build src/Orders.Api
+src\Orders.Api\OrderService.cs(9,13): error RS0030: The symbol 'DateTime.Now' is banned in this project: Use TimeProvider
+Build FAILED.

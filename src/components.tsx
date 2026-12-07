@@ -63,10 +63,10 @@ function highlight(code: string, lang: Lang) {
 }
 
 /** A code panel: a tab with the file name, highlighted lines that type in one by one, and lines to point at. */
-export function Code({ lang, file, lines, mark = [], className = '' }: { lang: Lang; file: string; lines: string[]; mark?: number[]; className?: string }) {
+export function Code({ lang, file, lines, mark = [], className = '', note }: { lang: Lang; file: string; lines: string[]; mark?: number[]; className?: string; note?: { text: string; real?: boolean } }) {
   const html = useMemo(() => highlight(lines.join('\n'), lang), [lines, lang])
   return <figure className={`code ${className}`} role="region" aria-label={file}>
-    <figcaption><i className={`dot ${lang}`} />{file}</figcaption>
+    <figcaption><i className={`dot ${lang}`} />{file}{note && <span className={`ctag ${note.real ? 'real' : ''}`}>{note.text}</span>}</figcaption>
     <pre>{html.map((line, k) => <span key={k} className={`term-line ${mark.includes(k + 1) ? 'hit' : ''}`} style={{ '--k': k } as CSSProperties} dangerouslySetInnerHTML={{ __html: (line || ' ').replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>') + '\n' }} />)}</pre>
   </figure>
 }
