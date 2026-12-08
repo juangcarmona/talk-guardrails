@@ -82,10 +82,10 @@
 ⏱ 1:00 · Scope what the agent can do with its sandbox and permissions. Verify the exact commit from a trusted runner. Decide which artifact reaches production and how to roll back.
 
 ## greenfield
-⏱ 1:00 · Start with a reproducible build and one command both the team and CI can run. In .NET, use global.json, .editorconfig and Directory.Build.props. Pick a critical flow and a boundary you can test now. Require review and checks on the main branch. Put the commands in AGENTS.md and keep delivery credentials separate.
+⏱ 1:00 · Start with a reproducible build and one command the team and CI can both run. In .NET, use global.json, .editorconfig and Directory.Build.props. Test a critical flow and a boundary. On GitHub, CODEOWNERS requests review from the responsible team for paths such as .github/workflows/. Require code owner approval in branch protection to block a merge pending review. Assign an owner to CODEOWNERS itself. Put the commands in AGENTS.md and keep delivery credentials separate.
 
 ## brownfield
-⏱ 1:00 · Ask which failure keeps recurring in today’s changes. Capture a failing example and run the check at the verification step the team already uses. If there are many existing findings, start with warnings, one module or new violations. Make the check mandatory once it is reliable and occasionally confirm the fixture still fails.
+⏱ 1:00 · Capture a recurring failure and run the check at the step the team already uses. If there are many existing findings, start with warnings, one module or new violations. Pilot CODEOWNERS in a module whose team can respond to reviews. Confirm who receives requests and require approval once the review process works. Make the check mandatory once it is reliable.
 
 ## contact
 ⏱ 1:00 · Let the car reach the overlook. Ask where people would put the next barrier. Ask for a concrete failure, how to detect it and where to block it. Leave the question and QR up for five minutes of Q&A.

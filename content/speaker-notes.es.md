@@ -82,10 +82,10 @@
 ⏱ 1:00 · Acota con sandbox y permisos lo que el agente puede hacer. Verifica el commit exacto con un runner de confianza. Decide qué artefacto llega a producción y cómo revertir.
 
 ## greenfield
-⏱ 1:00 · Empieza con una build reproducible y un único comando que el equipo y CI puedan ejecutar. En .NET, usa global.json, .editorconfig y Directory.Build.props. Elige un flujo crítico y un límite que ya puedas comprobar. Exige la revisión y los checks en la rama principal. Deja los comandos en AGENTS.md y mantén separadas las credenciales de entrega.
+⏱ 1:00 · Empieza con una build reproducible y un único comando que el equipo y CI puedan ejecutar. En .NET, usa global.json, .editorconfig y Directory.Build.props. Prueba un flujo crítico y un límite. En GitHub, CODEOWNERS pide revisión al equipo responsable, por ejemplo, cuando cambia .github/workflows/. Exige la aprobación del responsable en la protección de rama para que bloquee el merge. Define también quién revisa el propio archivo CODEOWNERS. Deja los comandos en AGENTS.md y separa las credenciales de entrega.
 
 ## brownfield
-⏱ 1:00 · Pregunta qué fallo se repite en los cambios de hoy. Captura un ejemplo que falle y ejecuta el check en el paso de verificación que el equipo ya usa. Si hay mucha deuda, empieza con avisos, un módulo o las infracciones nuevas. Pasa a bloqueo cuando el check sea fiable y comprueba de vez en cuando que el ejemplo sigue fallando.
+⏱ 1:00 · Captura un fallo recurrente y ejecuta el check en el paso que el equipo ya usa. Si hay mucha deuda, empieza con avisos, un módulo o las infracciones nuevas. Para CODEOWNERS, empieza con un módulo cuyo equipo pueda responder a las revisiones. Comprueba quién recibe las solicitudes y exige su aprobación cuando la revisión funcione. Pasa a bloquear con el check cuando sea fiable.
 
 ## contact
 ⏱ 1:00 · Deja que el coche llegue al mirador. Pregunta dónde pondrían el próximo guardarraíl. Pide un fallo concreto, cómo detectarlo y en qué punto bloquear. Deja el QR y la pregunta en pantalla durante los cinco minutos de preguntas.
