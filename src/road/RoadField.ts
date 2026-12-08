@@ -119,13 +119,22 @@ const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c 
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
 /** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
 const ASSIST_AT = 19
-/** A marked crash always happens on the loop's first sharp left-hand bend, entered at the same speed, so every run looks the same. */
+/** The opening drive and both replays approach the same sharp left-hand bend. */
 const MARK_KMH = 72
 /** It opens this far short of where the lorry will meet us on that bend. */
 const MARK_FROM = 25
 /** Its two dangerous-bends signs: one this far ahead of the camera as the scene opens (we reach it about 4 s in, as the caption is read), one past the bend. */
 const MARK_OPEN = 40
 const MARK_PAST = 10
+const OPENING_APPROACH = 70
+
+function firstMarkedBend() {
+  let first = 0
+  while (first < LOOP && curvature(first) / C_MAX > -.35) first++
+  return first
+}
+
+const MARK_BEND = firstMarkedBend()
 function flinch(d: number) {
   if (d > 34) return 0
   if (d > 7) return smooth((34 - d) / 27)
@@ -1568,6 +1577,8 @@ function drawChevron(ctx: CanvasRenderingContext2D, v: View, z: number, s: numbe
 /** Live field: requestAnimationFrame loop with eased form and light changes. */
 // The opening, in seconds after the coin: the engine catches, settles, and we pull away.
 const INTRO = { end: 1.4 }
+const MARK_SPEED = MARK_KMH / 3.6 * WORLD
+const REPLAY_START = MARK_BEND - HERO_Z - MARK_FROM - MARK_SPEED * (LENGTH - Z_MIN) / (MARK_SPEED + 7)
 const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c < .5 ? 4 * c ** 3 : 1 - (-2 * c + 2) ** 3 / 2 }
 /** How far we move across into the lay-by at the end, and how long the swing round takes. */
 const PARK_U = 4.8
@@ -1585,6 +1596,7 @@ export class RoadField {
   private paused = false
   /** At the start, nothing moves until the first M: the coin in the slot. */
   private waiting = false
+  private onOpeningApproach = false
   // The game: when we last went over (clock seconds, -1 if we are on the road) and when we came back.
   private crashAt = -1
   private spawnAt = -1e9
@@ -1658,17 +1670,19 @@ export class RoadField {
     this.armed = true
     this.marks = []
     this.markBend = null
-    if (cues.some(c => c.mark)) {
-      let first = 0
-      while (first < LOOP && curvature(first) / C_MAX > -.35) first++
-      this.kmh = MARK_KMH; this.gear = 1; this.rpm = 1000 + 6500 * MARK_KMH / GEAR_TOP[1]
-      const v = MARK_KMH / 3.6 * WORLD
-      const lead = HERO_Z + v * (LENGTH - Z_MIN) / (v + 7) + MARK_FROM
-      // The next time round that bend, cut in a few seconds short of it.
-      this.markBend = first + Math.ceil((this.travel + lead - first) / LOOP) * LOOP
-      this.travel = this.markBend - lead
-      this.marks = [this.travel + MARK_OPEN, this.markBend + MARK_PAST]
+    const bend = cues.find(cue => cue.bend)?.bend
+    if (bend) {
+      // Coming from the opening, keep the camera and speed. Only a replay cuts back.
+      if (bend === 'replay' || !this.onOpeningApproach) {
+        this.travel = REPLAY_START
+        this.kmh = MARK_KMH
+        this.gear = 1
+        this.rpm = 1000 + 6500 * MARK_KMH / GEAR_TOP[1]
+      }
+      this.markBend = MARK_BEND
+      this.marks = [REPLAY_START + MARK_OPEN, MARK_BEND + MARK_PAST]
     }
+    if (!this.to.intro) this.onOpeningApproach = false
     this.sheetAt = this.clock
     this.fired = 0
   }
@@ -1728,7 +1742,8 @@ export class RoadField {
 
   /** Back to the start: the car on the gravel at the foot of a straight, engine off, waiting for a coin. */
   private startIntro() {
-    this.travel = this.straight(this.travel, 100, 3000) - 20
+    this.travel = REPLAY_START - OPENING_APPROACH
+    this.onOpeningApproach = true
     this.intro = null
     this.waiting = true
     this.paused = false
@@ -1909,11 +1924,11 @@ export class RoadField {
     }
     const cue = this.cues[this.fired]
     if (!cue || this.lorry || this.crashAt >= 0 || this.clock - this.sheetAt < cue.at) return
-    if (cue.outcome === 'crash' || cue.mark) {
+    if (cue.outcome === 'crash' || cue.bend) {
       // Wait for the pass to fall on a left-hand bend, where we are on the outside; give up after 20 s.
       const meet = this.travel + this.kmh / 3.6 * WORLD * (LENGTH - Z_MIN) / closing
       const late = this.clock - this.sheetAt - cue.at > (cue.patience ?? 20)
-      if (!late && (cue.mark && this.markBend !== null ? meet + HERO_Z < this.markBend - 2 : curvature(meet + HERO_Z) / C_MAX > -.35)) return
+      if (!late && (cue.bend && this.markBend !== null ? meet + HERO_Z < this.markBend - 2 : curvature(meet + HERO_Z) / C_MAX > -.35)) return
     }
     this.lorry = { z: LENGTH, outcome: cue.outcome }
     this.fired++

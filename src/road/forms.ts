@@ -36,7 +36,7 @@ export const FORMS = {
   /** Where the talk starts: a track of loose gravel along the drop. No lines, no signs, no barrier. */
   gravel: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1 },
   /** The very start: the same track, nobody coming, and the opening scene. */
-  start: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1, head: 0, intro: 1 },
+  start: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1, head: .6, intro: 1, alone: 1, speed: 3.2 },
   /** Title: the pass at sunset, barrier only on the sharpest bends. */
   road: base,
   /** Behind text-heavy sheets: the road dims and slows. */
@@ -50,7 +50,7 @@ export const FORMS = {
   paintAlone: { ...base, coverage: 0, head: .6, paintTint: 1, alone: 1 },
   /** The black spot before the steel: paint, nobody else, and a steady pace so its signs come up at the same moment every time. */
   blackSpot: { ...base, coverage: 0, head: .6, paintTint: 1, alone: 1, speed: 3.2 },
-  bareBend: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1, alone: 1, speed: 3.2 },
+  bareBend: { ...base, paint: 0, dash: 0, chevron: 0, coverage: 0, gravel: 1, head: .6, alone: 1, speed: 3.2 },
   steelBend: { ...base, coverage: 1.05, paintTint: 1, alone: 1, speed: 3.2 },
   /** Hard, level 1: a raised kerb along the edge. Low, but it throws the wheel back. */
   stones: { ...base, paint: .3, dash: .3, coverage: .7, head: .5, rail: 0, stones: 1 },
@@ -82,10 +82,10 @@ export type FormName = keyof typeof FORMS
  * `outcome`: `crash` puts us over the edge (it waits for a left-hand bend, where we are on the outside),
  * `hold` is a scare we survive on the lip, `scrape` hits the protection and bounces us back in,
  * `assist` is stage 4: the car starts to drift, a warning lamp lights and the car corrects itself.
- * `mark` puts a dangerous-bends sign at the bend where this lorry meets us; `patience` is how many
+ * `bend` targets the same marked curve on the opening approach and on replays; `patience` is how many
  * seconds a crash waits for a left-hand bend before it comes anyway (20 if absent).
  */
-export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' | 'assist'; mark?: boolean; patience?: number }
+export type Cue = { at: number; outcome: 'crash' | 'hold' | 'scrape' | 'assist'; bend?: 'approach' | 'replay'; patience?: number }
 
 /**
  * When a scene stops and holds its last frame: after so many seconds, on GAME OVER (`crash`),

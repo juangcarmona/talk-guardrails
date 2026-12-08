@@ -9,10 +9,10 @@
 ⏱ 0:30 · Thank NetCoreConf and its sponsors. Advance to the car scene to start the drive.
 
 ## title
-⏱ 0:50 · Press M to start. The shot takes about ten seconds and advances automatically. Ask the room to watch the outside edge of the road. We will take the same bend three times and change what is at the edge.
+⏱ 0:50 · With the car parked: “More people are building software with AI without prior training or engineering practices. That’s what we call vibe coding.” Press M: “Describe what you want to the agent, and in minutes you have something that seems to work.” Keep talking as the caption comes up and the car continues down the same road.
 
 ## three-roads
-⏱ 2:00 · Let the first run play out. On gravel we meet a lorry and the edge has no protection. Ask people to watch where the car leaves the road.
+⏱ 2:00 · “Then comes the first serious change. Without tests or review, it’s easy to break what already worked and find out too late.” Let the lorry appear and the car go over the edge. Pause. “Let’s take that same bend with something to show us where to go.”
 [click] On the second pass there is paint and a sign. We now know where we should go. The line can still be crossed. An instruction changes what an agent tends to do and the outcome can vary.
 [click] Third pass. The car drifts again and the steel keeps it on the road. The barrier also guides by imposing a physical limit. It works on the side and stretch where we installed it. Software controls have a place where they act too.
 

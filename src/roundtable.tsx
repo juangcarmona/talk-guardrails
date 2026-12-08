@@ -32,9 +32,9 @@ const real = (t: T) => ({ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTR
 const illustrative = (t: T) => ({ text: t('ILLUSTRATIVE', 'ILUSTRATIVO') })
 
 const curveShots: Shot[] = [
-  { form: 'bareBend', traffic: [{ at: 1, outcome: 'crash', mark: true }], end: 'crash' },
-  { form: 'blackSpot', traffic: [{ at: 1, outcome: 'crash', mark: true }], end: 'crash' },
-  { form: 'steelBend', traffic: [{ at: 1, outcome: 'scrape', mark: true }], end: 'pass' },
+  { form: 'bareBend', traffic: [{ at: 1, outcome: 'crash', bend: 'approach' }], end: 'crash' },
+  { form: 'blackSpot', traffic: [{ at: 1, outcome: 'crash', bend: 'replay' }], end: 'crash' },
+  { form: 'steelBend', traffic: [{ at: 1, outcome: 'scrape', bend: 'replay' }], end: 'pass' },
 ]
 
 export const roundtable: Scene[] = [
@@ -43,7 +43,7 @@ export const roundtable: Scene[] = [
     title: ['Same bend, three ways through', 'La misma curva, tres veces'],
     shot: step => curveShots[step],
     content: t => <>
-      <At at={0} until={1} className="caption amber"><p>{t('Nothing at the edge.', 'Sin protección en el borde.')}</p></At>
+      <At at={0} until={1} className="caption amber"><p>{t('Driving without guardrails', 'Sin guardarraíles')}</p></At>
       <At at={1} until={2} className="caption soft"><p>{t('Paint shows the way. We can cross it.', 'La pintura indica por dónde ir. Podemos cruzarla.')}</p></At>
       <At at={2} className="caption hard"><p>{t('Steel keeps us on the road.', 'El acero nos mantiene en la carretera.')}</p></At>
     </>,

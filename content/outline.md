@@ -10,8 +10,8 @@ The three passes through the bend and the labels identifying captured output dra
 | ---: | --- | --- | --- |
 | 00:00–00:40 | Official title | event-cover | What are you already using? |
 | 00:40–01:10 | Sponsors | sponsors | Official sponsor artwork |
-| 01:10–02:00 | Arcade opening | title | Press M, then the deck advances after the drive |
-| 02:00–04:00 | The same bend three times | three-roads | Gravel, paint, steel |
+| 01:10–02:00 | Arcade opening | title | Vibe coding, press M and keep talking as the car pulls away |
+| 02:00–04:00 | The same bend three times | three-roads | The opening drive leads directly to the crash. Replay with paint and steel. |
 | 04:00–04:30 | What are guardrails? | definition | Keep changes within acceptable boundaries |
 | 04:30–05:30 | Soft and hard | two-kinds | Advice versus enforcement |
 | 05:30–07:00 | Two separate questions | axes | Deterministic, probabilistic and human judgments |

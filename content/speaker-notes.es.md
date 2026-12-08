@@ -9,10 +9,10 @@
 ⏱ 0:30 · Agradece a NetCoreConf y a los patrocinadores. Avanza a la escena del coche para arrancar.
 
 ## title
-⏱ 0:50 · Pulsa M cuando quieras arrancar. La escena dura unos diez segundos y avanza sola. Mientras, pide al público que observe el borde exterior. Vamos a pasar una curva tres veces y a cambiar la protección del borde.
+⏱ 0:50 · Con el coche parado: «Cada vez hay más gente desarrollando software con IA sin formación previa ni prácticas de ingeniería. Es lo que llamamos *vibe coding*.» Pulsa M: «Le describes lo que quieres al agente y, en minutos, tienes algo que parece funcionar.» El coche sigue por la misma carretera al aparecer el rótulo. Continúa hablando.
 
 ## three-roads
-⏱ 2:00 · Deja que termine la primera pasada. En grava, el conductor se encuentra con un camión y no hay protección al borde. Pide que se fijen en el punto por el que se sale.
+⏱ 2:00 · «Luego llega el primer cambio serio. Si no hay tests ni revisión, es fácil romper lo que ya funcionaba y enterarse tarde.» Deja que aparezca el camión y que el coche caiga. Haz una pausa. «Probemos esa misma curva con algo que nos indique por dónde ir.»
 [click] Segunda pasada. Con pintura y señalización ya sabemos por dónde deberíamos ir. La línea sigue siendo cruzable. Con un agente, una instrucción concreta cambia lo que suele hacer, pero el resultado puede variar.
 [click] Tercera pasada. El coche se desvía de nuevo y el acero lo contiene. La barrera también guía, mediante el límite físico. La protección vale para ese lado y ese tramo. En software también importa dónde instalamos nuestro control.
 

@@ -31,11 +31,13 @@ export function usePosition({ broadcast, transitions }: { broadcast: boolean; tr
 
   const go = useCallback((target: Position, announce = broadcast) => {
     if (same(target, ref.current)) return
-    const sceneChanges = target.index !== ref.current.index
+    const source = ref.current
+    const sceneChanges = target.index !== source.index
+    const followsOpening = scenes[source.index].id === 'title' && scenes[target.index].id === 'three-roads' && target.step === 0
     ref.current = target
     history.replaceState(null, '', toHash(target))
     const apply = () => flushSync(() => setPosition(target))
-    if (transitions && sceneChanges && document.startViewTransition && !reducedMotion()) {
+    if (transitions && sceneChanges && !followsOpening && document.startViewTransition && !reducedMotion()) {
       // A fast clicker can start a transition before the last one ends; the skipped one is expected.
       const transition = document.startViewTransition(apply)
       transition.ready.catch(() => {})

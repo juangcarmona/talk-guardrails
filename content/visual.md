@@ -2,7 +2,7 @@
 
 The two official NetCoreConf sheets use the event artwork. The title and speakers are live text on the cover, and the sponsor sheet uses the organizers' artwork as supplied. The event cover contains the EN/ES control.
 
-Press M in the arcade scene to start the drive. The deck advances from that scene at the end of the shot. Each of the next three shots is a separate step, so the speaker can let it finish and discuss it before replaying the bend. The lorry is timed at the same left-hand bend. The road goes from gravel to paint to steel.
+Press M in the arcade scene to start the drive. The first caption appears on the same stretch of gravel while the car is moving. The lorry arrives at the left-hand bend and the car goes over the edge. Each subsequent click resets the car for a replay of that bend, first with paint and then with steel.
 
 | Road element | What it illustrates |
 | --- | --- |
