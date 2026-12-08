@@ -1,4 +1,4 @@
 $ node --version
 Exit: 0
 
-v24.11.1\n
+v24.11.1

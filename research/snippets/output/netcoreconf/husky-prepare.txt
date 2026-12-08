@@ -3,4 +3,4 @@ Exit: 0
 
 
 > prepare
-> husky\n
+> husky

@@ -3,4 +3,4 @@ Exit: 1
 
 ✗ change/submit-order
 Totals: 0 passed, 1 failed (1 items)
-Details: openspec validate submit-order --type change\n
+Details: openspec validate submit-order --type change

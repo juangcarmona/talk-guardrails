@@ -1,4 +1,4 @@
 $ git init
 Exit: 0
 
-Initialized empty Git repository in .git/\n
+Initialized empty Git repository in .git/

@@ -1,2 +1,2 @@
 $ git -c core.autocrlf=false add .gitignore
-Exit: 0\n
+Exit: 0

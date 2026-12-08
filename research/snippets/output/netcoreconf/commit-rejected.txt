@@ -2,7 +2,7 @@ $ git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=fal
 Exit: 1
 
 [STARTED] Backing up original state...
-[COMPLETED] Backed up original state in git stash (506b374)
+[COMPLETED] Backed up original state in git stash (05e2627)
 [STARTED] Running tasks for staged files...
 [STARTED] lint-staged.config.mjs — 1 file
 [STARTED] *.cs — 1 file
@@ -22,4 +22,4 @@ Exit: 1
 ✖   found 2 problems, 0 warnings
 ⓘ   Get help: https://github.com/conventional-changelog/commitlint/#what-is-commitlint
 
-husky - commit-msg script failed (code 1)\n
+husky - commit-msg script failed (code 1)

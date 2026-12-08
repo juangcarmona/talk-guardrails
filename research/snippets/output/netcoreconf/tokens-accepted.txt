@@ -1,4 +1,4 @@
 $ node scripts/check-tokens.mjs ui
 Exit: 0
 
-OK: no raw colours\n
+OK: no raw colours

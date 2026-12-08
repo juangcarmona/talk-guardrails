@@ -243,4 +243,4 @@ export const practiceScenes: Scene[] = [
     </dl>
     <p className="roundtable-note"><a href={catalogHref(t)}>{t('Examples and limits in the catalog', 'Ejemplos y límites en el catálogo')}</a></p>
   </>),
-]\n
+]

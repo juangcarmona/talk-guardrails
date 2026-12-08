@@ -8,4 +8,4 @@ Exit: 0
     "EnforceCodeStyleInBuild": "true",
     "AnalysisLevel": "latest-recommended"
   }
-}\n
+}

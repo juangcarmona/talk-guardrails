@@ -6,4 +6,4 @@ Change 'submit-order' has issues
 Next steps:
   - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
   - Each requirement MUST include at least one #### Scenario: block
-  - Debug parsed deltas: openspec show submit-order --json --deltas-only\n
+  - Debug parsed deltas: openspec show submit-order --json --deltas-only

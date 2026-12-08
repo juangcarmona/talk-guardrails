@@ -3,7 +3,6 @@ Exit: 1
 
   Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
   Billing.Infrastructure -> src\Billing.Infrastructure\bin\Debug\net10.0\Billing.Infrastructure.dll
-  Retrying operation on file "obj\Debug\net10.0\Billing.Infrastructure.csproj.FileListAbsolute.txt" (attempt 2 of 3). Reason: Access to the path is denied.
   Orders.Infrastructure -> src\Orders.Infrastructure\bin\Debug\net10.0\Orders.Infrastructure.dll
 src\Orders.Api\Commands\SubmitOrderHandler.cs(3,21): error CQS001: Make handler 'SubmitOrderHandler' internal and sealed [src\Orders.Api\Orders.Api.csproj]
 
@@ -13,4 +12,4 @@ src\Orders.Api\Commands\SubmitOrderHandler.cs(3,21): error CQS001: Make handler 
     0 Warning(s)
     1 Error(s)
 
-Time Elapsed 00:00:01.01\n
+Time Elapsed 00:00:01.06

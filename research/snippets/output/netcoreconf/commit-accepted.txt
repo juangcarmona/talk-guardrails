@@ -2,7 +2,7 @@ $ git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=fal
 Exit: 0
 
 [STARTED] Backing up original state...
-[COMPLETED] Backed up original state in git stash (26387e0)
+[COMPLETED] Backed up original state in git stash (018099a)
 [STARTED] Running tasks for staged files...
 [STARTED] lint-staged.config.mjs — 1 file
 [STARTED] *.cs — 1 file
@@ -15,6 +15,6 @@ Exit: 0
 [COMPLETED] Applying modifications from tasks...
 [STARTED] Cleaning up temporary files...
 [COMPLETED] Cleaning up temporary files...
-[master 61b9c25] feat: add order handler
+[master a8eda6e] feat: add order handler
  1 file changed, 6 insertions(+)
- create mode 100644 src/Orders.Api/Commands/SubmitOrderHandler.cs\n
+ create mode 100644 src/Orders.Api/Commands/SubmitOrderHandler.cs

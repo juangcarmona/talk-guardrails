@@ -3,14 +3,14 @@ Exit: 1
 
 Test run for tests\Orders.ArchTests\bin\Debug\net10.0\Orders.ArchTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
-[xUnit.net 00:00:01.66]     Orders.ArchTests.ControllerRules.ControllersDoNotDependOnEfCore [FAIL]
-  Failed Orders.ArchTests.ControllerRules.ControllersDoNotDependOnEfCore [885 ms]
+[xUnit.net 00:00:01.45]     Orders.ArchTests.ControllerRules.ControllersDoNotDependOnEfCore [FAIL]
+  Failed Orders.ArchTests.ControllerRules.ControllersDoNotDependOnEfCore [833 ms]
   Error Message:
    Assert.Empty() Failure: Collection was not empty
 Collection: ["Orders.Api.Controllers.OrdersController"]
   Stack Trace:
      at Orders.ArchTests.ControllerRules.ControllersDoNotDependOnEfCore() in tests\Orders.ArchTests\ControllerRules.cs:line 10
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
-   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 
-Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 897 ms - Orders.ArchTests.dll (net10.0)\n
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 846 ms - Orders.ArchTests.dll (net10.0)

@@ -6,4 +6,4 @@ orders-guardrail-demo@ .
 ├── @commitlint/config-conventional@20.2.0
 ├── @fission-ai/openspec@1.11.0
 ├── husky@9.1.7
-└── lint-staged@16.2.7\n
+└── lint-staged@16.2.7

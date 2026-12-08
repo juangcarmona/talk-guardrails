@@ -1,2 +1,2 @@
 $ git -c core.autocrlf=false add src/Orders.Api/Commands/SubmitOrderHandler.cs
-Exit: 0\n
+Exit: 0

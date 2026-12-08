@@ -69,7 +69,7 @@
   "corrected-test": {
     "command": "dotnet test Shop.sln --no-build",
     "lines": [
-      "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 839 ms - Orders.ArchTests.dll (net10.0)"
+      "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 877 ms - Orders.ArchTests.dll (net10.0)"
     ],
     "exitCode": 0
   },
@@ -96,7 +96,7 @@
     "lines": [
       "[STARTED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
       "[COMPLETED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
-      "[master 61b9c25] feat: add order handler"
+      "[master a8eda6e] feat: add order handler"
     ],
     "exitCode": 0
   },
