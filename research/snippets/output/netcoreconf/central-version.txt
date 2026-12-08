@@ -1,0 +1,15 @@
+$ dotnet build tests/Orders.ArchTests/Orders.ArchTests.csproj
+Exit: 1
+
+  Determining projects to restore...
+tests\Orders.ArchTests\Orders.ArchTests.csproj : error NU1008: The following PackageReference items cannot define a value for Version: xunit. Projects using Central Package Management must define a Version value on a PackageVersion item. For more information, visit https://aka.ms/nuget/cpm/gettingstarted
+  Failed to restore tests\Orders.ArchTests\Orders.ArchTests.csproj (in 134 ms).
+  3 of 4 projects are up-to-date for restore.
+
+Build FAILED.
+
+tests\Orders.ArchTests\Orders.ArchTests.csproj : error NU1008: The following PackageReference items cannot define a value for Version: xunit. Projects using Central Package Management must define a Version value on a PackageVersion item. For more information, visit https://aka.ms/nuget/cpm/gettingstarted
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.74

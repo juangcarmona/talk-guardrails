@@ -17,29 +17,37 @@ function GuardrailTypes({ t }: { t: T }) {
     <section className="guardrail-type soft"><TypeHeading kind="soft" t={t} /></section>
     <At at={1} className="guardrail-type hard"><TypeHeading kind="hard" t={t} /></At>
   </div>
-  return <table className="guardrail-comparison">
+  const comparisons = [
+    {
+      judge: 'LLM',
+      soft: [t('Suggest a PR change', 'Sugiere un cambio en la PR'), t('Flag a spec risk', 'Señala un riesgo en la spec')],
+      hard: [t('PR held for review', 'PR en pausa hasta revisión'), t('Workflow rejects the spec', 'El workflow rechaza la spec')],
+    },
+    {
+      judge: t('Person', 'Persona'),
+      soft: [t('Review comment', 'Comentario de review'), t('QA feedback', 'Observación de QA')],
+      hard: [t('Merge needs owner approval', 'Merge exige aprobación del owner'), t('Release needs QA sign-off', 'Release exige visto bueno de QA')],
+    },
+    {
+      judge: t('Rule or CLI', 'Regla o CLI'),
+      soft: [t('Build warning', 'Warning de compilación'), t('Coverage report', 'Informe de cobertura')],
+      hard: [t('Build error', 'Error de build'), t('Coverage floor to merge', 'Cobertura mínima para integrar')],
+    },
+  ]
+  return <table className="guardrail-comparison" aria-label={t('Who evaluates and what happens', 'Quién evalúa y qué ocurre')}>
     <thead><tr>
-      <th scope="col">{t('Evaluation', 'Evaluación')}</th>
-      <th scope="col" className="soft"><TypeHeading kind="soft" t={t} /></th>
-      <th scope="col" className="hard"><TypeHeading kind="hard" t={t} /></th>
+      <th scope="col">{t('Who evaluates?', '¿Quién evalúa?')}</th>
+      <th scope="col" className="soft">{t('Soft', 'Blandos')}</th>
+      <th scope="col" className="hard">{t('Hard', 'Duros')}</th>
     </tr></thead>
-    <tbody>
-      <At at={2} as="tr">
-        <th scope="row">{t('Model', 'Modelo')}<small>{t('Non-deterministic', 'No determinista')}</small></th>
-        <td>{t('Suggests a change', 'Sugiere un cambio')}</td>
-        <td>{t('The workflow stops if the model asks', 'El flujo se detiene si el modelo lo pide')}</td>
+    <tbody>{comparisons.map((row, i) =>
+      <At key={row.judge} at={i + 2} as="tr">
+        <th scope="row">{row.judge}</th>
+        {[row.soft, row.hard].map(examples => <td key={examples[0]}>
+          <ul>{examples.map(example => <li key={example}>{example}</li>)}</ul>
+        </td>)}
       </At>
-      <At at={3} as="tr">
-        <th scope="row">{t('Person', 'Persona')}<small>{t('Human judgment', 'Criterio humano')}</small></th>
-        <td><code>CODEOWNERS</code> {t('requests a Platform review when a workflow changes', 'pide revisión a Plataforma cuando cambia un workflow')}</td>
-        <td>{t('Branch protection requires Platform approval to merge', 'La protección de rama exige que Plataforma apruebe la PR')}</td>
-      </At>
-      <At at={4} as="tr">
-        <th scope="row">{t('Fixed rule', 'Regla fija')}<small>{t('Deterministic', 'Determinista')}</small></th>
-        <td>{t('Compiler or Roslyn warning', 'Warning de compilador o Roslyn')}</td>
-        <td>{t('A Roslyn error fails the local or CI build', 'Un error de Roslyn hace fallar la build local o en CI')}</td>
-      </At>
-    </tbody>
+    )}</tbody>
   </table>
 }
 
@@ -52,27 +60,18 @@ const curveShots: Shot[] = [
 export const roundtable: Scene[] = [
   {
     id: 'three-roads', act: 1, kind: 'scene', layout: 'caption', steps: 2,
-    title: ['Same bend, three ways through', 'La misma curva, tres veces'],
+    chapter: ['', ''], title: ['Same bend, three ways through', 'La misma curva, tres veces'],
     shot: step => curveShots[step],
     content: t => <>
-      <At at={0} until={1} className="caption amber"><p>{t('Driving without guardrails', 'Sin guardarraíles')}</p></At>
       <At at={1} until={2} className="caption road-label soft"><p>{t('Signage', 'Señalización')}</p></At>
-      <At at={2} className="caption road-label hard"><p>{t('Protection', 'Protecciones')}</p></At>
+      <At at={2} className="caption road-label hard"><p>{t('Barrier', 'Barrera')}</p></At>
     </>,
   },
   {
     id: 'definition', act: 1, kind: 'slide', layout: 'center', steps: 0,
-    title: ['What are guardrails?', '¿Qué son los guardarraíles?'],
+    chapter: ['', ''], title: ['What are guardrails?', '¿Qué son los guardarraíles?'],
     content: t => <div className="statement roundtable-statement">
-      <p className="eyebrow">{t('What are guardrails?', '¿Qué son los guardarraíles?')}</p>
-      <h2 className="mid">{t(
-        'Guardrails are constraints that keep changes within acceptable boundaries.',
-        'Los guardarraíles son restricciones que mantienen los cambios dentro de límites aceptables.',
-      )}</h2>
-      <p className="lead">{t(
-        'They can guide behavior or mechanically block violations.',
-        'Pueden orientar el comportamiento o bloquear automáticamente las infracciones.',
-      )}</p>
+      <h2 className="mid">{t('What does a guardrail protect?', '¿Qué protege un guardarraíl?')}</h2>
     </div>,
   },
   {

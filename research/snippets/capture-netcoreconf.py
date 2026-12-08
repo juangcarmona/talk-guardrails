@@ -69,6 +69,13 @@ def dotnet(folder):
                        "-getProperty:Nullable,TreatWarningsAsErrors,EnforceCodeStyleInBuild,AnalysisLevel"],
         folder, pick="Nullable|TreatWarningsAsErrors|EnforceCodeStyleInBuild|AnalysisLevel")
     run("restore", ["dotnet", "restore", "Shop.sln"], folder)
+    test_project = folder / "tests/Orders.ArchTests/Orders.ArchTests.csproj"
+    local_version = (folder / "fixtures/local-package-version.xml").read_text(encoding="utf-8").strip()
+    changed_test_project = test_project.read_text(encoding="utf-8").replace('<PackageReference Include="xunit" />', local_version)
+    replace_temporarily(test_project, changed_test_project, lambda: run(
+        "central-version", ["dotnet", "build", "tests/Orders.ArchTests/Orders.ArchTests.csproj"], folder, 1, r"error NU1008"))
+    run("central-version-fixed", ["dotnet", "build", "tests/Orders.ArchTests/Orders.ArchTests.csproj"],
+        folder, pick=r"Build succeeded")
 
     def rejected_controller():
         built(folder, "written")

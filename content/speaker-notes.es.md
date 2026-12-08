@@ -1,91 +1,107 @@
 # Notas del ponente
 
-40 minutos de charla y 5 de preguntas. Cada [click] coincide con una revelación.
+40 minutos de charla y 5 de preguntas.
 
 ## event-cover
-⏱ 0:40 · Abre con la pregunta del Roundtable: ¿qué guardarraíles tiene ya vuestro repositorio? Pensad en la última vez que os falló un build, alguien os dejó un comentario en una PR o GitHub os pidió una aprobación. Hoy vamos a ver qué protege cada uno cuando los cambios los escribe un agente.
+⏱ 0:40 · ¿Qué guardarraíles tiene ya vuestro repo? Pensad en el último cambio que se quedó esperando en una PR. Guardad ese ejemplo.
 
 ## sponsors
-⏱ 0:30 · Agradece a NetCoreConf y a los patrocinadores. Avanza a la escena del coche para arrancar.
+⏱ 0:30 · Agradece a NetCoreConf y a los patrocinadores. Avanza al coche.
 
 ## title
-⏱ 0:50 · Con el coche parado: «Cada vez hay más gente desarrollando software con IA sin formación previa ni prácticas de ingeniería. Es lo que llamamos *vibe coding*.» Pulsa M: «Le describes lo que quieres al agente y, en minutos, tienes algo que parece funcionar.» El coche sigue por la misma carretera al aparecer el rótulo. Continúa hablando.
+⏱ 0:50 · Con el coche parado: «Le pido un cambio al agente. Dos minutos después tengo un diff y una build verde. ¿Qué sé ya de ese cambio?». Pulsa M, deja que arranque y sigue hasta la curva.
 
 ## three-roads
-⏱ 2:00 · «Luego llega el primer cambio serio. Si no hay tests ni revisión, es fácil romper lo que ya funcionaba y enterarse tarde.» Deja que aparezca el camión y que el coche caiga. Haz una pausa. «Probemos esa misma curva con algo que nos indique por dónde ir.»
-[click] Segunda pasada. Con pintura y señalización ya sabemos por dónde deberíamos ir. La línea sigue siendo cruzable. Con un agente, una instrucción concreta cambia lo que suele hacer, pero el resultado puede variar.
-[click] Tercera pasada. El coche se desvía de nuevo y el acero lo contiene. La barrera también guía, mediante el límite físico. La protección vale para ese lado y ese tramo. En software también importa dónde instalamos nuestro control.
+⏱ 2:00 · Deja entrar el camión. Espera al golpe antes de hablar. «La vamos a tomar otra vez. Lo único que vamos a cambiar es la carretera».
+[click] Señala la línea y la señal triangular con el coche inclinado. Es la P-30 de escalón lateral: a la derecha hay un desnivel. Un STOP también da una orden muy clara. El conductor puede seguir de largo. Deja que se vea la caída.
+[click] Mismo camión, mismo volantazo. Ahora se oyen casi las chispas. La valla te indica dónde acaba el carril y te contiene cuando llegas a él.
 
 ## definition
-⏱ 0:30 · Vuelve a lo que acabamos de ver. El equipo decide qué cambios quedan dentro de los límites aceptables. Un guardarraíl puede orientar al agente para que se mantenga dentro, o intervenir cuando un cambio se sale.
+⏱ 0:40 · En el repo también hay un límite: lo que el equipo acepta que entre. Una instrucción ayuda a mantenerse dentro. Una protección puede intervenir al cruzarlo. Vamos a poner nombre a las dos cosas.
 
 ## two-kinds
-⏱ 2:00 · Empieza con los guardarraíles blandos: nos indican por dónde ir. La señalización orienta, pero podemos cruzar la línea.
-[click] Añade los guardarraíles duros: nos mantienen dentro de los límites. El control impide continuar por el camino prohibido.
-[click] Compara ambos con una evaluación del modelo. Puede sugerir un cambio o pedir que se detenga el flujo. En el segundo caso, el flujo tiene que aplicar el bloqueo; una petición escrita por el modelo no lo detiene por sí sola. Su evaluación no es determinista.
-[click] Una PR cambia un workflow. CODEOWNERS pide revisión al equipo de Plataforma para .github/workflows/. Si la protección de rama exige su aprobación, la PR queda pendiente de Plataforma. El criterio es humano y el bloqueo lo aplica GitHub.
-[click] Añade la regla determinista: el compilador o Roslyn pueden emitir un warning que permite seguir, o un error que hace fallar la build local o en CI. Que exista bloqueo y que la evaluación sea determinista son ejes distintos. La antigua nota amarilla aludía a configurar la severidad de un mismo diagnóstico; ese detalle se puede explicar aquí oralmente, sin otro rótulo.
+⏱ 2:50 · Blandos. La pintura y la señal me dan suficiente información para corregir el rumbo. ¿Quién tiene que reaccionar? El que conduce.
+[click] Duros. Cuando alcanzo el acero, la barrera interviene. En software conviene precisar el paso: compilar, crear el commit, integrar o ejecutar un comando.
+[click] Aparece una fila por clic. Cuenta el primer ejemplo de cada pareja; deja el segundo a la vista. Imaginad un LLM que revisa un diff y encuentra una consulta sospechosa. Un workflow publica su sugerencia como comentario. Otro interpreta ese mismo veredicto y se queda esperando revisión. El juicio puede variar. Quien pausa la ejecución es el workflow.
+[click] Una PR cambia la CI. CODEOWNERS identifica al equipo de Plataforma para pedirle revisión. En una rama cuyo ruleset exige esa aprobación, el botón de merge queda bloqueado hasta que alguien autorizado apruebe.
+[click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
+
+## guidance
+⏱ 2:00 · «Lee la issue #42». Al empezar, el modelo tiene el prompt del sistema, mi petición y el historial que conserva el arnés. Según la configuración, también recibe instrucciones del repo, descripciones de tools y metadatos de las skills descubiertas, como nombre y descripción. De la issue, por ahora, tiene el número.
+[click] Si tiene acceso al gestor, puede consultar la issue. El gestor devuelve «Rechazar pedidos vacíos» y ese requisito entra en el contexto. Igual con el código: puede abrir un archivo o consultar CodeGraph si está conectado y tiene permiso. Abrirá un ADR pertinente si existe, las instrucciones completas de una skill cuando la seleccione o la spec si trabajamos con SDD y la tarea lo pide. Pasemos a una instrucción concreta del repo: dejar EF Core fuera del controlador.
 
 ## written
-⏱ 3:00 · Fiabilidad de los guardarraíles blandos. Lee el AGENTS.md: la persistencia se queda en infraestructura. Cuenta ejemplos propios de instrucciones que el agente no respetó.
-[click] Señala el using de EF Core y el contexto que entra en OrdersController. La regla del equipo se ha incumplido.
-[click] La build pasa. El compilador tiene todas las referencias que necesita. La salida solo certifica que compiló.
-[click] Pregunta al público: «¿Os ha pasado?». Deja espacio para ejemplos y comentarios. Después pasa directamente a guardarraíles duros y las normas de un proyecto .NET. La anécdota personal sobre normas de estilo queda para el comentario oral.
-
-## dotnet-kit
-⏱ 1:45 · Directory.Build.props comparte configuración entre los proyectos bajo ese directorio. Nullable activa el análisis de nulos. TreatWarningsAsErrors hace fallar la compilación con avisos del compilador, incluidos los de sus analizadores. AnalysisLevel selecciona el conjunto de reglas recomendado del SDK. EnforceCodeStyleInBuild lleva las reglas de estilo compatibles a la build. Si quieres contar la anécdota de StyleCop, hazlo aquí.
-[click] Señala las cuatro propiedades efectivas de Orders.Api. La configuración de Lighthouse también activa la auditoría NuGet, genera lockfiles y expone LighthouseModule al analizador con CompilerVisibleProperty.
-
-## editorconfig
-⏱ 1:45 · El archivo fija la convención y la severidad de cada diagnóstico. El ejemplo pide namespaces de archivo con IDE0161 y alineados con la carpeta con IDE0130.
-[click] La build falla en la primera línea de OrderStyle.cs. El mensaje de IDE0161 pide convertir el bloque a namespace Orders.Api seguido de punto y coma. IDE0130 está configurado, pero este ejemplo dispara IDE0161.
-
-## sonar-in-build
-⏱ 2:30 · La referencia global instala SonarAnalyzer.CSharp 10.38.0.16364 en los proyectos de la solución. Roslyn ejecuta el analizador al compilar con dotnet build en local y en CI. Un IDE compatible puede mostrar los diagnósticos durante la edición.
-[click] El ejemplo llama a app.Run(). ASP.NET Core ofrece RunAsync, que se puede esperar desde el programa principal.
-[click] Lee S6966 con fichero y línea. La build termina con código 1. Usa severity = error o none en .editorconfig según la política de cada regla. Configura parámetros de reglas en SonarLint.xml, incluido como AdditionalFiles. WarningsNotAsErrors excluye un diagnóstico de la promoción global si todavía tiene severidad warning. Documenta el responsable y la fecha de caducidad de cada excepción. En un proyecto se incorporaron estas reglas desde el principio. La frase «desde el tercer PR se mantuvo en A» queda pendiente de confirmar con Juan. La calificación A la calcula el servidor Sonar con su análisis y métricas. El paquete ejecuta las reglas en la build y ayuda a impedir que entren esas incidencias.
-
-## in-build
-⏱ 3:00 · Recupera la convención de AGENTS.md: los handlers deben ser internal sealed. Señala la palabra public en este handler. Lighthouse registra esa convención como diagnóstico LH1001.
-[click] Lee el error real y señala la corrección. La build vuelve a pasar al declarar internal sealed. Pregunta cómo sabríamos si el analizador deja de detectar el incumplimiento.
-
-## lighthouse-rehearsal
-⏱ 1:00 · El workflow .NET ejecuta verify:dotnet. El script intenta compilar un módulo con un handler público y una referencia prohibida entre módulos.
-[click] La ejecución local confirma el rechazo. El verificador exige código distinto de cero y los diagnósticos LH1001 y LH1002. Un fallo ajeno a esas reglas no pasa el ensayo.
+⏱ 1:30 · Le damos una regla al agente. Luego seguimos hablando, abre ficheros, ejecuta comandos… El contexto crece y a veces pierde de vista aquella regla. En Plain teníamos un proyecto hecho con spec-driven development. Fue un poco la semilla de lo que hoy es nuestra plataforma agéntica. Un día entré a mirarlo por casualidad. Abrías la solución y tenía muy buena pinta: los proyectos, las carpetas, todo organizado por vertical slices. Luego abrí los ficheros. En uno había varias clases de modelo juntas; en otro me encontré un mapeo que tomaba un atajo. Eso, mirando el árbol de carpetas, se me había pasado. Tuve que ponerme el gorro de desarrollador, que cada vez llevo menos tiempo puesto. Os pongo un ejemplo que seguro que os suena. En este repo le hemos pedido al agente que deje la persistencia en infraestructura.
+[click] Mirad qué recibe el controlador por el constructor: OrdersDbContext. Y unas líneas más abajo ya está consultando los pedidos. ¿Qué creéis que va a decir la build?
+[click] Compila. Ya sabíamos qué atajo queríamos evitar y se lo habíamos dejado por escrito. La próxima vez que ocurra, ¿cómo nos enteramos sin tener que abrir el controlador por casualidad?
 
 ## as-test
-⏱ 2:45 · Recupera el controlador de la build verde. NetArchTest examina los tipos compilados del namespace de controladores. La aserción exige que ninguno dependa de EF Core.
-[click] Lee el nombre de OrdersController en el fallo de xUnit. Mueve el acceso a datos fuera del controlador. La copia corregida pasa el test. Si el equipo quiere que el fallo impida integrar, tiene que exigir en CI el check que ejecuta este test.
+⏱ 3:00 · Acabamos de ver que el controlador compila. ¿Cómo hacemos que el próximo atajo se vea en cuanto alguien ejecute los tests?
+[click] Para este test de arquitectura he usado NetArchTest. Mirad las dos líneas del medio. La primera selecciona los tipos de Orders.Api.Controllers. La segunda dice que ninguno debe depender de EF Core. Por eso esperamos una lista vacía.
+[click] Ejecutamos dotnet test sobre la misma build. ¿Qué hay en la lista? OrdersController. Ese es el dato que recibe el agente para saber qué fichero abrir.
+[click] En azul veis un posible siguiente paso del agente. Abre el Get de OrdersController, mueve la consulta a db.Orders a infraestructura y vuelve a ejecutar dotnet test con compilación. Antes de aceptar el cambio, comprobaría que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
 
-## msbuild
-⏱ 2:15 · Señala el ProjectReference de Orders.Api. La demo solo permite referencias directas entre proyectos del mismo módulo. El target reúne las referencias que no cumplen esa regla y emite un error antes de resolver las referencias del proyecto.
-[click] Lee el error con Orders y Billing.Infrastructure. En la demo solo se añadió la referencia, sin usar ningún tipo de Billing. Quitarla deshace el acoplamiento. Si los módulos necesitan comunicarse, el equipo debe definir qué contrato permite el diseño y reflejarlo en la regla.
+## dotnet-kit
+⏱ 3:00 · A mano alzada. ¿Quién tiene cero warnings? ¿Quién tiene más de cien? ¿Y quién tendría que abrir el log para saberlo? Deja tiempo para que levanten la mano. Si mañana aparece uno más, ¿cómo os enteráis?
+[click] Mirad el interrogante de string?. Le he dicho al compilador que label puede ser null y en esa misma línea le pido su longitud. Con el análisis de nulabilidad activo, me avisa con CS8602. Mirad el exit 0. Si al agente le he pedido que deje la build verde, ya la tiene verde.
+[click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
+
+## editorconfig
+⏱ 1:30 · Con el posible null ya hemos tomado una decisión. ¿Pararíais también la build por unas llaves en un namespace?
+[click] En Directory.Build.props ya hemos visto qué pasa con los warnings. Ahora vamos a elegir una convención de C#, decidir dónde se escriben las versiones de los paquetes y comprobar una referencia entre proyectos.
+[click] En .editorconfig elegimos namespaces de archivo. A IDE0161 le damos severidad de warning. En los props tenemos activados EnforceCodeStyleInBuild y TreatWarningsAsErrors. Mirad qué pasa con estas llaves.
+[click] La build devuelve error IDE0161 en la primera línea de OrderStyle.cs. Es el aviso que acabamos de elegir, convertido en error por la política de la 10.
+[click] El agente puede quitar las llaves del namespace, terminar la declaración con punto y coma y recompilar. Ahora mirad una convención del proyecto de tests.
+
+## central-version
+⏱ 1:00 · Hemos acordado una sola versión de xUnit en Directory.Packages.props y activado ManagePackageVersionsCentrally. El agente ha puesto exactamente la misma versión en el proyecto de tests. ¿Pasa?
+[click] NuGet para la build durante el restore con NU1008. Las versiones coinciden. El problema es que el proyecto ha vuelto a declarar quién elige esa versión.
+[click] El agente quita Version de la referencia local. El proyecto sigue usando xUnit y toma la versión del fichero central. Al repetir el mismo dotnet build, pasa.
+
+## module-reference
+⏱ 1:00 · Ahora miramos a quién referencia Orders.Api. Este target recoge las referencias de proyecto que quedan fuera de la familia Orders.*. El agente ha añadido Billing.Infrastructure. ¿Hace falta usar una sola clase de Billing para que falle?
+[click] Basta la referencia. MSBuild ejecuta el target antes de resolver los proyectos y el mensaje identifica Orders y Billing.Infrastructure. Este fallo lo emite la tarea Error del target.
+[click] En esta demo la referencia está sin usar. El agente puede quitarla de Orders.Api.csproj y recompilar. Si necesitara datos de Billing, tocaría averiguar por dónde permite acceder el equipo. ¿Y si vuestra organización ya usa un analizador?
+
+## sonar-in-build
+⏱ 1:00 · Aquí puedes contar tu experiencia con Sonar. Quien use otro analizador reconocerá el caso. La referencia global hace que Roslyn cargue SonarAnalyzer.CSharp al compilar. Mirad app.Run().
+[click] S6966 señala la llamada y pide la alternativa asíncrona. Con nuestra configuración la build falla.
+[click] El agente puede usar await app.RunAsync() y recompilar. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
+
+## in-build
+⏱ 1:15 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
+[click] LH1001 nombra el handler y pide los dos modificadores. Ahora la convención tiene una implementación ejecutable.
+[click] Cambia la declaración y señala la build corregida. Con este mensaje el agente puede corregir el tipo y repetir el mismo comando.
+
+## lighthouse-rehearsal
+⏱ 1:15 · Imagina que en el próximo cambio de paquetes dejamos de cargar el analizador. ¿Cómo nos enteramos si todo el código bueno sigue compilando? Guardamos un módulo deliberadamente incorrecto.
+[click] El módulo tiene dos defectos conocidos. Compilarlo debe fallar por LH1001 y LH1002. Un error ajeno, por sí solo, no satisface el ensayo.
+[click] La salida de verify:dotnet es verde porque observó el rechazo esperado. Si la build inválida pasa o falta un diagnóstico, el verificador falla. Quien mantenga la regla puede revisar el registro del analizador antes de tocar el módulo de prueba.
 
 ## commit-ci
-⏱ 3:30 · Conventional Commits fue la regla que a mí se me olvidaba. Git pasa a commit-msg la ruta del fichero con el mensaje. El hook entrega esa ruta a commitlint con --edit "$1". Un ejemplo válido es «feat: add order handler».
-[click] Lee el fallo real de «orders». Commitlint marca tipo y asunto vacíos y el código 1 impide crear el commit local. CI usa la misma configuración para comprobar los mensajes entre la base y el head de la PR mediante --from y --to, con el historial necesario disponible. La protección de rama puede exigir ese check para integrar.
+⏱ 3:00 · Hasta aquí hemos comprobado código. Git también tiene puntos donde intervenir. Husky instala los hooks en esta demo. En pre-commit, lint-staged selecciona los .cs preparados y lanza dotnet format sobre esos archivos. Señala la línea COMPLETED del commit aceptado.
+[click] En commit-msg Git entrega la ruta del mensaje a commitlint. «orders» no trae tipo ni asunto según esta convención. El hook devuelve 1 y ese commit local no se crea. Esta es la regla que a mí se me olvidaba.
+[click] El agente corrige el mensaje y Git crea el commit. Otros clientes pueden saltarse los hooks locales. En la PR, CI puede verificar el rango de commits entre base y head y la rama puede exigir ese check.
 
 ## required-check
-⏱ 2:30 · La guía pedía usar tokens. Señala el hexadecimal en OrderBadge.ts y su reemplazo, tokens.surface. El comando de CI inspecciona el directorio ui.
-[click] Lee el archivo y la línea que devuelve el script. Ese código 1 hace fallar Guardrails. La corrección devuelve 0. Para impedir el merge, configura Guardrails como check obligatorio.
-
-## openspec-check
-⏱ 2:30 · Ahora la regla está en la especificación. El delta añade un requisito y el ejemplo de la derecha aporta el escenario con WHEN y THEN.
-[click] Lee el diagnóstico del cambio concreto. El workflow ejecuta openspec validate --changes --no-interactive y falla con ese requisito incompleto. El check cubre el documento. Los tests del servicio comprueban que realmente rechace pedidos vacíos.
+⏱ 3:00 · Volvemos a la skill. El diseño pide tokens. Mirad el fondo del componente. El script de esta demo inspecciona literales hexadecimales en TS y TSX fuera de la carpeta de tokens. Podríais aplicar una regla equivalente a CSS con el analizador adecuado.
+[click] OrderBadge.ts:1. Ahí está el #ffffff que la guía pedía evitar. El comando de CI devuelve 1.
+[click] El agente sustituye el literal por tokens.surface. Mismo comando, exit 0. Dejad que se lean ambos estados.
+[click] Para que el rojo anterior frene la integración, el ruleset de la rama tiene que exigir Guardrails. La captura es del script. La obligatoriedad es una decisión del equipo en el servidor.
 
 ## hook
-⏱ 3:00 · El agente propone ejecutar un comando. PreToolUse permite al host interceptarlo. Queremos que el resultado de los tests conserve el código de salida del test runner.
-[click] Enseña la salida al alimentar el hook con la llamada. En esta integración, exit 2 deniega el patrón seleccionado. El diagnóstico indica por qué el resultado del pipe puede engañar.
-[click] El filtro se limita a ese patrón. Para verificar de verdad, el runner de confianza ejecuta los tests directamente. Lección: protege el veredicto además del código.
+⏱ 2:30 · En el hook de Git, Git estaba a punto de crear un commit. Aquí el agente está a punto de usar una herramienta. Propone dotnet test con tail para leer solo las últimas líneas. Sin pipefail, el estado del pipe es el de tail.
+[click] El host consulta PreToolUse antes de lanzar el shell. Este hook reconoce ese patrón y devuelve 2. En esta integración el host deniega la llamada y el agente recibe el motivo. Todavía no se han ejecutado los tests.
+[click] El agente puede solicitar dotnet test directamente. Para aceptar la PR, CI ejecuta los tests sobre el commit candidato y guarda su propio resultado. El hook solo cubre el patrón de texto mostrado.
 
 ## evidence
-⏱ 1:00 · Acota con sandbox y permisos lo que el agente puede hacer. Verifica el commit exacto con un runner de confianza. Decide qué artefacto llega a producción y cómo revertir.
+⏱ 3:30 · Un caso de la demo de facturas. La regla es que A no puede leer una factura de B. El verificador devuelve dos tests verdes. Dadles un momento. ¿Aprobaríais el cambio?
+[click] En esta variante se ha quitado la comprobación del tenant y se ha cambiado lo esperado de Forbidden a OK. Lee el nombre del test en voz alta. El proceso comprobó exactamente lo que decía la aserción modificada.
+[click] Una medida que podemos tomar: exigir revisión del propietario al cambiar estos tests y el workflow que los ejecuta. En el IDE puedo mirar el diff. En un comando supervisado puedo pedir aprobación. Para una software factory desatendida delimito permisos, fijo un máximo de intentos y asigno a alguien el caso pendiente. CI verifica el commit y entregamos el artefacto de esa ejecución.
 
 ## greenfield
-⏱ 1:00 · Empieza con una build reproducible y un único comando que el equipo y CI puedan ejecutar. En .NET, usa global.json, .editorconfig y Directory.Build.props. Prueba un flujo crítico y un límite. En GitHub, CODEOWNERS pide revisión al equipo responsable, por ejemplo, cuando cambia .github/workflows/. Exige la aprobación del responsable en la protección de rama para que bloquee el merge. Define también quién revisa el propio archivo CODEOWNERS. Deja los comandos en AGENTS.md y separa las credenciales de entrega.
-
-## brownfield
-⏱ 1:00 · Captura un fallo recurrente y ejecuta el check en el paso que el equipo ya usa. Si hay mucha deuda, empieza con avisos, un módulo o las infracciones nuevas. Para CODEOWNERS, empieza con un módulo cuyo equipo pueda responder a las revisiones. Comprueba quién recibe las solicitudes y exige su aprobación cuando la revisión funcione. Pasa a bloquear con el check cuando sea fiable.
+⏱ 2:00 · Si el repo nace el lunes, elegid un límite del primer cambio y dejad un comando que cualquiera pueda ejecutar, también CI y el agente. Probadlo con un caso que deba fallar.
+[click] Si lleváis años con el repo, abrid el historial de PR. ¿Qué comentario os habéis cansado de escribir? Guardad el ejemplo, ejecutad el check en un módulo y mirad si el mensaje ayuda a corregirlo. Cuando os fiéis de él, exigidlo donde deba bloquear.
 
 ## contact
-⏱ 1:00 · Deja que el coche llegue al mirador. Pregunta dónde pondrían el próximo guardarraíl. Pide un fallo concreto, cómo detectarlo y en qué punto bloquear. Deja el QR y la pregunta en pantalla durante los cinco minutos de preguntas.
+⏱ 2:00 · Mientras el coche llega al mirador, deja la pregunta y el QR en pantalla. Elige un caso de la sala si sobra tiempo de charla. Este tramo absorbe hasta dos minutos de margen; al minuto 40 empiezan los cinco minutos de preguntas.

@@ -27,10 +27,11 @@ type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?
 export function Stage({ index, step, lang, still = false, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
-  const chapter = t(...(scene.chapter ?? acts[scene.act]))
+  const chapterAct = scene.id === 'dotnet-kit' ? [0, 2, 3][step] ?? scene.act : scene.act
+  const chapter = t(...(scene.chapter ?? acts[chapterAct]))
   const official = scene.layout === 'event-cover' || scene.layout === 'sponsors'
   const { shot, at, sheet, hold } = shotFor(index, step)
-  return <div className="sheet" data-layout={scene.layout} data-kind={scene.kind} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>
+  return <div className="sheet" data-layout={scene.layout} data-kind={scene.kind} data-act={scene.act} data-rail={actRail[chapterAct]} style={{ '--act': actColor[chapterAct] } as CSSProperties}>
     {!official && <Field form={shot.form} dusk={at / (scenes.length - 1)} still={still} sheet={sheet} traffic={shot.traffic} end={shot.end} hold={hold} />}
     {chapter && <div className="chapter-bar" aria-hidden="true" />}
     {chapter && <p className="chapter-label">{chapter}</p>}
