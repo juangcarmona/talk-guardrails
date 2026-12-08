@@ -30,61 +30,69 @@
 [click] Termina con una regla explícita. Si Roslyn emite un aviso, el build sigue. Como error, hace fallar el build. Si ese build es obligatorio, el cambio tampoco se integra.
 [click] Un modelo puede provocar un bloqueo. Una regla determinista puede quedarse en un aviso. Elige cómo evaluar la regla y qué consecuencia tendrá el resultado.
 
-## guidance
-⏱ 3:20 · Recorre las cuatro filas. Enseña dónde escribirías una regla compartida del repo, qué pondrías en un skill y por qué mantendrías el ADR junto al módulo que lo implementa. Un skill puede aportar procedimiento, comandos y ejemplos. El agente interpreta cuándo usarlo y cómo seguirlo. La validación ejecutable del sistema de diseño se puede invocar aparte.
-[click] Baja al producto. «Cancelar un pedido» deja abierta una decisión que cambia el comportamiento. La especificación dice cuándo se permite, un ejemplo de aceptación lo hace concreto, y el test puede probarlo. Explica qué gana un agente cuando recibe solo el contexto de la tarea, incluido un ejemplo real del repo. OpenSpec y producto como código sirven para mantener ese conocimiento revisable.
-
 ## written
-⏱ 2:00 · Lee la regla de AGENTS.md. Si el agente entiende «deja persistencia en infraestructura», debería mantener el controlador separado de EF Core. Dale al público unos segundos para pensar qué comprobaría el build normal.
-[click] El ejemplo de OrdersController está en el repo. Señala la referencia a OrdersDbContext y el using de EF Core. Ambos son válidos para el compilador cuando tiene esas referencias. La infracción está en la arquitectura elegida por el equipo.
-[click] Pregunta qué tendría que observar una comprobación para detectar el problema. Conserva este ejemplo durante el bloque, con el contexto necesario para interpretar cada salida.
+⏱ 2:00 · Lee el AGENTS.md: la persistencia se queda en infraestructura. Un skill puede explicar el procedimiento y un ADR explicar el porqué.
+[click] Señala el using de EF Core y el contexto que entra en OrdersController. La regla del equipo se ha incumplido.
+[click] La build pasa. El compilador tiene todas las referencias que necesita. La salida solo certifica que compiló.
+[click] Lección: cuando una regla importe lo suficiente, escribe la comprobación y decide dónde debe bloquear.
 
-## soft-to-hard
-⏱ 0:40 · Si importa mantener EF Core fuera del controlador, convierte la regla en una comprobación que pueda fallar. Decide dónde debe exigirse que pase y quién puede cambiar esa comprobación. Volveremos a los veredictos con el runner de confianza. Ahora vamos a ver el test.
+## confession
+⏱ 1:40 · «Yo siempre he odiado que me impongan normas. Llevas cinco, diez o quince años programando, tienes tus manías y las de los demás te molestan. ¿Acaso no sé programar? Con un agente escribiendo código, empecé a ver para qué servían esas normas. Le ponen carriles. El agente no se ofende si falla la build. Puede leer el error y corregirse. Y a mí también me salvan. Siempre se me olvida el formato del mensaje de commit». Lección: un error concreto indica dónde corregir.
 
-## as-test
-⏱ 3:20 · Lee el test de arriba abajo. Inspecciona el ensamblado de la API, acota el namespace de los controladores y busca dependencias de EF Core. Señala que estamos comprobando una propiedad específica del código compilado. NetArchTest y ArchUnitNET permiten expresar más reglas sobre capas, namespaces y dependencias.
-[click] Dibuja la relación de la salida con el código anterior. xUnit lista OrdersController como infractor. La salida se capturó en la solución de ejemplo. Supón que la corrección pasa el acceso a la capa adecuada y vuelve a correr ese test. Un test puede detectar el acoplamiento que se diseñó para buscar.
-[click] Sigue el resultado hasta su efecto. Si un desarrollador puede omitir el check al integrar, un test rojo por sí solo no protege la rama. Haz que el check sea requerido donde se hace el merge.
+## dotnet-kit
+⏱ 2:30 · Directory.Build.props activa nullable, convierte warnings en errores, selecciona el nivel de análisis y aplica las reglas de estilo en build. Es el punto común de la solución.
+[click] En .editorconfig pon por escrito lo que debería comprobarse: namespaces de archivo, namespace alineado con la carpeta, interfaces con I. La severidad decide qué diagnóstico falla.
+[click] BannedSymbols.txt veta DateTime.Now. El mensaje pide usar TimeProvider y le da al agente una alternativa concreta.
+[click] Para las reglas propias del equipo, registra un analizador Roslyn y configura su ID en .editorconfig. Veremos CQS001 en acción.
+[click] Para dependencias de capas, NetArchTest inspecciona el ensamblado. El test también tiene que ejecutarse.
+[click] Directory.Packages.props centraliza las versiones de paquetes; global.json fija el SDK con rollForward desactivado.
+[click] Husky invoca el formateo de lo preparado para commit y commitlint revisa el mensaje. CI repite el control sobre los commits del PR.
+[click] El workflow ejecuta build, tests y dotnet format --verify-no-changes. Exige el check Guardrails en la protección de rama.
+[click] Lee el SDK y las propiedades efectivas de MSBuild. Lección: comprueba la configuración que realmente hereda el proyecto.
+
+## warnings-as-errors
+⏱ 2:20 · En el greenfield, Sonar avisaba en CI y corregirlo exigía retrabajo. Decidimos actuar en cuanto aparecieran avisos. Incorporamos al build las reglas del paquete SonarAnalyzer.CSharp que podíamos aplicar: añade el paquete, configura la severidad de los diagnósticos y exige la build. El servidor sigue haciendo comprobaciones propias.
+[click] Señala la línea que escribió el agente: label puede ser null y se dereferencia.
+[click] Con TreatWarningsAsErrors=false, CS8602 aparece y el comando termina con exit 0.
+[click] Con el ajuste activo, la misma línea y el mismo CS8602 producen exit 1. El código de salida cambia la consecuencia.
+[click] Empieza por proyecto o sube regla a regla. WarningsNotAsErrors conserva el aviso mientras haya una excepción temporal con responsable y fecha. Lección: el agente recibe fichero, línea y diagnóstico.
 
 ## in-build
-⏱ 3:15 · En el PDF original, CA1848 se quedaba como warning y MOD002 era error. Aquí enseñamos el mismo cambio de severidad con una regla sencilla que cualquiera puede ver. BannedSymbols.txt veta DateTime.Now y sugiere TimeProvider. Explica por qué ayuda a controlar el reloj en pruebas. La configuración de warning es ilustrativa.
-[click] Cambia a error y señala RS0030 en la salida real. El analizador evalúa el símbolo en C# y el build falla por la severidad configurada. Discute a qué proyectos se aplica el .editorconfig. La compilación local da feedback rápido, y un build requerido protege la integración.
-[click] Conecta Nullable y CS8602, TreatWarningsAsErrors y DiagnosticAnalyzer para cuando las reglas disponibles no cubren la convención del equipo. Promueve el diagnóstico específico que te interesa y revisa cómo gestionas las supresiones.
+⏱ 4:00 · Una convención del equipo decía que los handlers debían ser internal y sealed. CQS001 lleva esa convención de la wiki y .editorconfig a un DiagnosticAnalyzer que ejecuta el compilador.
+[click] Lee la comprobación: busca el símbolo de ICommandHandler y compara la definición original de la interfaz. Comprueba visibilidad y que la clase esté sellada. El handler público incumple la regla; .editorconfig fija CQS001 como error.
+[click] Lee la salida: fichero, línea, identificador y nombre del handler. La corrección es cambiarlo a internal sealed. Enseña dónde aplicarías esta técnica a una regla que aún vive en una wiki.
+[click] MOD001–MOD005 son ejemplos de la misma familia: límites de implementación, visibilidad de entidades y ubicación de controladores. Lección: da a cada convención un diagnóstico y una corrección que se puedan leer.
+
+## as-test
+⏱ 2:45 · Volvemos al controlador. La build verde no comprobaba la regla. NetArchTest inspecciona el ensamblado de la API, restringe el namespace y busca dependencias de EF Core.
+[click] xUnit devuelve el tipo infractor. En la copia corregida se separa la persistencia y el test pasa. Pregunta en qué workflow se exige ese test.
+[click] Usa arquitectura para dependencias, integración para comportamiento y mutación para evaluar los propios tests. Lección: un test protege el merge cuando pasar ese test es obligatorio.
 
 ## msbuild
-⏱ 2:20 · Cambia de superficie. Un enlace de proyecto puede estar prohibido por arquitectura antes de analizar el código que lo usa. El ejemplo añade a Orders.Api una referencia a Billing.Infrastructure.
-[click] Lee la salida capturada de Directory.Build.targets. El target inspecciona ProjectReference y dispara Error si el prefijo del módulo no coincide. Un módulo real puede exponer proyectos de contratos que deba permitir la regla. La demo inspecciona la referencia declarada que aparece en el proyecto.
-[click] Contrasta con NetArchTest y da una regla de elección. Si te importa la referencia entre proyectos, puedes cambiar el grafo y protegerlo en build. Si te importa qué tipos usa un controlador, comprueba los tipos. Ambas capas se pueden combinar.
-
-## checks
-⏱ 2:05 · Lee la primera columna y pide que el público elija el sitio antes de mirar a la derecha. Un compilador no conoce cuándo se puede cancelar un pedido. Un test de dominio expresa ese invariante y un test de integración con Testcontainers comprueba que el resultado coincide con el entorno de persistencia. Stryker.NET responde a una pregunta distinta: cuánto falla la suite cuando cambiamos el programa deliberadamente. Si el tiempo se acorta, quédate con el ejemplo de cancelación.
+⏱ 2:15 · Orders intenta referenciar Billing.Infrastructure. Enseña el enlace del proyecto y el target que compara el prefijo del módulo antes de resolver referencias.
+[click] Lee el rechazo de MSBuild. Nombra el módulo que intenta el enlace y la implementación que debe evitar.
+[click] Reorienta al agente hacia un contrato permitido. Lección: protege el grafo de proyectos en build y las dependencias de tipos con el test de arquitectura.
 
 ## commit-ci
-⏱ 4:00 · Distingue la máquina local del servidor. Husky puede invocar dotnet format o commitlint. Esa ejecución puede impedir este commit local, pero hay otros clientes y otras vías para generar commits. En CI puedes ejecutar el mismo comando contra el candidato a merge.
-[click] Recupera el skill de diseño. Pide usar tokens, da ejemplos y muestra el procedimiento. La condición medible es dónde se permiten colores sueltos. El PDF original cuenta que la guía de diseño se convirtió en un script. La reunión entre ambas capas es el código de salida.
-[click] Sigue el efecto hasta GitHub. Automatizar la ejecución de un script aporta feedback. Configurar el check como obligatorio para esa rama cambia la consecuencia. Lo mismo con OpenSpec cuando hay un formato verificable, y con revisión de propietarios cuando hace falta criterio. Identifica quién puede cambiar los checks o aplicar una excepción.
+⏱ 3:30 · Conventional Commits fue la regla que a mí se me olvidaba. «orders» no cuenta qué clase de cambio se está haciendo.
+[click] Lee los dos hooks. Pre-commit usa lint-staged para pasar a dotnet format los ficheros preparados. Commit-msg entrega a commitlint el fichero del mensaje.
+[click] En las dos ejecuciones, dotnet format termina. Commitlint rechaza «orders» por tipo y asunto vacíos, y acepta «feat: add order handler».
+[click] Repite commitlint en CI sobre los commits del PR. Lección: el agente puede reparar el mensaje al primer intento y el servidor puede exigir el mismo resultado.
 
-## delivery
-⏱ 3:00 · Empieza en restore. Un lockfile fija la resolución esperada en modo bloqueado y NuGet Audit informa de vulnerabilidades conocidas. En el artefacto, un SBOM describe componentes y una firma da una forma de verificar identidad e integridad. Explica con un ejemplo dónde se toma la decisión de despliegue. En ejecución, un canary, un umbral de errores y un rollback limitan el efecto de un fallo que se escapó.
-[click] Pide clasificar un SBOM. Generarlo aporta evidencia. Rechazar un paquete o una imagen por una política explícita es otra operación. Aplica la misma distinción a alertas de OpenTelemetry y a un rollback configurado.
+## required-check
+⏱ 5:00 · La guía pedía usar tokens. Muestra el color directo junto a la versión que usa tokens.surface. El skill da al agente contexto y el comando que debe ejecutar.
+[click] Lee el archivo y la línea del fallo. Corrige el color, vuelve a ejecutar el mismo comando y comprueba el exit 0. Lección del script: una regla del documento puede señalar exactamente dónde corregir.
+[click] Pasa a OpenSpec. El delta añade un requisito de validación y le falta un escenario. Enseña la corrección con WHEN y THEN.
+[click] Muestra el check que falla, el detalle del escenario y el check verde después de corregir. Lección de OpenSpec: valida el documento de cambio; el comportamiento se prueba aparte.
+[click] El script de diseño fue un documento y los analizadores fueron convenciones de .editorconfig. CI ejecuta los comandos y la protección de rama exige el resultado. Lección: decide dónde se vuelve obligatorio lo que antes se pedía por escrito.
 
 ## hook
-⏱ 3:00 · Dibuja la frontera de la llamada de herramienta. El agente propone, el host recibe y el hook se dispara en un punto configurado. Menciona que los eventos y el formato de respuesta dependen de la plataforma.
-[click] La salida viene de ejecutar el script con la entrada que recibe PreToolUse. Este hook rechaza el patrón mostrado para evitar una lectura falsa del código de salida. El exit 2 se refiere a esta integración de Claude Code. La comprobación de patrones tiene una cobertura limitada.
-[click] Conecta con el ejemplo de xUnit. Para aceptar un cambio, el ejecutor de confianza puede correr dotnet test directamente, guardar el resultado y atribuirlo al commit que realmente verificó.
-
-## authority
-⏱ 2:00 · Traza las tres fronteras. El sandbox gobierna lo que el proceso puede leer, escribir o alcanzar. Las credenciales y el servicio gobiernan qué operaciones remotas se aceptan. La aprobación y el presupuesto gobiernan si el agente puede seguir por sí solo y cuántos intentos tiene. Pon como ejemplo una identidad que puede proponer un cambio pero requiere una autorización externa para integrarlo. Un check de CI protege la transición que le han asignado.
+⏱ 3:00 · El agente propone ejecutar un comando. PreToolUse permite al host interceptarlo. Queremos que el resultado de los tests conserve el código de salida del test runner.
+[click] Enseña la salida al alimentar el hook con la llamada. En esta integración, exit 2 deniega el patrón seleccionado. El diagnóstico indica por qué el resultado del pipe puede engañar.
+[click] El filtro se limita a ese patrón. Para verificar de verdad, el runner de confianza ejecuta los tests directamente. Lección: protege el veredicto además del código.
 
 ## evidence
-⏱ 2:00 · Un Stop hook puede pedir otra corrección tras un fallo. El límite de reintentos debe permitir terminar con estado fallido. Terminar y aceptar tienen responsables distintos.
-[click] Imagina que cambian los tests junto con el código. A veces corregir el test es legítimo. La evidencia requiere revisar ese cambio, proteger el flujo de verificación y ejecutar sobre el commit que se va a integrar.
-[click] El mismo commit debe llegar a la revisión y al check. Si cambia, se vuelve a verificar. Para el despliegue se puede aplicar el mismo vínculo al artefacto.
-
-## takeaway
-⏱ 0:40 · Vuelve a la curva y al punto negro. ¿Qué fallo se repite en vuestro repo?
-[click] Escribe cómo observarlo, quién debe poder dar el paso y qué resultado tiene que bloquearlo. Algunas reglas seguirán siendo guía, y los casos que requieren criterio pueden resolverse con revisión.
+⏱ 2:00 · Tres preguntas. Acota con sandbox y permisos lo que el agente puede hacer. Verifica el commit exacto con un runner de confianza y protege tests y workflow. Verifica qué artefacto llega a producción y cuándo se puede seguir o revertir. Lección: que el agente termine y que aceptemos su trabajo son decisiones distintas. El catálogo desarrolla el alcance, los controles de entrega y las excepciones.
 
 ## contact
-⏱ 1:20 · Cierra con el mirador y deja visible la pregunta. A partir de 40:00, cinco minutos de preguntas. Si el público necesita ejemplos, vuelve a la matriz o al mapa de compilación y tests.
+⏱ 2:00 · Deja que el coche llegue al mirador. Pregunta dónde pondrían el próximo guardarraíl. Pide elegir un fallo que se repita, cómo detectarlo y en qué punto bloquear. Abre el catálogo para ver la lista y los ejemplos reproducibles. Al llegar a 40:00, deja el QR y la pregunta en pantalla durante los cinco minutos de preguntas.

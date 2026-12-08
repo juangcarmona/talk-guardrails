@@ -57,7 +57,7 @@ code, pre, kbd { font-family: var(--mono); }
 .event-cover-art, .sponsors-art { display: block; width: 100%; height: 100%; object-fit: cover; }
 .event-cover-copy { position: absolute; left: 1000px; top: 280px; width: 900px; color: #fff; text-shadow: 0 3px 22px rgb(22 4 38 / 75%); }
 .event-cover-copy h1 { margin: 0; font-size: 136px; line-height: 1; letter-spacing: -.035em; font-weight: 850; }
-.event-cover-subtitle { margin: 22px 0 0; max-width: 900px; font-size: 40px; line-height: 1.12; font-weight: 650; }
+.event-cover-copy h1 span { display: block; margin-top: 20px; font-size: 40px; line-height: 1.12; font-weight: 650; letter-spacing: 0; }
 .event-cover-speakers { margin: 54px 0 0; font-size: 27px; font-weight: 550; }
 
 .roundtable-table {
@@ -107,6 +107,26 @@ code, pre, kbd { font-family: var(--mono); }
 .code.roundtable-code pre { font-size: 29px; line-height: 1.38; padding-block: 15px; }
 .code.roundtable-code .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .contact-question { max-width: 700px; font-size: 39px; font-weight: 700; line-height: 1.15; }
+.scene .contact-question { font-size: 57px; text-wrap: balance; }
+.contact-catalog { display: grid; gap: 12px; color: var(--ink); font: 600 24px var(--mono); }
+
+.practice-stack { display: grid; gap: 16px; }
+.practice-note {
+  margin: 0; padding: 14px 20px; background: rgb(13 15 18 / 97%);
+  font-size: 31px; line-height: 1.2;
+}
+.practice-note b { margin-right: 12px; color: var(--amber); }
+.code.practice-code pre { font-size: 27px; line-height: 1.26; padding-block: 12px; }
+.code.practice-code figcaption { font-size: 19px; padding: 7px 16px; overflow-wrap: anywhere; }
+.code.practice-code .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code.demo-console .term-line { animation: none; clip-path: none; }
+.practice-review { display: grid; gap: 18px; margin: 0; }
+.practice-review > div {
+  display: grid; grid-template-columns: 430px 1fr; gap: 25px; padding: 18px 22px;
+  background: rgb(13 15 18 / 97%);
+}
+.practice-review dt { font-weight: 750; }
+.practice-review dd { margin: 0; }
 
 /* Chapter bar: the act's road marking along the top edge */
 .chapter-bar { position: absolute; left: 28px; right: 28px; top: 28px; height: 10px; background: var(--act); view-transition-name: chapter-bar; }
@@ -669,6 +689,11 @@ tr.rv { transform: none; }
 .w-amber::after { content: ''; display: block; height: .09em; background: var(--amber); }
 .sheet[data-kind='slide'] .field { filter: blur(2px) brightness(.46) saturate(.82); transform: scale(1.02); }
 .sheet[data-kind='slide']::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(90deg, rgb(8 9 11 / 65%), rgb(8 9 11 / 32%) 48%, rgb(8 9 11 / 65%)); }
+.sheet[data-kind='slide']:has(.scene .code, .scene table, .practice-review)::before {
+  background:
+    radial-gradient(ellipse at 86% 85%, rgb(8 9 11 / 82%) 0%, transparent 62%),
+    linear-gradient(90deg, rgb(8 9 11 / 65%), rgb(8 9 11 / 32%) 48%, rgb(8 9 11 / 65%));
+}
 .narrative-catalog { flex: 0 0 auto; gap: 12px; }
 .narrative-catalog .tile { min-height: 100px; padding: 14px 18px 16px; border-top-width: 5px; }
 .narrative-catalog .tile b { font-size: 26px; }

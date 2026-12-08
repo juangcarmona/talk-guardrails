@@ -1,0 +1,9 @@
+$ npx --no-install openspec validate submit-order --type change --no-interactive
+Exit: 1
+
+Change 'submit-order' has issues
+✗ [ERROR] orders/spec.md: ADDED "Order validation" must include at least one scenario
+Next steps:
+  - Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements
+  - Each requirement MUST include at least one #### Scenario: block
+  - Debug parsed deltas: openspec show submit-order --json --deltas-only\n

@@ -1,0 +1,11 @@
+$ dotnet msbuild src/Orders.Api/Orders.Api.csproj -getProperty:Nullable,TreatWarningsAsErrors,EnforceCodeStyleInBuild,AnalysisLevel
+Exit: 0
+
+{
+  "Properties": {
+    "Nullable": "enable",
+    "TreatWarningsAsErrors": "true",
+    "EnforceCodeStyleInBuild": "true",
+    "AnalysisLevel": "latest-recommended"
+  }
+}\n

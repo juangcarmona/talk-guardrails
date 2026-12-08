@@ -1,0 +1,6 @@
+$ npm run prepare
+Exit: 0
+
+
+> prepare
+> husky\n

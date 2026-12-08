@@ -30,61 +30,69 @@
 [click] End on a rule written explicitly. A Roslyn warning lets the build continue. An error fails the build. If that build is required, the change cannot merge.
 [click] A model's verdict can block the workflow. A deterministic rule can simply warn. Choose a way to evaluate the rule and decide what happens with the result.
 
-## guidance
-⏱ 3:20 · Walk through the examples. Where would you put a repository rule, what does a skill add, and why keep an ADR near a working example? A skill can provide a procedure, commands, and examples. The agent still interprets when to apply them. The design system's executable validator can be invoked separately.
-[click] Move to product intent. “Cancel an order” leaves open a decision that changes the behavior. A specification says when to allow it. An acceptance example makes it concrete. A test can exercise it. Show why scoped context and an existing example help an agent find the right answer. OpenSpec and product knowledge as code can keep that material reviewable.
-
 ## written
-⏱ 2:00 · Read the AGENTS.md rule. If the agent understands “keep persistence in infrastructure,” it will keep the controller apart from EF Core. Give the room a moment to think about what a normal build actually checks.
-[click] Point to OrdersDbContext and the EF Core import. Both are legal when the relevant references are present. The violation is against an architecture chosen by the team.
-[click] Ask what a check would need to observe to detect it. Keep this example in mind while we look at separate ways of enforcing a rule.
+⏱ 2:00 · Read AGENTS.md: persistence stays in infrastructure. A skill can explain the procedure and an ADR can explain the reasons.
+[click] Point to the EF Core import and the context in OrdersController. The code violates the team’s rule.
+[click] The build passes. The compiler has the references it needs. This output only certifies that it compiled.
+[click] Lesson: when a rule matters enough, write the check and decide where it should block.
 
-## soft-to-hard
-⏱ 0:40 · If keeping EF Core out of the controller matters, turn that rule into a check that can fail. Decide where it has to pass and who can change the check. We will return to verdicts with the trusted runner. Now look at the test.
+## confession
+⏱ 1:40 · “I always hated being told how to code. After five, ten or fifteen years you have habits of your own, and other people’s annoy you. Don’t I know how to code? Once an agent started writing code, I saw what those rules were for. They put it in a lane. An agent doesn’t get offended when the build fails. It can read the message and fix it. The rules help me too. I always forget the commit message format.” Lesson: a specific error points at something you can fix.
 
-## as-test
-⏱ 3:20 · Read the test. It starts with the API assembly, narrows the scope to the controller namespace, and looks for dependencies on EF Core. NetArchTest and ArchUnitNET let us express more rules for layers, namespaces and dependencies.
-[click] Connect the output to the previous snippet. xUnit names OrdersController as the offender. We captured the output from the sample solution. If you move persistence to the appropriate layer, run the same assertion again. The test can detect the coupling it was built to find.
-[click] Follow the result to its effect. A failed test only protects merge when the integration workflow requires it to pass.
+## dotnet-kit
+⏱ 2:30 · Directory.Build.props enables nullable checking, treats warnings as errors, sets the analysis level and enforces code style in the build. It applies across the solution.
+[click] Put the rules in .editorconfig: file-scoped namespaces, namespace matches folder, and interface names start with I. Severity determines which diagnostics fail.
+[click] BannedSymbols.txt bans DateTime.Now. The message recommends TimeProvider and gives the agent a specific replacement.
+[click] For team rules, register a Roslyn analyzer and set the diagnostic ID in .editorconfig. We’ll see CQS001 at work.
+[click] To check layer dependencies, have NetArchTest inspect the assembly. The test itself has to run.
+[click] Directory.Packages.props centralizes package versions. global.json pins the SDK with roll-forward disabled.
+[click] Husky formats staged files and commitlint checks the message. CI repeats the message check across the PR.
+[click] Run build, tests and dotnet format --verify-no-changes in CI. Require the Guardrails check on the branch.
+[click] Read the SDK version and effective MSBuild properties. Lesson: verify the configuration the project actually inherits.
+
+## warnings-as-errors
+⏱ 2:20 · On a greenfield project, Sonar warned in CI and fixing the findings meant rework. We decided to act when warnings appeared. We brought the applicable rules forward into the build: add the SonarAnalyzer.CSharp package, choose diagnostic severities and require a passing build. The server still runs its own checks.
+[click] Point to what the agent wrote: label can be null and the code dereferences it.
+[click] With TreatWarningsAsErrors=false, CS8602 appears and the command exits 0.
+[click] With the setting enabled, the same source line and CS8602 now produce exit 1. The exit code changes the consequence.
+[click] Start one project at a time or promote one rule at a time. WarningsNotAsErrors preserves the warning during a temporary exception with an owner and an expiry. Lesson: give the agent a file, line and diagnostic.
 
 ## in-build
-⏱ 3:15 · In the PDF, CA1848 stays a warning and MOD002 is an error. Here we demonstrate the same severity change using a simple rule you can read. BannedSymbols.txt lists DateTime.Now and suggests TimeProvider. Explain why an injectable clock is useful in tests. The warning setting is illustrative.
-[click] Switch to error and point out RS0030 in the real output. The Roslyn analyzer checks the C# symbol and severity makes the build fail. Ask which projects the .editorconfig applies to. Local compilation is fast feedback. A required build protects integration.
-[click] Mention nullable and CS8602, TreatWarningsAsErrors, and DiagnosticAnalyzer if the available tools do not express your convention. Promote the rule you care about and decide what to do with suppressions.
+⏱ 4:00 · A team convention said handlers must be internal and sealed. CQS001 brings that convention from the wiki and .editorconfig into a DiagnosticAnalyzer the compiler runs.
+[click] Walk the check. It looks up the ICommandHandler symbol and compares the interface’s original definition. It checks visibility and sealing. The public handler fails the rule, and .editorconfig makes CQS001 an error.
+[click] Read the output: file, line, ID and handler name. The fix is internal sealed. Ask which rule in their wiki they could express in this way.
+[click] MOD001–MOD005 represent the same family of checks: implementation boundaries, entity visibility and controller placement. Lesson: give the convention a diagnostic and an actionable correction.
+
+## as-test
+⏱ 2:45 · Return to the controller. The green build did not check this rule. NetArchTest inspects the API assembly, narrows the namespace and finds EF Core dependencies.
+[click] xUnit returns the offending type. The corrected copy moves persistence out and the test passes. Ask where that test is required.
+[click] Use architecture tests for boundaries, integration tests for behavior and mutation testing to evaluate the tests. Lesson: a test protects merge when passing it is required.
 
 ## msbuild
-⏱ 2:20 · Switch enforcement surfaces. A reference can be architecturally forbidden before anything analyzes code using it. In this example Orders.Api references Billing.Infrastructure.
-[click] Read the captured output from Directory.Build.targets. It inspects ProjectReference and raises an Error when the module prefix differs. A real module can expose contracts that you explicitly allow. This sample checks the declared reference you see on screen.
-[click] Contrast this with NetArchTest. If you care about project edges, check the project graph. If you care which types a controller uses, inspect the dependencies on those types. You can apply both.
-
-## checks
-⏱ 2:05 · Read the left column and let the room pick the surface before showing the tools. The compiler does not know when to allow cancellation. A domain test expresses the invariant. An integration test with Testcontainers checks behavior with persistence. Stryker.NET asks how the suite responds to deliberate mutations. When short on time, stay with the order example.
+⏱ 2:15 · Orders tries to reference Billing.Infrastructure. Show the project edge and the target that compares module prefixes before resolving references.
+[click] Read the rejection from MSBuild. It names both the module adding the dependency and the implementation it must avoid.
+[click] Send the agent towards a permitted contract. Lesson: protect project edges in the build and type dependencies in the architecture test.
 
 ## commit-ci
-⏱ 4:00 · Distinguish the local machine and the server. Husky can run dotnet format or commitlint and refuse this local commit. There are other clients and ways to generate commits. CI can run the same command against the merge candidate.
-[click] Return to the design skill. It asks for tokens, gives examples and suggests a procedure. The part we can check is where raw colors may appear. The PDF tells how a design guide became a script. The exit status is how that script feeds the workflow.
-[click] Follow the outcome to GitHub. Running the check gives feedback. Requiring it changes the effect of a failure on the branch. Apply that to OpenSpec validation where there is a machine-readable rule, and require owners’ review where judgment is needed. Identify who can change the checks or grant exceptions.
+⏱ 3:30 · Conventional Commits was the rule I always forgot. “orders” does not say what kind of change the commit makes.
+[click] Read both hooks. Pre-commit uses lint-staged to pass staged paths to dotnet format. Commit-msg gives commitlint the message file.
+[click] Formatting finishes in both runs. Commitlint rejects “orders” for empty type and subject, and accepts “feat: add order handler”.
+[click] Run commitlint in CI across the PR commits too. Lesson: the agent can fix its message immediately and the server can require the same result.
 
-## delivery
-⏱ 3:00 · Start at restore. A lockfile records the expected resolution with locked restore, and NuGet Audit reports known vulnerabilities. An SBOM describes components. A signature provides something to verify about the artifact’s identity and integrity. Say where the deployment decision is made. At runtime, a canary, an error threshold and rollback can limit the impact of what escaped.
-[click] Ask the room to classify an SBOM. Producing it provides evidence. A policy rejecting a package or image is a separate operation. Apply the same reasoning to OpenTelemetry alerts and a configured rollback.
+## required-check
+⏱ 5:00 · The guide said to use tokens. Show the raw color alongside the version using tokens.surface. The skill gives the agent context and a command.
+[click] Read the failure’s file and line. Fix the color, rerun the same command and check exit 0. Token lesson: an executable document rule can point at exactly what needs fixing.
+[click] Move to OpenSpec. The delta adds a validation requirement without a scenario. Show the fix with WHEN and THEN.
+[click] Show the failed check, the scenario diagnostic and the green check after correction. OpenSpec lesson: it validates the change document. Tests validate the behavior.
+[click] The design script began as a document. The analyzers began as .editorconfig conventions. CI runs both commands and branch protection requires the result. Lesson: choose where a rule expressed in prose becomes mandatory.
 
 ## hook
-⏱ 3:00 · Trace a tool call. The agent proposes an action, the host receives it, and the configured hook runs at that point. Event and return formats depend on the platform.
-[click] We captured the output by feeding the script the input PreToolUse receives. The hook rejects the pattern shown so the agent does not confuse the two commands’ exit statuses. Exit 2 refers to this Claude Code integration. Pattern matching only covers the patterns it recognizes.
-[click] Connect back to xUnit. To accept a change, have the trusted executor run dotnet test directly, capture the result and attach it to the commit it actually verified.
-
-## authority
-⏱ 2:00 · Trace the boundaries. The sandbox governs what the process can read, write and reach. Credentials and the service govern which remote actions are accepted. Approvals and budgets decide how far the agent can get and how often it can try. Give the example of an identity that can propose a change while integration requires authorization outside the run. A CI check protects the transition it is required for.
+⏱ 3:00 · The agent proposes a tool call. PreToolUse lets the host intercept it. We want the test runner’s exit status to reach the workflow.
+[click] Show the capture from feeding the call to the hook. In this integration, exit 2 denies the selected pattern. The message tells the agent why the pipe can misreport the test result.
+[click] The filter covers that pattern. For verification, have a trusted runner execute the tests directly. Lesson: protect the verdict as well as the code.
 
 ## evidence
-⏱ 2:00 · A Stop hook can ask for more work after a failing test. A retry limit lets the run end in failure. Stopping and accepting are separate decisions.
-[click] Imagine the tests change with the code. Sometimes fixing a test is legitimate. Trustworthy evidence requires reviewing that change, securing the verification workflow and running against the integration candidate.
-[click] Bind the review and check to that commit. If the candidate changes, verify again. Apply the same binding to the release artifact at deploy time.
-
-## takeaway
-⏱ 0:40 · Return to the bend and the dangerous stretch of road. What failure keeps recurring in your repo?
-[click] Say how to detect it, who should be allowed through and which result should block. Some rules stay as guidance. Some need a person to judge the result.
+⏱ 2:00 · Three questions. Scope what the agent can do using its sandbox and permissions. Verify the exact commit from a trusted runner and protect the workflow and tests. Verify which artifact reaches production and when rollout can proceed or be reversed. Lesson: the run can end and the work still needs acceptance. The catalog covers scope, release controls and exceptions.
 
 ## contact
-⏱ 1:20 · Close at the overlook. From 40:00, leave the question visible for five minutes of Q&A. Return to the matrix or build and testing map for examples if needed.
+⏱ 2:00 · Let the car reach the overlook. Ask where people would put the next barrier. Pick a recurring failure, how to detect it and where it should block. Point to the catalog and its runnable examples. At 40:00, leave the question and QR up for five minutes of Q&A.

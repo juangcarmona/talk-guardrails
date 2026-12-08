@@ -1,0 +1,6 @@
+$ npm ci --ignore-scripts --no-audit --no-fund
+Exit: 0
+
+npm warn deprecated git-raw-commits@5.0.1: Deprecated and no longer maintained. Use @conventional-changelog/git-client instead.
+
+added 186 packages in 17s\n

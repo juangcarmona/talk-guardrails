@@ -1,0 +1,4 @@
+$ dotnet --version
+Exit: 0
+
+10.0.404\n

@@ -1,25 +1,26 @@
-# Snippets
+# Demos de OutRun
 
-Everything on screen in the deck that is code or console output comes from here, run for real on 6 December 2026 (.NET SDK 10.0.404, Node 24).
+Las demos usan una solución neutral de pedidos y facturación. El script aplica las variantes incorrectas sobre una copia temporal y ejecuta allí los comandos y los hooks. Los ejemplos de origen no se editan al capturar resultados.
 
-| Slide | Source | Output |
+Desde la raíz, ejecuta:
+
+    python research/snippets/capture-netcoreconf.py all
+
+Necesitas Python 3, Git, Node.js 24, npm y .NET SDK 10.0.404. Los paquetes de .NET están definidos en [Directory.Packages.props](dotnet/Directory.Packages.props) y los de Node en el [lockfile](workflow/package-lock.json). Los argumentos opcionales dotnet y workflow ejecutan solo ese grupo.
+
+| En la charla | Qué leer | Evidencia |
 | --- | --- | --- |
-| `soft-code`, `arch-test` | `dotnet/src/Orders.Api/Controllers/OrdersController.cs`, `dotnet/tests/Orders.ArchTests/ControllerRules.cs` | `output/arch-test.txt` (`dotnet test`) |
-| `build-console` | `dotnet/Directory.Build.targets` | `output/msbuild-guard.txt`: add `src/Billing.Infrastructure` as a reference of `Orders.Api`, then `dotnet build src/Orders.Api` |
-| (not on screen since the `ladder` sheet was cut) | `PrivateAssets="compile"` on the EF Core package in `Orders.Infrastructure.csproj` | `output/private-assets-build.txt` |
-| `agent-hook`, `agent-console` | `hook/no-piped-verdicts.mjs` | `output/hook.txt`: the hook run by hand with the JSON Claude Code sends on stdin |
+| Regla escrita y build verde | [AGENTS.md](dotnet/AGENTS.md) y [controlador con EF Core](dotnet/fixtures/OrdersController.cs.txt) | [Build](output/netcoreconf/written.txt) |
+| Configuración efectiva | [Props](dotnet/Directory.Build.props), [.editorconfig](dotnet/.editorconfig), [APIs prohibidas](dotnet/BannedSymbols.txt) y [SDK](dotnet/global.json) | [SDK](output/netcoreconf/sdk.txt), [propiedades](output/netcoreconf/properties.txt) |
+| Avisos como errores | [OrderLabel](dotnet/fixtures/OrderLabel.cs.txt) y [props](dotnet/Directory.Build.props) | [Aviso](output/netcoreconf/nullable-warning.txt), [error](output/netcoreconf/nullable-error.txt) |
+| CQS001 | [Analizador](dotnet/src/Orders.Analyzers/HandlerAnalyzer.cs), [.editorconfig](dotnet/.editorconfig) y [handler público](dotnet/fixtures/SubmitOrderHandler.cs.txt) | [Error](output/netcoreconf/cqs001.txt), [build corregida](output/netcoreconf/corrected-build.txt) |
+| Test de arquitectura | [xUnit y NetArchTest](dotnet/tests/Orders.ArchTests/ControllerRules.cs) | [Fallo](output/netcoreconf/arch-test.txt), [test corregido](output/netcoreconf/corrected-test.txt) |
+| Referencia prohibida | [Target de MSBuild](dotnet/Directory.Build.targets) y [referencia](dotnet/fixtures/forbidden-reference.xml) | [Rechazo](output/netcoreconf/msbuild.txt) |
+| Husky y commitlint | [pre-commit](workflow/.husky/pre-commit), [lint-staged](workflow/lint-staged.config.mjs) y [commit-msg](workflow/.husky/commit-msg) | [Commit rechazado](output/netcoreconf/commit-rejected.txt), [commit aceptado](output/netcoreconf/commit-accepted.txt) |
+| Tokens en el skill y en CI | [Guía](workflow/guide/design-tokens.md), [skill](workflow/skill/SKILL.md), [script](more/tokens/check-tokens.mjs) y [workflow](workflow/.github/workflows/guardrails.yml) | [Fallo](output/netcoreconf/tokens-rejected.txt), [corrección](output/netcoreconf/tokens-accepted.txt) |
+| OpenSpec en CI | [Delta sin escenario](workflow/fixtures/invalid-spec.md), [delta corregido](workflow/openspec/changes/submit-order/specs/orders/spec.md) y [workflow](workflow/.github/workflows/guardrails.yml) | [Check fallido](output/netcoreconf/spec-rejected.txt), [diagnóstico](output/netcoreconf/spec-details.txt), [check verde](output/netcoreconf/spec-accepted.txt) |
+| PreToolUse | [Hook de demostración](hook/no-piped-verdicts.mjs) | [Rechazo](output/netcoreconf/hook-rejected.txt), [llamada permitida](output/netcoreconf/hook-accepted.txt) |
 
-Sources for the later examples, in `more/`. Except where a file is named, their output is on the slides as it was captured and is not saved here.
+Cada captura en output/netcoreconf incluye el comando y el código de salida. evidence.json contiene los extractos que se leen en pantalla. El script elimina los prefijos absolutos de la copia temporal. El workflow se ejecuta en el repo de ejemplo cuando se copia allí la fixture. Para bloquear el merge, configura el check **Guardrails** como obligatorio en la rama que corresponda.
 
-| Slide | Source |
-| --- | --- |
-| `paint-skill` | `more/tokens/check-tokens.mjs`: fails on hex colours outside the token files |
-| `banned` | `more/banned-apis/`: `BannedSymbols.txt`, the props, the `.editorconfig` that makes RS0030 an error and `Orders.Api/OrderService.cs`. Output re-run on 7 December 2026 (.NET SDK 11.0.100, help URL trimmed): `output/banned-apis.txt` |
-| `nullable` | `more/nullable/`: nullable warnings as errors, `OrderService.cs` dereferencing a possible null (CS8602) |
-| `migrations` | `more/ci/migrations.yml`: `dotnet ef migrations has-pending-model-changes` in CI |
-| `stop-console` | `more/hook/tests-before-done.mjs`: Stop hook that runs `dotnet test` and checks `stop_hook_active` |
-| `gaming` | `more/ci/check-pragmas.mjs`: fails on `#pragma warning disable` without a reason |
-
-`clean.py` strips the absolute path of this folder from build output.
-
-The guard also fires on projects that reach a forbidden project transitively (`Orders.ArchTests` through `Orders.Api`).
+El ejemplo de Sonar es oral. El paquete público de referencia es [SonarAnalyzer.CSharp](https://www.nuget.org/packages/SonarAnalyzer.CSharp).

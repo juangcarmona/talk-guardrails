@@ -1,0 +1,4 @@
+$ git config --local --get core.hooksPath
+Exit: 0
+
+.husky/_\n

@@ -1,0 +1,9 @@
+$ git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=false commit -m 'chore: initialize demo'
+Exit: 0
+
+⚠ Skipping backup because there’s no initial commit yet. This might result in data loss.
+
+→ lint-staged could not find any staged files matching configured tasks.
+[master (root-commit) 7a741c9] chore: initialize demo
+ 1 file changed, 4 insertions(+)
+ create mode 100644 .gitignore\n

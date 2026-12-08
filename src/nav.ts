@@ -2,10 +2,20 @@ import { scenes } from './scenes'
 
 export type Position = { index: number; step: number }
 
+const formerScenes: Record<string, [string, number]> = {
+  guidance: ['written', 0],
+  'soft-to-hard': ['written', 3],
+  checks: ['as-test', 2],
+  delivery: ['evidence', 0],
+  authority: ['evidence', 0],
+  takeaway: ['contact', 0],
+}
+
 export function parseHash(hash: string): Position {
   const [, id = '', step = '0'] = hash.replace(/^#/, '').split('/')
-  const index = Math.max(0, scenes.findIndex(scene => scene.id === id))
-  return { index, step: Math.min(Math.max(0, Number(step) || 0), scenes[index].steps) }
+  const [current, reveal] = Object.hasOwn(formerScenes, id) ? formerScenes[id] : [id, Number(step) || 0]
+  const index = Math.max(0, scenes.findIndex(scene => scene.id === current))
+  return { index, step: Math.min(Math.max(0, reveal), scenes[index].steps) }
 }
 
 export function toHash({ index, step }: Position) {

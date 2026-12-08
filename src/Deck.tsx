@@ -135,7 +135,7 @@ export function Deck() {
     return () => channel?.removeEventListener('message', onMessage)
   }, [])
 
-  useEffect(() => { document.title = `${translator(lang)(...scenes[position.index].title)} · Guardrails` }, [position.index, lang])
+  useEffect(() => { document.title = translator(lang)(...scenes[position.index].title) }, [position.index, lang])
 
   return <main className="viewport" onClick={event => {
     if ((event.target as Element).closest('a, button, [data-hover]')) return

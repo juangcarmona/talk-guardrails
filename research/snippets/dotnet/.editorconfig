@@ -1,0 +1,19 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = error
+dotnet_diagnostic.IDE0130.severity = error
+dotnet_diagnostic.IDE1006.severity = error
+dotnet_diagnostic.CQS001.severity = error
+dotnet_diagnostic.RS0030.severity = error
+
+dotnet_naming_rule.interfaces_have_prefix.symbols = interfaces
+dotnet_naming_rule.interfaces_have_prefix.style = i_prefix
+dotnet_naming_rule.interfaces_have_prefix.severity = error
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.i_prefix.required_prefix = I
+dotnet_naming_style.i_prefix.capitalization = pascal_case

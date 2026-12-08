@@ -29,7 +29,14 @@ export function Presenter() {
   }, [])
   useKeys(go, ref, extra)
 
-  useEffect(() => { channel?.postMessage({ type: 'hello' } satisfies Message) }, [])
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<Message>) => {
+      if (event.data.type === 'blackout') setBlackout(event.data.on)
+    }
+    channel?.addEventListener('message', onMessage)
+    channel?.postMessage({ type: 'hello' } satisfies Message)
+    return () => channel?.removeEventListener('message', onMessage)
+  }, [])
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer) }, [])
   useEffect(() => { document.title = `Presenter · ${t(...scenes[position.index].title)}` }, [position.index, t])
 

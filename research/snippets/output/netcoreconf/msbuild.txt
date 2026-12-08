@@ -1,0 +1,15 @@
+$ dotnet build Shop.sln --no-restore -t:Rebuild --nologo
+Exit: 1
+
+  Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
+  Billing.Infrastructure -> src\Billing.Infrastructure\bin\Debug\net10.0\Billing.Infrastructure.dll
+  Orders.Infrastructure -> src\Orders.Infrastructure\bin\Debug\net10.0\Orders.Infrastructure.dll
+Directory.Build.targets(11,5): error : Module 'Orders' must not reference 'Billing.Infrastructure' [src\Orders.Api\Orders.Api.csproj]
+
+Build FAILED.
+
+Directory.Build.targets(11,5): error : Module 'Orders' must not reference 'Billing.Infrastructure' [src\Orders.Api\Orders.Api.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:00.83\n

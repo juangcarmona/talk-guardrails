@@ -1,0 +1,2 @@
+$ dotnet format Shop.sln --verify-no-changes --no-restore
+Exit: 0\n
