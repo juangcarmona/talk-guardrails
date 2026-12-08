@@ -27,10 +27,10 @@
 [click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
 
 ## guidance
-⏱ 2:00 · Le pido al agente que cambie cómo validamos un pedido. La issue le dice qué ha pasado; el código y los tests le enseñan cómo funciona hoy. Además tiene las instrucciones del repo. Qué archivos recibe de entrada depende del arnés: AGENTS.md, CLAUDE.md o las instrucciones de Copilot, por ejemplo.
-[click] Si hay ADRs, puede consultar el que afecta a este cambio. El código le enseña que Orders usa un contrato. El ADR explica por qué el equipo eligió ese límite.
-[click] Puede haber muchas skills disponibles. En un arnés que las carga bajo demanda, el agente ve primero metadatos del front matter, como el nombre y la descripción. Con eso elige cuál abrir y lee sus instrucciones completas cuando la tarea lo pide. Si toca un componente visual, por ejemplo, puede abrir la de tokens. La veremos luego en CI.
-[click] También lee la spec del cambio. Ante un pedido vacío, la spec dice que el servicio debe rechazarlo. El agente ya sabe qué resultado espera el equipo. ¿Dónde se comprueba?
+⏱ 2:00 · Imaginad que escribo «Lee la issue #42». En este turno el modelo recibe las instrucciones del sistema, mi mensaje y lo que el arnés conserva de la conversación. De la issue, por ahora, le he dado un número.
+[click] El arnés puede incorporar las instrucciones del repo que apliquen a esta carpeta y la descripción de las herramientas habilitadas. Con las skills depende de cómo se descubran: si están en una ubicación reconocida, el arnés puede mostrar nombre y descripción del front matter. Al seleccionar una, el agente abre sus instrucciones completas.
+[click] Supongamos que tiene acceso al gestor. Le he pedido la issue, así que lo consulta. Si la tarea pide analizar código, puede abrir archivos o consultar CodeGraph si está conectado y tiene permiso. Una descripción de CodeGraph le dice qué consulta puede hacer; los datos llegan cuando la hace.
+[click] El gestor devuelve «Rechazar pedidos vacíos». Ahora puede razonar con ese requisito. Si existe un ADR y las instrucciones lo piden o el agente lo considera pertinente, lo abre. Si trabajamos con SDD y el prompt o las instrucciones lo dirigen a la spec, la consulta. Pasemos a una regla que sí le hemos dado: dejar EF Core fuera del controlador.
 
 ## written
 ⏱ 1:30 · Una regla: la persistencia se queda en infraestructura. Dejadla en pantalla un momento.

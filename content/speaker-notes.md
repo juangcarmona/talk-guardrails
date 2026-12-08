@@ -27,10 +27,10 @@
 [click] The compiler finds a possible null. A warning lets the build finish; an error fails it. Same evaluation, different consequence. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
 
 ## guidance
-⏱ 2:00 · I ask the agent to change order validation. The issue tells it what happened. The code and tests show how orders work today. It also has the repo instructions. Which files it gets up front depends on the harness: AGENTS.md, CLAUDE.md or the Copilot instructions, for example.
-[click] If the repo has ADRs, the agent can look up the one that applies. The code shows that Orders uses a contract. The ADR explains why the team chose that boundary.
-[click] Many skills may be available. In a harness that loads them on demand, the agent first sees front matter metadata such as each skill’s name and description. It uses that to choose which skill to open, then reads the full instructions when the task calls for them. If it edits a UI component, for example, it might open the design-token skill. We’ll see it again in CI.
-[click] The agent also reads the change spec. For an empty order, the spec says the service must reject it. Now the agent knows what the team expects. Where do we check that?
+⏱ 2:00 · Suppose I type “Read issue #42.” On this turn the model receives the system instructions, my message and the conversation history the harness has retained. So far, all I have supplied about the issue is its number.
+[click] The harness can supply repo instructions that apply to this directory and descriptions of enabled tools. Skill discovery depends on the harness: if skills are in a recognized location, it may expose names and descriptions from their front matter. When the agent selects a skill, it opens the full instructions.
+[click] Assume the agent has access to the tracker. I asked it to read the issue, so it queries the tracker. For a code analysis task it could open files or query CodeGraph if connected and permitted. A CodeGraph tool description tells it what it can query; the data arrives when it makes the call.
+[click] The tracker returns “Reject empty orders.” Now the agent can reason about that requirement. If an ADR exists and the instructions call for it or the agent judges it relevant, it opens it. If the team uses spec-driven development and the prompt or instructions point to the spec, it consults it. Let’s look at a rule we actually supplied: keep EF Core out of the controller.
 
 ## written
 ⏱ 1:30 · One rule: keep persistence in infrastructure. Leave it on screen for a beat.

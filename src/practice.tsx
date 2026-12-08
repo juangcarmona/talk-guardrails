@@ -50,12 +50,11 @@ function Output({ id, t, label, filter }: { id: string; t: T; label?: string; fi
 }
 
 export const practiceScenes: Scene[] = [
-  practice('guidance', 2, ['What does the agent read?', '¿Qué lee el agente?'], 3, t => <div className="instruction-list">
-    <div><b>{t('Repo instructions', 'Instrucciones del repo')}</b><code>AGENTS.md · .github/copilot-instructions.md</code></div>
-    <div><b>{t('Task context', 'Contexto de la tarea')}</b><span>{t('Issue, code and tests', 'Issue, código y tests')}</span></div>
-    <At at={1}><b>{t('ADRs, if available', 'ADRs, si los hay')}</b><span>{t('Why modules use contracts', 'Por qué los módulos usan contratos')}</span></At>
-    <At at={2}><b>{t('Available skills', 'Skills disponibles')}</b><span>{t('Name and description → open the relevant skill', 'Nombre y descripción → abre la que necesita')}</span></At>
-    <At at={3}><b>{t('Change spec', 'Spec del cambio')}</b><span>{t('What happens if the order is empty?', '¿Qué pasa si el pedido está vacío?')}</span></At>
+  practice('guidance', 2, ['How does context fill up?', '¿Cómo se llena el contexto?'], 3, t => <div className="instruction-list">
+    <div><b>{t('At the start of a turn', 'Al empezar el turno')}</b><span>{t('System prompt · user prompt · available history', 'System prompt · prompt del usuario · historial disponible')}</span></div>
+    <At at={1}><b>{t('What the harness adds', 'Qué añade el arnés')}</b><span>{t('Applicable repo instructions · enabled tool descriptions', 'Instrucciones aplicables del repo · descripción de las tools habilitadas')}</span></At>
+    <At at={2}><b>{t('“Read issue #42”', '«Lee la issue #42»')}</b><span>{t('The agent calls the issue tracker', 'El agente consulta el gestor de issues')}</span></At>
+    <At at={3}><b>{t('Tool result', 'Resultado de la tool')}</b><span>{t('“Reject empty orders” joins the context', '«Rechazar pedidos vacíos» entra en el contexto')}</span></At>
   </div>, { form: 'paintAlone', end: 3 }),
   practice('written', 2, ['Keep EF Core out of controllers', 'EF Core fuera del controlador'], 2, t => <>
     <Snippet file="AGENTS.md" lang="markdown" source={[t(lines(rules)[2], 'Deja la persistencia en infraestructura.')]} />
