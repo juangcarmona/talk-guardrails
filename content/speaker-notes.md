@@ -47,9 +47,11 @@
 [click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. If a warning can stop the build, what do we want to count as a warning in this project?
 
 ## editorconfig
-⏱ 1:30 · Now choose which style to enforce here. .editorconfig asks for file-scoped namespaces and makes IDE0161 an error. EnforceCodeStyleInBuild includes supported style rules in the build.
-[click] The diagnostic points at line one of OrderStyle.cs. The message names the fix.
-[click] The agent can convert the block to namespace Orders.Api followed by a semicolon. Which team convention would justify this?
+⏱ 1:30 · We’ve made a decision about a possible null. Would you also stop the build over a pair of braces around a namespace?
+[click] You’ll see four files in this repo. Directory.Build.props shares compiler settings, as we just saw. In .editorconfig we choose conventions and their severity. Directory.Packages.props centralizes package versions and, in this demo, brings the Sonar analyzer into the projects. Directory.Build.targets lets us add a build step, such as checking references between modules.
+[click] Look at the two lines in .editorconfig. The first says we use file-scoped namespaces. The second sets IDE0161 to error. We enabled EnforceCodeStyleInBuild in the props file so the build checks this convention. Now here’s a file with braces. What happens?
+[click] The build fails. IDE0161 points to the first line of OrderStyle.cs and asks us to convert the namespace.
+[click] The agent can remove the namespace braces, end the declaration with a semicolon and rebuild. What if the rule we want comes in a package? Let’s look at Sonar.
 
 ## sonar-in-build
 ⏱ 1:30 · The shared SonarAnalyzer.CSharp reference runs the analyzer through Roslyn in local and CI builds. Look at app.Run().

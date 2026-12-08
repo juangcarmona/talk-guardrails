@@ -78,11 +78,19 @@ export const practiceScenes: Scene[] = [
       <Output id="nullable-error" t={t} label={t('Hard guardrail · dotnet build', 'Guardarraíl duro · dotnet build')} />
     </At>
   </>),
-  practice('editorconfig', 3, ['Which rules should stop the build?', '¿Qué reglas paran la build?'], 2, t => <>
-    <Snippet file=".editorconfig" lang="markdown" source={matching(config, /namespace_declarations|IDE0161/)} />
-    <At at={0} until={2}><Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} /></At>
-    <At at={1} until={2}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
-    <At at={2}><Snippet file="OrderStyle.cs" lang="csharp" source={['namespace Orders.Api;']} /></At>
+  practice('editorconfig', 3, ['Which conventions can we enforce?', '¿Qué convenciones podemos forzar?'], 4, t => <>
+    <At at={1} until={2} className="instruction-list">
+      <div><code>Directory.Build.props</code><span>{t('Shared build settings', 'Configuración común de la build')}</span></div>
+      <div><code>.editorconfig</code><span>{t('Rules and severity', 'Reglas y severidad')}</span></div>
+      <div><code>Directory.Packages.props</code><span>{t('Package versions', 'Versiones de paquetes')}</span></div>
+      <div><code>Directory.Build.targets</code><span>{t('Custom build steps', 'Pasos propios de la build')}</span></div>
+    </At>
+    <At at={2} className="practice-stack">
+      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /namespace_declarations|IDE0161/)} />
+      <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} />
+    </At>
+    <At at={3}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
+    <At at={4}><Snippet file={t('Agent edit · OrderStyle.cs', 'Cambio del agente · OrderStyle.cs')} lang="csharp" source={['namespace Orders.Api;']} /></At>
   </>),
   practice('sonar-in-build', 3, ['Sonar in the build', 'Sonar en la build'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />

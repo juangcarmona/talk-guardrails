@@ -47,9 +47,11 @@
 [click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
 
 ## editorconfig
-⏱ 1:30 · Ahora elegimos qué estilo exigimos en esta solución. .editorconfig pide namespaces de archivo y configura IDE0161 como error. EnforceCodeStyleInBuild lleva estas reglas compatibles a la build.
-[click] La salida señala la primera línea de OrderStyle.cs. El mensaje ya contiene la acción.
-[click] El agente puede convertir el bloque a namespace Orders.Api seguido de punto y coma. Pregunta qué convención de su equipo merecería ese tratamiento.
+⏱ 1:30 · Con el posible null ya hemos tomado una decisión. ¿Pararíais también la build por unas llaves en un namespace?
+[click] Cuatro ficheros que veréis en el repo. En Directory.Build.props compartimos opciones del compilador, como acabamos de hacer. En .editorconfig elegimos convenciones y su severidad. En Directory.Packages.props centralizamos versiones y, en esta demo, incorporamos el analizador de Sonar a los proyectos. En Directory.Build.targets podemos añadir un paso propio, por ejemplo comprobar las referencias entre módulos.
+[click] Mirad las dos líneas de .editorconfig. La primera dice que usamos namespaces de archivo. La segunda pone IDE0161 a error. Hemos activado EnforceCodeStyleInBuild en los props para comprobar este estilo al compilar. Y aquí llega un fichero con llaves. ¿Qué pasa?
+[click] La build falla. IDE0161 señala la primera línea de OrderStyle.cs y pide convertir el namespace.
+[click] El agente puede quitar las llaves del namespace, terminar la declaración con punto y coma y volver a compilar. ¿Y si la regla que nos interesa la trae un paquete? Vamos a verlo con Sonar.
 
 ## sonar-in-build
 ⏱ 1:30 · Con la referencia compartida a SonarAnalyzer.CSharp, Roslyn ejecuta el analizador en la build local y en CI. Mirad la llamada a app.Run().
