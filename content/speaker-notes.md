@@ -4,7 +4,7 @@ One `## id` section per sheet; `[click]` separates what I say at each step. ▶ 
 
 The first line of each sheet is for me, not to be said: ⏱ duration · Key: the message · Limit: what not to promise · Next: the way into the next sheet.
 
-Fifteen sheets in five Stages: what a guardrail is, the two kinds, what to do with them, how to build them, and many more. There is little text on screen on purpose: I say the rest.
+Sixteen sheets in five Stages: what a guardrail is, the two kinds, what to do with them, how to build them, and many more. There is little text on screen on purpose: I say the rest.
 
 Reference times (running total at the end of each Stage): 1 What it is 6:00 · 2 Two kinds 16:00 · 3 What to do 22:00 · 4 How to build them 35:00 · 5 Many more 40:00 · goodbye 40:30. That leaves five minutes for questions. If running late, cut `many` to one minute and `hook` to two.
 
@@ -37,16 +37,21 @@ Two kinds. We call them soft and hard.
 
 ## written
 
-⏱ 3:00 · Key: a written rule doesn't check itself · Limit: the handler is illustrative · Next: the same rule, from soft to hard.
+⏱ 3:00 · Key: a written rule doesn't check itself · Limit: the handler is illustrative · Next: how it ends.
 An example. A .NET repo with a reasonable AGENTS.md. Among other things it says: CQRS handlers are internal and sealed. An architecture rule like any other.
 [click] We ask the agent to add invoices. It writes the handler. It works. And it's public, and it isn't sealed. It compiles fine, because nobody told the compiler what the Markdown says.
 [click] Build green. Tests green. The review approves it, because the code does what it should and the rule is in a file the reviewer didn't open either. And it goes into main. The rule was written down and nobody checked it.
 
+## all-green
+
+⏱ 0:15 · Key: perfect paint, and you still go off.
+▶ And that's how it ends. Perfect paint, all green. I let the car fall and say nothing more.
+
 ## spectrum
 
-⏱ 3:00 · Key: a rule climbs steps, from soft to hard · Next: the line of the talk.
+⏱ 2:45 · Key: a rule climbs steps, from soft to hard · Next: the line of the talk.
 That same rule can be written in five ways. In AGENTS.md, it asks for it. As an analyzer warning, it points it out at compile time. As an error, it fails the build. As an architecture test, it checks it and says which type fails. And if that test is a required check on the branch, it blocks the merge, whoever runs it.
-[click] So you don't have to decide once and for all whether something is soft or hard. It's a ladder. A warning today can be an error tomorrow. Start by writing it down, and when you see it being broken, move it up a step.
+So you don't have to decide once and for all whether something is soft or hard. It's a ladder, and the title says it: a warning today, an error tomorrow. Start by writing it down, and when you see it being broken, move it up a step.
 
 ## takeaway
 
@@ -92,13 +97,13 @@ And the last question: who guards the barrier? An authorization test: tenant A c
 ## many
 
 ⏱ 3:30 · Key: there are many more; to start, you only need to know the next one · Limit: I don't explain each one · Next: your question.
-We've seen four. There are many more, and this sheet isn't for reading in full. In blue, context, which is the soft side: AGENTS.md, skills, ADRs, specs, an AI review that gives its opinion. In red, the hard side, by layer. In the code: nullable, analyzers, banned APIs, module boundaries. In the tests: architecture, authorization, and mutation testing, to know whether the tests test anything. In the harness: permissions, deny rules, hooks, sandbox, restricted network. In the pipeline: required checks, protected branches, CODEOWNERS, NuGet Audit for packages with known vulnerabilities. And in amber, production, what saves you when everything before it has failed: feature flags, progressive rollout, rollback and alerts. You don't need all of them. You need to know which one is next.
+We've seen four. There are many more, and this sheet isn't for reading in full. In blue, context, which is the soft side: AGENTS.md, skills, ADRs, specs, an AI review that gives its opinion. In red, the hard side, by layer. In the code: nullable, analyzers, banned APIs, module boundaries. In the tests: architecture, authorization, and mutation testing, to know whether the tests test anything. In the harness: permissions, deny rules, hooks, sandbox, restricted network. In the pipeline: required checks, protected branches, CODEOWNERS, NuGet Audit for packages with known vulnerabilities. And in amber, production, what saves you when everything before it has failed: feature flags, progressive rollout, rollback and alerts. You don't need all of them. You need to know which one is next. Each group can be clicked and opens its page in the catalogue, in case someone asks about one.
 
 ## next
 
 ⏱ 1:30 · Key: one question to take away · Next: goodbye.
 So I'll leave you with a question. Which soft rule do you make hard next? Think of the review comment you repeat most, or the line in AGENTS.md the agent skips most.
-[click] Everything we've shown, and the solution to run it, is in the repo. Thank you very much.
+[click] This QR code opens the catalogue: every guardrail with an example, and the ones we ran, with their real output. Open it now or at home. Thank you very much.
 
 ## contact
 
@@ -112,4 +117,4 @@ So I'll leave you with a question. Which soft rule do you make hard next? Think 
 - `title`: since when we've worked with agents and how much of the code they write (no project or client names).
 - `title`: if Andoni comes, how we split it (the notes are written for one voice).
 - `in-build`: whether we've seen an agent use `!` to get the build through.
-- `next`: the repo URL only works once this branch is on `main`.
+- `next`: the QR code points to the catalogue next to the deck, wherever it's published; locally it points to localhost. Check it on the published deck.

@@ -5,6 +5,9 @@ import type { Scene, Shot } from './sheet'
 
 const EMAIL = 'juan.garciacarmona@plainconcepts.com'
 
+/** The catalogue page that ships next to the deck, wherever the deck is hosted. */
+const catalog = (anchor = '') => new URL(`catalogo/${anchor && '#' + anchor}`, location.href.split('#')[0].split('?')[0]).href
+
 // Fifteen sheets in five stages: what a guardrail is, the two kinds, what to do with them, how to
 // build them, and many more. Code panels say what they are: "real output" was run for real from
 // research/snippets/invoices (run.py) or research/snippets; "illustrative" is a teaching example.
@@ -51,9 +54,9 @@ export const talk: Scene[] = [
 
   // Stage 2 · Two kinds
   {
-    id: 'two-kinds', act: 2, kind: 'slide', title: ['Two kinds', 'Dos tipos'], steps: 2, layout: 'left',
+    id: 'two-kinds', act: 2, kind: 'slide', title: ['Paint and steel', 'Pintura y barrera'], steps: 2, layout: 'left',
     content: t => <>
-      <h2 className="one-line">{t('Two kinds', 'Dos tipos')}</h2>
+      <h2 className="one-line">{t('Paint and steel', 'Pintura y barrera')}</h2>
       <div className="stack">
         <At at={1} className="kind-card soft">
           <Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('Guides, but doesn’t block', 'Guía, pero no bloquea')}</b>
@@ -69,9 +72,9 @@ export const talk: Scene[] = [
     </>,
   },
   {
-    id: 'written', act: 2, kind: 'slide', title: ['The rule was written down', 'La regla estaba escrita'], steps: 2, layout: 'full',
+    id: 'written', act: 2, kind: 'slide', title: ['It was in AGENTS.md', 'Estaba en el AGENTS.md'], steps: 2, layout: 'full',
     content: t => <>
-      <h2>{t('The rule was written down', 'La regla estaba escrita')}</h2>
+      <h2>{t('It was in AGENTS.md', 'Estaba en el AGENTS.md')}</h2>
       <div className="code-pair even mission-pair">
         <Code lang="markdown" file="AGENTS.md" className="mid wrap" mark={[2]} lines={es(t)
           ? ['- Endpoints con Minimal APIs.', '- Handlers CQRS internal y sealed.', '- Tests negativos de autorización.']
@@ -87,9 +90,14 @@ export const talk: Scene[] = [
     </>,
   },
   {
-    id: 'spectrum', act: 2, kind: 'slide', title: ['One rule, from soft to hard', 'Una regla, de blanda a dura'], steps: 1, layout: 'full',
+    id: 'all-green', act: 2, kind: 'scene', title: ['Perfect paint, all green', 'Pintura perfecta, todo en verde'], steps: 0, layout: 'caption',
+    shot: () => ({ form: 'paint', traffic: [{ at: 1, outcome: 'crash' }], end: 'crash' }),
+    content: t => <Caption lines={[['soft', t('Perfect paint. All green.', 'Pintura perfecta. Todo en verde.')]]} />,
+  },
+  {
+    id: 'spectrum', act: 2, kind: 'slide', title: ['A warning today, an error tomorrow', 'Un warning hoy, un error mañana'], steps: 0, layout: 'full',
     content: t => <>
-      <h2>{t('One rule, from soft to hard', 'Una regla, de blanda a dura')}</h2>
+      <h2>{t('A warning today, an error tomorrow', 'Un warning hoy, un error mañana')}</h2>
       <Flow together nodes={[
         [<><b>AGENTS.md</b><span>{t('asks for it', 'lo pide')}</span></>, 'soft'],
         [<><b>warning</b><span>{t('points it out', 'lo señala')}</span></>, 'soft'],
@@ -97,7 +105,6 @@ export const talk: Scene[] = [
         [<><b>test</b><span>{t('checks it', 'lo comprueba')}</span></>, 'hard'],
         [<><b>{t('required check', 'check obligatorio')}</b><span>{t('blocks the merge', 'bloquea el merge')}</span></>, 'hard'],
       ]} />
-      <At at={1}><p className="lead amber">{t('A warning today can be an error tomorrow.', 'Un warning hoy puede ser un error mañana.')}</p></At>
     </>,
   },
 
@@ -112,9 +119,9 @@ export const talk: Scene[] = [
     </div>,
   },
   {
-    id: 'what-to-do', act: 3, kind: 'slide', title: ['What to do with each', 'Qué hacer con cada uno'], steps: 2, layout: 'left',
+    id: 'what-to-do', act: 3, kind: 'slide', title: ['Paint or steel?', '¿Pintura o barrera?'], steps: 2, layout: 'left',
     content: t => <>
-      <h2 className="one-line">{t('What to do with each', 'Qué hacer con cada uno')}</h2>
+      <h2 className="one-line">{t('Paint or steel?', '¿Pintura o barrera?')}</h2>
       <div className="stack">
         <At at={1} className="kind-card soft">
           <Plate kind="soft">{t('Soft', 'Blando')}</Plate><b>{t('For what needs judgement', 'Para lo que pide criterio')}</b>
@@ -130,9 +137,9 @@ export const talk: Scene[] = [
 
   // Stage 4 · How to build them
   {
-    id: 'in-build', act: 4, kind: 'slide', title: ['In the build', 'En el build'], steps: 2, layout: 'full',
+    id: 'in-build', act: 4, kind: 'slide', title: ['The compiler can’t be talked round', 'El compilador no se deja convencer'], steps: 2, layout: 'full',
     content: t => <>
-      <h2>{t('In the build: compiler and analyzers', 'En el build: compilador y analizadores')}</h2>
+      <h2>{t('The compiler can’t be talked round', 'El compilador no se deja convencer')}</h2>
       <Code lang="csharp" file={t('InvoiceService.cs · two lines the agent wrote', 'InvoiceService.cs · dos líneas del agente')} className="mid" mark={[1, 2]} lines={[
         'new Invoice(Guid.NewGuid(), tenantId, customer, total, [[DateTime.UtcNow]]);',
         'return [[invoice.Customer.Name]];',
@@ -148,9 +155,9 @@ export const talk: Scene[] = [
     </>,
   },
   {
-    id: 'as-test', act: 4, kind: 'slide', title: ['The same rule, as a test', 'La misma regla, como test'], steps: 1, layout: 'full',
+    id: 'as-test', act: 4, kind: 'slide', title: ['The same rule, now with steel', 'La misma regla, ahora con barrera'], steps: 1, layout: 'full',
     content: t => <>
-      <h2>{t('The rule from AGENTS.md, as a test', 'La regla de AGENTS.md, como test')}</h2>
+      <h2>{t('The same rule, now with steel', 'La misma regla, ahora con barrera')}</h2>
       <Code lang="csharp" file="tests/Billing.Tests/HandlerRules.cs" className="mid" mark={[5]} lines={[
         '[Fact]',
         'public void Handlers_are_internal_and_sealed() =>',
@@ -169,9 +176,9 @@ export const talk: Scene[] = [
     </>,
   },
   {
-    id: 'hook', act: 4, kind: 'slide', title: ['In the harness: a hook', 'En el arnés: un hook'], steps: 2, layout: 'full',
+    id: 'hook', act: 4, kind: 'slide', title: ['Before the agent hits Enter', 'Antes de que el agente pulse Enter'], steps: 2, layout: 'full',
     content: t => <>
-      <h2>{t('In the harness: a hook before each command', 'En el arnés: un hook antes de cada comando')}</h2>
+      <h2>{t('Before the agent hits Enter', 'Antes de que el agente pulse Enter')}</h2>
       <Code lang="javascript" file={t('.claude/hooks/no-piped-verdicts.mjs (no import) · a teaching example: it reads the text', '.claude/hooks/no-piped-verdicts.mjs (sin el import) · ejemplo para enseñar: lee el texto')} className="mid" mark={[5, 8]} lines={[
         "const { tool_input } = JSON.parse(readFileSync(0, 'utf8'));",
         "const cmd = tool_input.command ?? '';",
@@ -225,23 +232,24 @@ export const talk: Scene[] = [
     id: 'many', act: 5, kind: 'slide', title: ['And many more', 'Y muchos más'], steps: 0, layout: 'full',
     content: t => <>
       <h2>{t('And many more', 'Y muchos más')}</h2>
+      <p className="small-note">{t('Each group opens its page in the catalogue, with an example of every guardrail.', 'Cada grupo abre su página del catálogo, con un ejemplo de cada guardarraíl.')}</p>
       <div className="many">
-        <Group t={t} kind="soft" title={['Context', 'Contexto']} items={[
+        <Group t={t} kind="soft" href={catalog('1-instructions-and-context')} title={['Context', 'Contexto']} items={[
           ['AGENTS.md · CLAUDE.md', ''], ['Skills', ''], ['ADRs', ''], ['Specs and acceptance criteria', 'Specs y criterios de aceptación'], ['Advisory AI review', 'Review con IA, consultiva'],
         ]} />
-        <Group t={t} kind="hard" title={['Code', 'Código']} items={[
+        <Group t={t} kind="hard" href={catalog('5-language-and-compiler')} title={['Code', 'Código']} items={[
           ['Nullable, warnings as errors', 'Nullable, warnings como error'], ['Roslyn analyzers', 'Analizadores Roslyn'], ['Banned APIs', 'APIs prohibidas'], ['Module boundaries in MSBuild', 'Fronteras entre módulos en MSBuild'],
         ]} />
-        <Group t={t} kind="hard" title={['Tests', 'Tests']} items={[
+        <Group t={t} kind="hard" href={catalog('7-testing-and-functional-verification')} title={['Tests', 'Tests']} items={[
           ['Architecture tests', 'Tests de arquitectura'], ['Authorization tests', 'Tests de autorización'], ['Mutation testing', 'Tests de mutación'], ['Property-based tests', 'Tests de propiedades'],
         ]} />
-        <Group t={t} kind="hard" title={['Harness', 'Arnés']} items={[
+        <Group t={t} kind="hard" href={catalog('10-hooks-and-action-mediation')} title={['Harness', 'Arnés']} items={[
           ['Permissions and deny rules', 'Permisos y reglas deny'], ['PreToolUse and Stop hooks', 'Hooks PreToolUse y Stop'], ['Sandbox and containers', 'Sandbox y contenedores'], ['Restricted network', 'Red restringida'],
         ]} />
-        <Group t={t} kind="hard" title={['Pipeline', 'Pipeline']} items={[
+        <Group t={t} kind="hard" href={catalog('12-git-and-delivery')} title={['Pipeline', 'Pipeline']} items={[
           ['Required checks', 'Checks obligatorios'], ['Protected branches', 'Ramas protegidas'], ['CODEOWNERS', ''], ['NuGet Audit, lock files', 'NuGet Audit, lock files'],
         ]} />
-        <Group t={t} kind="amber" title={['Production', 'Producción']} items={[
+        <Group t={t} kind="amber" href={catalog('13-runtime-and-observability')} title={['Production', 'Producción']} items={[
           ['Feature flags', ''], ['Progressive rollout', 'Despliegue progresivo'], ['Rollback', ''], ['Observability and alerts', 'Observabilidad y alertas'],
         ]} />
       </div>
@@ -253,7 +261,10 @@ export const talk: Scene[] = [
       <h2 className="mid">{es(t)
         ? <>¿Cuál es vuestra próxima regla <span className="w-soft">blanda</span> que pasa a <span className="w-hard">dura</span>?</>
         : <>Which <span className="w-soft">soft</span> rule do you make <span className="w-hard">hard</span> next?</>}</h2>
-      <At at={1}><p className="catalog-link">{t('Every guardrail and the code to run it:', 'Todos los guardarraíles y el código para ejecutarlo:')} github.com/juangcarmona/talk-guardrails</p></At>
+      <At at={1} className="catalog-qr">
+        <a href={catalog()} target="_blank" rel="noreferrer"><QrCode value={catalog()} /></a>
+        <p className="catalog-link">{t('The catalogue: every guardrail, with an example', 'El catálogo: cada guardarraíl, con un ejemplo')}</p>
+      </At>
     </div>,
   },
   {

@@ -29,10 +29,10 @@ export function Flow({ nodes, from = 0, together = false, className = '' }: { no
 export type Name = [en: string, es: string]
 const name = (t: T, [en, es]: Name) => t(en, es || en)
 
-/** A column of guardrails under a heading: a stop on a line, a lane, a panel. Names to recognise, not to explain one by one. */
-export function Group({ t, title, items, at = 0, kind = 'amber', className = '', note }: { t: T; title: Name; items: Name[]; at?: number; kind?: 'soft' | 'hard' | 'amber' | 'ok'; className?: string; note?: Name }) {
+/** A column of guardrails under a heading. With `href`, the heading opens that family in the catalogue. */
+export function Group({ t, title, items, at = 0, kind = 'amber', className = '', note, href }: { t: T; title: Name; items: Name[]; at?: number; kind?: 'soft' | 'hard' | 'amber' | 'ok'; className?: string; note?: Name; href?: string }) {
   return <At at={at} className={`group ${kind} ${className}`}>
-    <header>{name(t, title)}</header>
+    <header>{href ? <a href={href} target="_blank" rel="noreferrer">{name(t, title)} ↗</a> : name(t, title)}</header>
     <ul>{items.map(item => <li key={item[0]}>{name(t, item)}</li>)}</ul>
     {note && <p>{name(t, note)}</p>}
   </At>

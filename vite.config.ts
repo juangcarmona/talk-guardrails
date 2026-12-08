@@ -5,5 +5,9 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   server: { fs: { allow: ['.'] } },
-  build: { target: 'es2022', sourcemap: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2022', sourcemap: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 900,
+    // The deck, and the catalogue page its sheets link to.
+    rollupOptions: { input: { deck: 'index.html', catalog: 'catalogo/index.html' } },
+  },
 })

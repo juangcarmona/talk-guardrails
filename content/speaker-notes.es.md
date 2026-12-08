@@ -4,7 +4,7 @@ Una sección `## id` por hoja; `[click]` separa lo que digo en cada paso. ▶ ma
 
 La primera línea de cada hoja es para mí, no se dice: ⏱ duración · Clave: el mensaje · Límite: lo que no hay que prometer · Sigue: el paso a la siguiente.
 
-Quince hojas en cinco Stages: qué es un guardarraíl, los dos tipos, qué hacer con ellos, cómo construirlos y muchos más. Hay poco texto en pantalla a propósito: lo que falta lo cuento yo.
+Dieciséis hojas en cinco Stages: qué es un guardarraíl, los dos tipos, qué hacer con ellos, cómo construirlos y muchos más. Hay poco texto en pantalla a propósito: lo que falta lo cuento yo.
 
 Tiempos de referencia (acumulado al terminar cada Stage): 1 Qué es 6:00 · 2 Dos tipos 16:00 · 3 Qué hacer 22:00 · 4 Cómo construirlos 35:00 · 5 Muchos más 40:00 · despedida 40:30. Quedan cinco minutos para preguntas. Si voy tarde, acorto `many` a un minuto y `hook` a dos.
 
@@ -37,16 +37,21 @@ Dos tipos. Les llamamos blandos y duros.
 
 ## written
 
-⏱ 3:00 · Clave: una regla escrita no se comprueba sola · Límite: el handler es ilustrativo · Sigue: la misma regla, de blanda a dura.
+⏱ 3:00 · Clave: una regla escrita no se comprueba sola · Límite: el handler es ilustrativo · Sigue: así acaba.
 Un ejemplo. Un repo .NET con un AGENTS.md razonable. Entre otras cosas dice: los handlers CQRS son internal y sealed. Es una regla de arquitectura de las de toda la vida.
 [click] Le pedimos al agente que añada facturas. Escribe el handler. Funciona. Y es public, y no es sealed. Compila perfectamente, porque al compilador nadie le ha contado lo que pone el Markdown.
 [click] Build verde. Tests verdes. La review lo aprueba, porque el código hace lo que tiene que hacer y la regla está en un archivo que el revisor tampoco ha abierto. Y entra en main. La regla estaba escrita y nadie la comprobó.
 
+## all-green
+
+⏱ 0:15 · Clave: pintura perfecta, y aun así te sales.
+▶ Y así acaba. Pintura perfecta, todo en verde. Dejo que el coche caiga y no digo nada más.
+
 ## spectrum
 
-⏱ 3:00 · Clave: una regla sube escalones, de blanda a dura · Sigue: la frase de la charla.
+⏱ 2:45 · Clave: una regla sube escalones, de blanda a dura · Sigue: la frase de la charla.
 Esa misma regla se puede escribir de cinco formas. En el AGENTS.md, la pide. Como warning de un analizador, la señala al compilar. Como error, rompe el build. Como test de arquitectura, la comprueba y dice qué tipo falla. Y si ese test es un check obligatorio de la rama, bloquea el merge, lo lance quien lo lance.
-[click] Así que no hay que decidir de una vez si algo es blando o duro. Es una escalera. Un warning hoy puede ser un error mañana. Empezáis escribiéndolo, y cuando veis que se incumple, lo subís un escalón.
+Así que no hay que decidir de una vez si algo es blando o duro. Es una escalera, y el título lo dice: un warning hoy, un error mañana. Empezáis escribiéndolo, y cuando veis que se incumple, lo subís un escalón.
 
 ## takeaway
 
@@ -92,13 +97,13 @@ Y la última pregunta: ¿quién vigila la barrera? Un test de autorización: el 
 ## many
 
 ⏱ 3:30 · Clave: hay muchos más; para empezar basta con saber cuál es el siguiente · Límite: no explico cada uno · Sigue: vuestra pregunta.
-Hemos visto cuatro. Hay muchos más, y esta hoja no es para leerla entera. En azul, el contexto, que es lo blando: AGENTS.md, skills, ADRs, specs, una review con IA que da su opinión. En rojo, lo duro, por capas. En el código: nullable, analizadores, APIs prohibidas, fronteras entre módulos. En los tests: de arquitectura, de autorización, y de mutación, para saber si los tests prueban algo. En el arnés: permisos, reglas deny, hooks, sandbox, red restringida. En el pipeline: checks obligatorios, ramas protegidas, CODEOWNERS, NuGet Audit para los paquetes con vulnerabilidades conocidas. Y en ámbar, producción, lo que te salva cuando todo lo anterior ha fallado: feature flags, despliegue progresivo, rollback y alertas. No hace falta tenerlos todos. Hace falta saber cuál es el siguiente.
+Hemos visto cuatro. Hay muchos más, y esta hoja no es para leerla entera. En azul, el contexto, que es lo blando: AGENTS.md, skills, ADRs, specs, una review con IA que da su opinión. En rojo, lo duro, por capas. En el código: nullable, analizadores, APIs prohibidas, fronteras entre módulos. En los tests: de arquitectura, de autorización, y de mutación, para saber si los tests prueban algo. En el arnés: permisos, reglas deny, hooks, sandbox, red restringida. En el pipeline: checks obligatorios, ramas protegidas, CODEOWNERS, NuGet Audit para los paquetes con vulnerabilidades conocidas. Y en ámbar, producción, lo que te salva cuando todo lo anterior ha fallado: feature flags, despliegue progresivo, rollback y alertas. No hace falta tenerlos todos. Hace falta saber cuál es el siguiente. Cada grupo se puede pulsar y abre su página del catálogo, por si alguien pregunta por uno.
 
 ## next
 
 ⏱ 1:30 · Clave: una pregunta para llevarse · Sigue: despedida.
 Así que os dejo con una pregunta. ¿Cuál es vuestra próxima regla blanda que pasa a dura? Pensad en el comentario de review que más repetís, o en la línea del AGENTS.md que el agente más se salta.
-[click] Lo que hemos enseñado, y la solución para ejecutarlo, está en el repo. Muchas gracias.
+[click] Este QR abre el catálogo: cada guardarraíl con un ejemplo, y los que hemos ejecutado, con su salida real. Lo podéis abrir ahora o en casa. Muchas gracias.
 
 ## contact
 
@@ -112,4 +117,4 @@ Así que os dejo con una pregunta. ¿Cuál es vuestra próxima regla blanda que 
 - `title`: desde cuándo trabajamos con agentes y qué parte del código escriben (sin nombrar proyecto ni cliente).
 - `title`: si Andoni llega, cómo nos repartimos (las notas están escritas para una sola voz).
 - `in-build`: si hemos visto a un agente usar el `!` para pasar la build.
-- `next`: la URL del repo solo funciona con esta rama en `main`.
+- `next`: el QR apunta al catálogo junto al deck allí donde esté publicado; en local apunta a localhost. Comprobarlo con el deck publicado.

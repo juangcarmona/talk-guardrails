@@ -16,9 +16,10 @@ Same deck engine and conventions as [*Aligned*](../talk-aligned): a fixed 1920×
 | [`content/speaker-notes.md`](content/speaker-notes.md), [`speaker-notes.es.md`](content/speaker-notes.es.md) | What Juan says (pending) |
 | [`content/open-questions.md`](content/open-questions.md) | Decisions still open |
 | [`research/`](research/) | Text extracted from the original concept decks |
-| `src/scenes.tsx`, `src/talk.tsx` | The fifteen sheets and the stage labels; mirrors `outline.md` |
-| `src/kit.tsx` | The pieces the acts are built from, and the defence-in-depth map |
-| `research/snippets/invoices/` | The mission's .NET solution and `run.py`, which breaks it and saves the real outputs |
+| `src/scenes.tsx`, `src/talk.tsx` | The sixteen sheets and the stage labels; mirrors `outline.md` |
+| `catalogo/index.html`, `src/catalog/` | The catalogue page next to the deck: `research/guardrails-catalog.md` rendered, one example per guardrail |
+| `src/kit.tsx` | The pieces the sheets are built from |
+| `research/snippets/invoices/` | The sample .NET solution and `run.py`, which breaks it and saves the real outputs |
 | `src/road/` | The glyph mountain pass (Canvas 2D), its forms and its light |
 
 Content source: `presentations/talks/soft-and-hard-guardrails` (Slidev deck, `deck/pages/*.md`).

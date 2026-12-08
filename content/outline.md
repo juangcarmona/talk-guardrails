@@ -1,8 +1,8 @@
 # Outline
 
-Sheet by sheet, for NetCoreConf Barcelona 2026 (10:15–11:00). The deck began as the DevEx Chapter Roundtable version (`presentations` commit `56b7388`, 2026-09-22) and was cut for this event to fifteen sheets: what a guardrail is, its two kinds, what to do with them, how to build them, and many more. The full inventory, with examples and limits, is in [`research/guardrails-catalog.md`](../research/guardrails-catalog.md).
+Sheet by sheet, for NetCoreConf Barcelona 2026 (10:15–11:00). The deck began as the DevEx Chapter Roundtable version (`presentations` commit `56b7388`, 2026-09-22) and was cut for this event to sixteen sheets: what a guardrail is, its two kinds, what to do with them, how to build them, and many more. The full inventory, with examples and limits, is in [`research/guardrails-catalog.md`](../research/guardrails-catalog.md), published next to the deck as the `catalogo/` page that `many` and `next` link to.
 
-## NetCoreConf Barcelona 2026 (15 sheets, about 40 minutes)
+## NetCoreConf Barcelona 2026 (16 sheets, about 40 minutes)
 
 Five Stages: 1 what a guardrail is · 2 the two kinds, soft and hard · 3 what to do with them · 4 how to build them (build, architecture test, harness hook, protecting the tests) · 5 many more. Little text on screen; the speaker notes carry the rest.
 
@@ -17,18 +17,19 @@ Durations come from the first line of each sheet in `content/speaker-notes.es.md
 | 01 | `title` | ▶ | — | OutRun: guardrails for coding agents · `start` | 0 | 1:30 |
 | 02 | `three-roads` | ▶ | 1 | Three roads, the same lorry · `gravel`, `paint`, `barrierScene` | 2 | 2:00 |
 | 03 | `definition` | slide | 1 | What a guardrail is | 1 | 2:30 |
-| 04 | `two-kinds` | slide | 2 | Two kinds | 2 | 4:00 |
-| 05 | `written` | slide | 2 | The rule was written down | 2 | 3:00 |
-| 06 | `spectrum` | slide | 2 | One rule, from soft to hard | 1 | 3:00 |
-| 07 | `takeaway` | slide | 3 | Every soft guardrail is a hard one nobody has written yet | 1 | 2:30 |
-| 08 | `what-to-do` | slide | 3 | What to do with each | 2 | 3:30 |
-| 09 | `in-build` | slide | 4 | In the build | 2 | 3:30 |
-| 10 | `as-test` | slide | 4 | The same rule, as a test | 1 | 2:30 |
-| 11 | `hook` | slide | 4 | In the harness: a hook | 2 | 3:30 |
-| 12 | `tamper` | slide | 4 | Who guards the barrier? | 3 | 3:30 |
-| 13 | `many` | slide | 5 | And many more | 0 | 3:30 |
-| 14 | `next` | slide | 5 | Your next one | 1 | 1:30 |
-| 15 | `contact` | ▶ | — | Continue? · `mirador` | 0 | 0:30 |
+| 04 | `two-kinds` | slide | 2 | Paint and steel | 2 | 4:00 |
+| 05 | `written` | slide | 2 | It was in AGENTS.md | 2 | 3:00 |
+| 06 | `all-green` | ▶ | 2 | Perfect paint, all green · `paint` | 0 | 0:15 |
+| 07 | `spectrum` | slide | 2 | A warning today, an error tomorrow | 0 | 2:45 |
+| 08 | `takeaway` | slide | 3 | Every soft guardrail is a hard one nobody has written yet | 1 | 2:30 |
+| 09 | `what-to-do` | slide | 3 | Paint or steel? | 2 | 3:30 |
+| 10 | `in-build` | slide | 4 | The compiler can’t be talked round | 2 | 3:30 |
+| 11 | `as-test` | slide | 4 | The same rule, now with steel | 1 | 2:30 |
+| 12 | `hook` | slide | 4 | Before the agent hits Enter | 2 | 3:30 |
+| 13 | `tamper` | slide | 4 | Who guards the barrier? | 3 | 3:30 |
+| 14 | `many` | slide | 5 | And many more | 0 | 3:30 |
+| 15 | `next` | slide | 5 | Your next one | 1 | 1:30 |
+| 16 | `contact` | ▶ | — | Continue? · `mirador` | 0 | 0:30 |
 
 Code labelled REAL OUTPUT on screen was run for real; code labelled ILLUSTRATIVE is a teaching example. The sample solution and the script that breaks it are in `research/snippets/invoices/`; sources and outputs are described in `research/snippets/README.md`.
 
