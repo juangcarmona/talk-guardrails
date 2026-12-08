@@ -20,7 +20,6 @@ export const talk: Scene[] = [
         <p className="eyebrow">NetCoreConf Barcelona 2026</p>
         <h1>OutRun</h1>
         <p className="h1-sub">{t('Guardrails for coding agents', 'Guardarraíles para agentes de código')}</p>
-        <p className="subtitle"><span className="w-soft">{t('What guides.', 'Lo que guía.')}</span> <span className="w-hard">{t('What blocks.', 'Lo que bloquea.')}</span></p>
       </div>
       <dl className="title-block">
         <div><dt>{t('Speakers', 'Ponentes')}</dt><dd>Juan G. Carmona · Andoni Santamaria</dd></div>
