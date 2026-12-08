@@ -36,9 +36,10 @@
 [click] Compila. Ya sabíamos qué atajo queríamos evitar y se lo habíamos dejado por escrito. La próxima vez que ocurra, ¿cómo nos enteramos sin tener que abrir el controlador por casualidad?
 
 ## as-test
-⏱ 3:00 · La build que acabamos de ver está verde. Ahora ejecuto un test sobre ese mismo código. Mirad las dos líneas del medio. La primera selecciona los tipos de Orders.Api.Controllers. La segunda dice que ninguno debe depender de Microsoft.EntityFrameworkCore. ¿Qué nombre esperáis ver si se nos cuela aquella consulta?
-[click] Ahí está: OrdersController. El agente recibe el nombre completo y puede abrir ese fichero. En el Get encontrará la consulta a db.Orders.
-[click] ¿Qué cambio le pediría? Que mueva esa consulta a infraestructura y vuelva a ejecutar el test. Aquí veis el resultado con una versión mínima del controlador que devuelve Ok(id). Para aceptar el cambio real, comprobaría también que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
+⏱ 3:00 · Acabamos de ver que el controlador compila. ¿Cómo hacemos que el próximo atajo se vea en cuanto alguien ejecute los tests?
+[click] Para este test de arquitectura he usado NetArchTest. Mirad las dos líneas del medio. La primera selecciona los tipos de Orders.Api.Controllers. La segunda dice que ninguno debe depender de EF Core. Por eso esperamos una lista vacía.
+[click] Ejecutamos dotnet test sobre la misma build. ¿Qué hay en la lista? OrdersController. Ese es el dato que recibe el agente para saber qué fichero abrir.
+[click] En el Get encontrará la consulta a db.Orders. Le pediría que la mueva a infraestructura, recompile y repita el test. Y antes de aceptar el cambio, comprobaría que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
 
 ## dotnet-kit
 ⏱ 3:00 · Señala el signo de interrogación en string? y luego label.Length. El compilador ya puede detectar este fallo.

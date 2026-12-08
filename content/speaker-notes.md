@@ -36,9 +36,10 @@
 [click] It compiles. We knew which shortcut we wanted to avoid and we’d written the rule down. Next time it happens, how do we catch it without someone happening to open this controller?
 
 ## as-test
-⏱ 3:00 · The build we just saw was green. Now I run a test against that same code. Look at the two middle lines. The first selects types in Orders.Api.Controllers. The second says none of them may depend on Microsoft.EntityFrameworkCore. Which name do you expect to see if that query slips through?
-[click] There it is: OrdersController. The agent gets the full type name and can open the file. Inside Get it will find the query against db.Orders.
-[click] What change would I ask for? Move that query to infrastructure and run the test again. This result comes from a minimal controller that returns Ok(id). Before accepting a real fix, I’d also check that the endpoint still returns the order when it exists and a 404 when it’s missing.
+⏱ 3:00 · We just saw that the controller compiles. How can we catch the next shortcut as soon as someone runs the tests?
+[click] I used NetArchTest for this architecture test. Look at the two middle lines. The first selects types in Orders.Api.Controllers. The second says none of them may depend on EF Core. That’s why we expect an empty list.
+[click] We run dotnet test against that same build. What’s in the list? OrdersController. Now the agent knows which file to open.
+[click] Inside Get it will find the query against db.Orders. I’d ask it to move the query to infrastructure, rebuild and rerun the test. Before accepting the change, I’d also check that the endpoint still returns the order when it exists and a 404 when it’s missing.
 
 ## dotnet-kit
 ⏱ 3:00 · Point to the question mark in string?, then label.Length. The compiler can already spot this problem.
