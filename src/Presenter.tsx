@@ -50,7 +50,7 @@ export function Presenter() {
 
   return <main className="presenter">
     <header>
-      <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...acts[scene.act]) || '—'} · <b>{scene.kind === 'scene' ? '▶ ' : ''}{t(...scene.title)}</b> · <code>{scene.id}</code> · step {position.step}/{scene.steps}</span>
+      <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...(scene.chapter ?? acts[scene.act])) || '—'} · <b>{scene.kind === 'scene' ? '▶ ' : ''}{t(...scene.title)}</b> · <code>{scene.id}</code> · step {position.step}/{scene.steps}</span>
       <span className={`p-timer ${remaining < (inQuestions ? 60 : 300) ? 'warn' : ''}`}>
         {clock(elapsed)} <small>/ 45:00 · {inQuestions ? t('Q&A', 'Preguntas') : t('Talk', 'Charla')} {clock(remaining)}</small>
       </span>

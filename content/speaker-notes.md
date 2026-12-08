@@ -20,48 +20,38 @@
 ⏱ 0:30 · Return to what we just saw. The team decides which changes are within acceptable boundaries. A guardrail can steer the agent towards them or intervene when a change leaves those bounds.
 
 ## two-kinds
-⏱ 1:00 · Ask for one example on each side. A naming convention shows where to go. A remote service that refuses an operation has a different effect.
-[click] The same rule can warn or error depending on where and how we run it. That gives the team a way to turn up enforcement over time.
-
-## axes
-⏱ 1:30 · Move from open judgment towards an explicit rule. For each row, ask how the verdict is reached and what the workflow does with it.
-[click] Start with the model. It can suggest a change, or the workflow can stop if the model asks. The model's judgment can vary. The workflow stops the change.
-[click] A person can suggest a change too. Another workflow can require their approval for the merge.
-[click] End on a rule written explicitly. A Roslyn warning lets the build continue. An error fails the build. If that build is required, the change cannot merge.
-[click] A model's verdict can block the workflow. A deterministic rule can simply warn. Choose a way to evaluate the rule and decide what happens with the result.
+⏱ 2:00 · Start with soft guardrails: they show us the way. Signs guide us, but we can still cross the line.
+[click] Add hard guardrails: they keep us within bounds. The control prevents us continuing down the prohibited path.
+[click] Compare both with a model's evaluation. It can suggest a change or ask to stop the workflow. In the latter case the workflow must enforce the stop; text from the model does not stop it on its own. Its evaluation is non-deterministic.
+[click] Add human judgment: a reviewer's recommendation guides; mandatory approval conditions the merge.
+[click] Add deterministic evaluation: the compiler or Roslyn can issue a warning that allows progress or an error that fails the local or CI build. Blocking and deterministic evaluation are different axes. The former yellow note referred to configuring the same diagnostic's severity; explain that orally here if useful.
 
 ## written
-⏱ 2:00 · Read AGENTS.md: persistence stays in infrastructure. A skill can explain the procedure and an ADR can explain the reasons.
+⏱ 3:00 · Reliability of soft guardrails. Read AGENTS.md: persistence stays in infrastructure. Give your own examples of instructions the agent did not follow.
 [click] Point to the EF Core import and the context in OrdersController. The code violates the team’s rule.
 [click] The build passes. The compiler has the references it needs. This output only certifies that it compiled.
-[click] Lesson: when a rule matters enough, write the check and decide where it should block.
-
-## confession
-⏱ 1:40 · “I always hated being told how to code. After five, ten or fifteen years you have habits of your own, and other people’s annoy you. Don’t I know how to code? Once an agent started writing code, I saw what those rules were for. They put it in a lane. An agent doesn’t get offended when the build fails. It can read the message and fix it. The rules help me too. I always forget the commit message format.” Lesson: a specific error points at something you can fix.
+[click] Ask the audience: “Has this happened to you?”. Leave room for examples and discussion. Then move straight to hard guardrails and rules in a .NET project. Keep the personal story about style rules as an oral aside.
 
 ## dotnet-kit
-⏱ 2:30 · Directory.Build.props enables nullable checking, treats warnings as errors, sets the analysis level and enforces code style in the build. It applies across the solution.
-[click] Put the rules in .editorconfig: file-scoped namespaces, namespace matches folder, and interface names start with I. Severity determines which diagnostics fail.
-[click] BannedSymbols.txt bans DateTime.Now. The message recommends TimeProvider and gives the agent a specific replacement.
-[click] For team rules, register a Roslyn analyzer and set the diagnostic ID in .editorconfig. We’ll see CQS001 at work.
-[click] To check layer dependencies, have NetArchTest inspect the assembly. The test itself has to run.
-[click] Directory.Packages.props centralizes package versions. global.json pins the SDK with roll-forward disabled.
-[click] Husky formats staged files and commitlint checks the message. CI repeats the message check across the PR.
-[click] Run build, tests and dotnet format --verify-no-changes in CI. Require the Guardrails check on the branch.
-[click] Read the SDK version and effective MSBuild properties. Lesson: verify the configuration the project actually inherits.
+⏱ 1:45 · Directory.Build.props shares settings with projects beneath that directory. Nullable enables nullability analysis. TreatWarningsAsErrors fails compilation on warnings from the compiler and its analyzers. AnalysisLevel selects the SDK’s recommended rule set. EnforceCodeStyleInBuild enables supported style rules at build time. Tell the StyleCop story here if useful.
+[click] Point to the four effective properties of Orders.Api. Lighthouse also enables NuGet audit, generates package lock files and exposes LighthouseModule to the analyzer with CompilerVisibleProperty.
 
-## warnings-as-errors
-⏱ 2:20 · On a greenfield project, Sonar warned in CI and fixing the findings meant rework. We decided to act when warnings appeared. We brought the applicable rules forward into the build: add the SonarAnalyzer.CSharp package, choose diagnostic severities and require a passing build. The server still runs its own checks.
-[click] Point to what the agent wrote: label can be null and the code dereferences it.
-[click] With TreatWarningsAsErrors=false, CS8602 appears and the command exits 0.
-[click] With the setting enabled, the same source line and CS8602 now produce exit 1. The exit code changes the consequence.
-[click] Start one project at a time or promote one rule at a time. WarningsNotAsErrors preserves the warning during a temporary exception with an owner and an expiry. Lesson: give the agent a file, line and diagnostic.
+## editorconfig
+⏱ 1:45 · The file sets the convention and severity for each diagnostic. The example uses IDE0161 for file-scoped namespaces and IDE0130 to match namespaces to folders.
+[click] The build fails at the first line of OrderStyle.cs. The IDE0161 message asks for a file-scoped namespace, written as namespace Orders.Api followed by a semicolon. IDE0130 is configured and this example triggers IDE0161.
+
+## sonar-in-build
+⏱ 2:30 · The global reference installs SonarAnalyzer.CSharp 10.38.0.16364 across the solution’s projects. Roslyn runs the analyzer as part of dotnet build locally and in CI. A compatible IDE can show diagnostics while editing.
+[click] The example calls app.Run(). ASP.NET Core provides RunAsync, which the main program can await.
+[click] Read S6966 with its file and line. The build returns exit code 1. Use severity = error or none in .editorconfig for each rule. Configure rule parameters in SonarLint.xml, passed as AdditionalFiles. WarningsNotAsErrors exempts a diagnostic from global promotion while its configured severity is warning. Record the owner and expiry of each exception. One project enabled these rules at the start. Confirm the wording “it stayed at A from the third PR” with Juan. The Sonar server calculates the A rating from its own analysis and metrics. The package checks rules during the build and helps keep those findings out.
 
 ## in-build
-⏱ 4:00 · A team convention said handlers must be internal and sealed. CQS001 brings that convention from the wiki and .editorconfig into a DiagnosticAnalyzer the compiler runs.
-[click] Walk the check. It looks up the ICommandHandler symbol and compares the interface’s original definition. It checks visibility and sealing. The public handler fails the rule, and .editorconfig makes CQS001 an error.
-[click] Read the output: file, line, ID and handler name. The fix is internal sealed. Ask which rule in their wiki they could express in this way.
-[click] MOD001–MOD005 represent the same family of checks: implementation boundaries, entity visibility and controller placement. Lesson: give the convention a diagnostic and an actionable correction.
+⏱ 3:00 · Introduce Lighthouse. In the example module, LighthouseModule activates the analyzer, which is referenced as an Analyzer. LH1002 checks assembly references and flags the Billing implementation even when no type is used. The project should depend on Billing.Contracts.
+[click] Read both real diagnostics. LH1001 enforces the AGENTS.md convention that handlers must be internal sealed. LH1002 checks assembly references. Exposed types, reflection and runtime dependency injection are outside its scope. The rule against exposing domain entities is documented and still awaits automation.
+
+## lighthouse-rehearsal
+⏱ 1:00 · The .NET workflow runs verify:dotnet. The script builds a module deliberately written to violate both rules.
+[click] The local run confirms that it rejected the build. The verifier requires a nonzero exit code and both IDs, so an unrelated failure is insufficient.
 
 ## as-test
 ⏱ 2:45 · Return to the controller. The green build did not check this rule. NetArchTest inspects the API assembly, narrows the namespace and finds EF Core dependencies.

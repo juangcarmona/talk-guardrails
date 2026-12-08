@@ -1,0 +1,7 @@
+namespace Orders.Api
+{
+    internal static class OrderStyle
+    {
+        internal const string Prefix = "ORD";
+    }
+}

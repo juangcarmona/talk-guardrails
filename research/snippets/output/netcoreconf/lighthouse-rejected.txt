@@ -1,0 +1,22 @@
+$ dotnet build Catalog/Catalog.csproj --nologo
+Exit: 1
+
+  Determining projects to restore...
+  Restored Billing\Billing.csproj (in 73 ms).
+  Restored Catalog\Catalog.csproj (in 85 ms).
+  Restored lighthouse\Lighthouse.Cqrs\Lighthouse.Cqrs.csproj (in 73 ms).
+  Restored lighthouse\Lighthouse.Analyzers\Lighthouse.Analyzers.csproj (in 231 ms).
+  Billing -> Billing\bin\Debug\net10.0\OutRun.Modules.Billing.dll
+  Lighthouse.Cqrs -> lighthouse\Lighthouse.Cqrs\bin\Debug\net10.0\Lighthouse.Cqrs.dll
+  Lighthouse.Analyzers -> lighthouse\Lighthouse.Analyzers\bin\Debug\netstandard2.0\Lighthouse.Analyzers.dll
+Catalog\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\Catalog.csproj]
+CSC : error LH1002: Module 'OutRun.Modules.Catalog' references implementation assembly 'OutRun.Modules.Billing'; depend on its Contracts assembly [Catalog\Catalog.csproj]
+
+Build FAILED.
+
+Catalog\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\Catalog.csproj]
+CSC : error LH1002: Module 'OutRun.Modules.Catalog' references implementation assembly 'OutRun.Modules.Billing'; depend on its Contracts assembly [Catalog\Catalog.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:02.28

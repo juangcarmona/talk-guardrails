@@ -8,12 +8,12 @@ import rules from '../research/snippets/dotnet/AGENTS.md?raw'
 import props from '../research/snippets/dotnet/Directory.Build.props?raw'
 import config from '../research/snippets/dotnet/.editorconfig?raw'
 import packages from '../research/snippets/dotnet/Directory.Packages.props?raw'
-import sdk from '../research/snippets/dotnet/global.json?raw'
-import banned from '../research/snippets/dotnet/BannedSymbols.txt?raw'
 import controller from '../research/snippets/dotnet/fixtures/OrdersController.cs.txt?raw'
-import nullLabel from '../research/snippets/dotnet/fixtures/OrderLabel.cs.txt?raw'
-import analyzer from '../research/snippets/dotnet/src/Orders.Analyzers/HandlerAnalyzer.cs?raw'
-import handler from '../research/snippets/dotnet/fixtures/SubmitOrderHandler.cs.txt?raw'
+import program from '../research/snippets/dotnet/src/Orders.Api/Program.cs?raw'
+import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
+import lighthouseSource from '../research/snippets/output/netcoreconf/lighthouse-source.json'
+import lighthouseModule from '../research/snippets/lighthouse-probe/Catalog/Catalog.csproj?raw'
+import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import target from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import projectReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
@@ -71,34 +71,8 @@ function EvidencePair({ ids, t }: { ids: [string, string]; t: T }) {
   return <div className="roundtable-pair"><Output id={ids[0]} t={t} /><Output id={ids[1]} t={t} /></div>
 }
 
-function kitItems(t: T): Array<{ file: string; lang: Lang; source: string[]; effect: string }> {
-  return [
-    { file: 'Directory.Build.props', lang: 'xml',
-      source: matching(props, /<(Nullable|TreatWarningsAsErrors|AnalysisLevel|EnforceCodeStyleInBuild)>/),
-      effect: t('One file sets the compiler and code style for the solution.', 'Un archivo activa nullable, avisos como error y estilo para la solución.') },
-    { file: '.editorconfig', lang: 'markdown',
-      source: matching(config, /namespace_declarations|IDE0161|IDE0130|IDE1006|required_prefix|interfaces_have_prefix\.severity/),
-      effect: t('File-scoped namespaces, folder matching, and interface names prefixed with I.', 'Namespaces de archivo, alineados con la carpeta, e interfaces con prefijo I.') },
-    { file: 'BannedSymbols.txt', lang: 'markdown', source: lines(banned),
-      effect: t('Ban an API and tell the agent which one to use.', 'Prohíbe una API y dile al agente cuál usar en su lugar.') },
-    { file: '.editorconfig · CQS001', lang: 'markdown',
-      source: matching(config, /CQS001/),
-      effect: t('A custom Roslyn analyzer checks the team’s own conventions.', 'Un analizador propio de Roslyn comprueba las convenciones del equipo.') },
-    { file: 'ControllerRules.cs', lang: 'csharp', source: excerpt(archTest, 'Assert.Empty').slice(0, -1),
-      effect: t('NetArchTest checks dependencies in the compiled assembly.', 'NetArchTest comprueba dependencias en el ensamblado compilado.') },
-    { file: 'Directory.Packages.props · global.json', lang: 'xml',
-      source: [...matching(packages, /ManagePackageVersionsCentrally|PackageVersion Include="NetArchTest/), '', ...lines(sdk)],
-      effect: t('Keep package versions in one place and pin the SDK.', 'Centraliza las versiones de paquetes y fija el SDK.') },
-    { file: '.husky/pre-commit · .husky/commit-msg', lang: 'bash', source: [...lines(preCommit), ...lines(commitMsg)],
-      effect: t('Format staged files and require Conventional Commits.', 'Formatea los ficheros preparados y exige Conventional Commits.') },
-    { file: '.github/workflows/guardrails.yml', lang: 'yaml',
-      source: matching(workflow, /run: dotnet (build|test|format)/).map(line => line.trim()),
-      effect: t('Run the same checks in CI and require the job for merge.', 'Ejecuta los mismos controles en CI y exige ese check para integrar.') },
-  ]
-}
-
 export const practiceScenes: Scene[] = [
-  practice('written', 2, ['From paint to barrier', 'De pintura a barrera'], 3, t => <>
+  practice('written', 2, ['Can we trust AGENTS.md?', '¿Podemos fiarnos de AGENTS.md?'], 3, t => <>
     <Snippet file="AGENTS.md" lang="markdown" source={[
       t(lines(rules)[2], '- Deja la persistencia en infraestructura. Los controladores no deben depender de EF Core.'),
       t(lines(rules)[3], '- Declara los handlers de comandos como internal y sealed.'),
@@ -106,54 +80,66 @@ export const practiceScenes: Scene[] = [
     <At at={1}><Snippet file="OrdersController.cs" lang="csharp"
       source={matching(controller, /using Microsoft.EntityFrameworkCore|using Orders.Infrastructure|class OrdersController|FirstOrDefaultAsync/)} /></At>
     <At at={2}><Output id="written" t={t} /></At>
-    <At at={3}><StageNote label={reader(t)}>{t(
-      'The build passes. A skill or an ADR can explain the rule. An executable check can detect the violation.',
-      'La build pasa. Un skill o un ADR puede explicar la regla. Una comprobación ejecutable puede detectar la infracción.',
-    )}</StageNote></At>
+    <At at={3}><p className="practice-question">{t('Has this happened to you?', '¿Os ha pasado?')}</p></At>
   </>, { form: 'paintAlone', end: 3 }),
-  {
-    id: 'confession', act: 3, kind: 'slide', layout: 'center', steps: 0,
-    title: ['Don’t I know how to code?', '¿Acaso no sé programar?'],
-    content: t => <div className="statement"><h2>{t('Don’t I know how to code?', '¿Acaso no sé programar?')}</h2></div>,
-  },
-  practice('dotnet-kit', 3, ['Rules in a .NET project', 'Normas en un proyecto .NET'], 8, t => <>
-    {kitItems(t).map(({ file, lang, source, effect }, index) =>
-      <At key={file} at={index} until={index < 7 ? index + 1 : undefined} className="practice-stack">
-        <Snippet file={file} lang={lang} source={source} />
-        <StageNote label={rule(t)}>{effect}</StageNote>
-      </At>
-    )}
-    <At at={8} className="roundtable-pair">
-      <Output id="sdk" t={t} />
-      <Output id="properties" t={t} label={t('dotnet msbuild · effective properties', 'dotnet msbuild · propiedades efectivas')} />
-    </At>
-  </>),
-  practice('warnings-as-errors', 3, ['Warnings as errors, now', 'Warnings as errors, ya'], 4, t => <>
-    <StageNote label={rule(t)}>{t('Treat a possible null dereference as a build error.', 'Un posible acceso a un valor nulo debe hacer fallar la build.')}</StageNote>
-    <At at={1}><Snippet file="OrderLabel.cs" lang="csharp" source={matching(nullLabel, /Length\(/)} /></At>
-    <div className="roundtable-pair">
-      <At at={2}><Output id="nullable-warning" t={t} label="TreatWarningsAsErrors=false" /></At>
-      <At at={3}><Output id="nullable-error" t={t} label="TreatWarningsAsErrors=true" /></At>
-    </div>
-    <At at={4}><StageNote label={reader(t)}>{t(
-      'CS8602 points to label.Length. Start one project or rule at a time. Give temporary WarningsNotAsErrors exceptions an owner and an expiry date.',
-      'CS8602 señala label.Length. Empieza por proyecto o por regla. Toda excepción en WarningsNotAsErrors tiene responsable y fecha de caducidad.',
-    )}</StageNote></At>
-  </>),
-  practice('in-build', 3, ['Our own rule, checked by Roslyn', 'Una regla nuestra, comprobada por Roslyn'], 3, t => <>
-    <StageNote label={rule(t)}>{t('Command handlers must be internal and sealed.', 'Los handlers de comandos deben ser internal y sealed.')}</StageNote>
+  practice('dotnet-kit', 3, ['Directory.Build.props', 'Directory.Build.props'], 1, t => <>
+    <StageNote label={rule(t)}>{t('Share build settings across .NET projects.', 'Comparte las normas de build entre los proyectos .NET.')}</StageNote>
+    <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /<\/?PropertyGroup>|<(Nullable|TreatWarningsAsErrors|AnalysisLevel|EnforceCodeStyleInBuild)>/)} />
     <At at={1} className="practice-stack">
-      <Snippet file="HandlerAnalyzer.cs · DiagnosticAnalyzer" lang="csharp" source={excerpt(analyzer, 'private static void Check').slice(0, -1)} />
+      <Output id="properties" t={t} label={t('dotnet msbuild · effective settings', 'dotnet msbuild · configuración efectiva')} />
+      <StageNote label={reader(t)}>{t('The effective values tell it which checks apply to this project.', 'Los valores efectivos le dicen qué comprobaciones aplica este proyecto.')}</StageNote>
     </At>
-    <At at={1} until={2} className="roundtable-pair">
-      <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(handler, /public sealed class/)} />
-      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /CQS001/)} />
+  </>),
+  practice('editorconfig', 3, ['.editorconfig', '.editorconfig'], 1, t => <>
+    <StageNote label={rule(t)}>{t('Use file-scoped namespaces that match their folder.', 'Usa namespaces de archivo y alínealos con la carpeta.')}</StageNote>
+    <div className="roundtable-pair">
+      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /^\[\*\.cs\]|namespace_declarations|IDE0161|IDE0130/)} />
+      <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 3).concat('    // …', '}')} />
+    </div>
+    <At at={1} className="practice-stack">
+      <Output id="namespace-style" t={t} />
+      <StageNote label={reader(t)}>{t('IDE0161 identifies the file and asks for a file-scoped namespace.', 'IDE0161 identifica el fichero y pide un namespace de archivo.')}</StageNote>
     </At>
-    <At at={2}><Output id="cqs001" t={t} /></At>
-    <At at={3}><StageNote label={reader(t)}>{t(
-      'CQS001 names the handler and the fix. MOD001–MOD005 are the same idea applied to module boundaries and conventions.',
-      'CQS001 nombra el handler y la corrección. MOD001–MOD005 llevan la misma idea a las fronteras y convenciones de los módulos.',
-    )}</StageNote></At>
+  </>),
+  practice('sonar-in-build', 3, ['Sonar rules in the build', 'Reglas de Sonar en la build'], 2, t => <>
+    <StageNote label={rule(t)}>{t('Prefer RunAsync when starting an ASP.NET Core app.', 'Arranca la aplicación ASP.NET Core con RunAsync.')}</StageNote>
+    <div className="roundtable-pair sonar-settings">
+      <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /TreatWarningsAsErrors/)} />
+      <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer\.CSharp/).map(line => line.replace(' Version=', '\n  Version=')).flatMap(lines)} />
+    </div>
+    <At at={1}><Snippet file="Program.cs" lang="csharp" source={lines(program).slice(-3).map(line => line.replace('await app.RunAsync();', 'app.Run();'))} /></At>
+    <At at={2} className="practice-stack">
+      <Output id="sonar" t={t} />
+      <StageNote label={reader(t)}>{t('S6966 points to Program.cs and asks for await app.RunAsync().', 'S6966 señala Program.cs y pide await app.RunAsync().')}</StageNote>
+      <p className="practice-note"><code>.editorconfig</code> · <code>dotnet_diagnostic.S6966.severity</code> · <code>error</code> / <code>none</code></p>
+    </At>
+  </>),
+  practice('in-build', 3, ['The rule, in the compiler', 'La regla, en el compilador'], 1, t => <>
+    <StageNote label="Lighthouse">{t('Modules depend on each other’s Contracts assemblies.', 'Los módulos dependen de los ensamblados Contracts de otros módulos.')}</StageNote>
+    <div className="roundtable-pair lighthouse-code">
+      <Code file="BackendContractAnalyzer.cs · LH1002" lang="csharp" className="practice-code" mark={[1, 3, 10]} lines={[
+        lighthouseSource.descriptor[0], '// …', lighthouseSource.descriptor[2], '',
+        ...lighthouseSource.checkDependencies.slice(0, 3),
+        ...lighthouseSource.checkDependencies.slice(5, 9).map(line => line.slice(8)),
+        '}',
+      ]} />
+      <div className="practice-stack">
+        <Snippet file="Catalog.csproj" lang="xml" source={['<PropertyGroup>', ...matching(lighthouseModule, /<(AssemblyName|LighthouseModule)>/), '</PropertyGroup>', '<ItemGroup>', ...matching(lighthouseModule, /Billing\.csproj/), '  <!-- … -->', '</ItemGroup>']} />
+        <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
+      </div>
+    </div>
+    <At at={1} className="practice-stack">
+      <Output id="lighthouse-rejected" t={t} />
+      <StageNote label={reader(t)}>{t('LH1002 points to Billing.Contracts. LH1001 asks for an internal sealed handler.', 'LH1002 pide usar Billing.Contracts. LH1001 pide declarar el handler internal sealed.')}</StageNote>
+    </At>
+  </>),
+  practice('lighthouse-rehearsal', 3, ['Who checks the barrier?', '¿Quién vigila la barrera?'], 1, t => <>
+    <StageNote label={rule(t)}>{t('CI builds a deliberately invalid module and checks for both diagnostic IDs.', 'CI compila un módulo que incumple las reglas y comprueba los dos diagnósticos.')}</StageNote>
+    <Snippet file="verify-dotnet.mjs" lang="javascript" source={lighthouseSource.rehearsal} />
+    <At at={1} className="practice-stack">
+      <Output id="lighthouse-rehearsal" t={t} />
+      <StageNote label={reader(t)}>{t('A zero exit code or a missing diagnostic fails the verifier.', 'Si la build pasa o falta un diagnóstico, el verificador falla.')}</StageNote>
+    </At>
   </>),
   practice('as-test', 3, ['An architecture test can catch it', 'Un test de arquitectura lo detecta'], 2, t => <>
     <StageNote label={rule(t)}>{t('Controllers must not depend on EF Core.', 'Los controladores no deben depender de EF Core.')}</StageNote>

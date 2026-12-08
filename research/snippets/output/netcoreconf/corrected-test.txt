@@ -4,4 +4,4 @@ Exit: 0
 Test run for tests\Orders.ArchTests\bin\Debug\net10.0\Orders.ArchTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
-Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 877 ms - Orders.ArchTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 954 ms - Orders.ArchTests.dll (net10.0)

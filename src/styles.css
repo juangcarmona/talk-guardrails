@@ -82,6 +82,25 @@ code, pre, kbd { font-family: var(--mono); }
 .axes-matrix tbody td { border-left: 1px solid var(--line); }
 .axes-verdict { font-size: 42px; }
 .roundtable-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; }
+.guardrail-definitions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 90px; }
+.guardrail-type { padding: 38px; background: rgb(13 15 18 / 95%); border-left: 10px solid var(--c); }
+.guardrail-type.soft, .guardrail-comparison .soft { --c: var(--soft-strong); }
+.guardrail-type.hard, .guardrail-comparison .hard { --c: #ff8190; }
+.scene .guardrail-type h2 { font-size: 68px; color: var(--c); text-wrap: initial; }
+.guardrail-type p { margin: 24px 0 0; font-size: 46px; line-height: 1.2; }
+.guardrail-comparison { width: 100%; table-layout: fixed; border-spacing: 18px 14px; margin: -14px -18px; }
+.guardrail-comparison th, .guardrail-comparison td { padding: 24px 28px; text-align: left; vertical-align: middle; background: rgb(13 15 18 / 96%); }
+.guardrail-comparison th:first-child { width: 23%; }
+.guardrail-comparison thead th:first-child { color: var(--muted); font-size: 30px; }
+.guardrail-comparison thead .soft, .guardrail-comparison thead .hard { border-top: 8px solid var(--c); vertical-align: top; }
+.scene .guardrail-comparison h2 { font-size: 50px; color: var(--c); text-wrap: initial; }
+.guardrail-comparison thead p { margin: 18px 0 0; font-size: 34px; line-height: 1.2; font-weight: 500; }
+.guardrail-comparison tbody th { font-size: 36px; line-height: 1.15; }
+.guardrail-comparison tbody th small { display: block; margin-top: 10px; color: var(--muted); font-size: 26px; font-weight: 500; }
+.guardrail-comparison td { font-size: 40px; line-height: 1.2; font-weight: 550; }
+.guardrail-comparison td:nth-child(2) { border-left: 5px solid var(--soft); }
+.guardrail-comparison td:nth-child(3) { border-left: 5px solid var(--hard); }
+.practice-question { width: fit-content; margin: 0; padding: 12px 24px; font-size: 48px; font-weight: 700; background: rgb(13 15 18 / 95%); }
 .roundtable-flow { display: flex; padding: 0; margin: 0; gap: 35px; list-style-type: none; }
 .roundtable-flow li {
   position: relative; flex: 1; background: rgb(13 15 18 / 95%); border: 1px solid var(--line);
@@ -120,6 +139,12 @@ code, pre, kbd { font-family: var(--mono); }
 .code.practice-code figcaption { font-size: 19px; padding: 7px 16px; overflow-wrap: anywhere; }
 .code.practice-code .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code.demo-console .term-line { animation: none; clip-path: none; }
+.lighthouse-code { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.lighthouse-code .code.practice-code pre { font-size: 20px; line-height: 1.13; }
+.scene[data-scene='in-build'] .practice-stack { gap: 10px; }
+.scene[data-scene='in-build'] .practice-note { padding-block: 9px; }
+.scene[data-scene='in-build'] .demo-console pre { font-size: 22px; }
+.sonar-settings .code.practice-code pre { font-size: 24px; }
 .practice-review { display: grid; gap: 18px; margin: 0; }
 .practice-review > div {
   display: grid; grid-template-columns: 430px 1fr; gap: 25px; padding: 18px 22px;
@@ -449,6 +474,7 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 
 /* NetCoreConf 2026 rewrite: arcade captions, figures, the two axes, the ways round */
 .caption p { font: 800 54px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 0 18px var(--c), 0 0 2px var(--c); }
+.caption.road-label p { color: var(--c); }
 .cite { margin: 0; font: 22px var(--mono); color: var(--muted); }
 .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 20px; }
 .figure { display: grid; gap: 18px; align-content: start; padding: 36px 40px; background: rgb(13 15 18 / 92%); border-top: 8px solid var(--amber); }

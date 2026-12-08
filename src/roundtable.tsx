@@ -1,14 +1,46 @@
 import { practiceScenes } from './practice'
-import { At, Plate } from './components'
+import { useContext } from 'react'
+import { At, StepContext } from './components'
+import type { T } from './i18n'
 import type { Scene, Shot } from './scenes'
 
-type Copy = [en: string, es: string]
+function TypeHeading({ kind, t }: { kind: 'soft' | 'hard'; t: T }) {
+  return <>
+    <h2>{kind === 'soft' ? t('Soft guardrails', 'Guardarraíles blandos') : t('Hard guardrails', 'Guardarraíles duros')}</h2>
+    <p>{kind === 'soft' ? t('Show us the way', 'Nos indican por dónde ir') : t('Keep us within bounds', 'Nos mantienen dentro de los límites')}</p>
+  </>
+}
 
-function slide(id: string, act: Scene['act'], title: Copy, content: Scene['content'], steps = 0, road?: Shot): Scene {
-  return {
-    id, act, title, steps, kind: 'slide', layout: 'full', shot: road && (() => road),
-    content: t => <><h2>{t(...title)}</h2>{content(t)}</>,
-  }
+function GuardrailTypes({ t }: { t: T }) {
+  const step = useContext(StepContext)
+  if (step < 2) return <div className="guardrail-definitions">
+    <section className="guardrail-type soft"><TypeHeading kind="soft" t={t} /></section>
+    <At at={1} className="guardrail-type hard"><TypeHeading kind="hard" t={t} /></At>
+  </div>
+  return <table className="guardrail-comparison">
+    <thead><tr>
+      <th scope="col">{t('Evaluation', 'Evaluación')}</th>
+      <th scope="col" className="soft"><TypeHeading kind="soft" t={t} /></th>
+      <th scope="col" className="hard"><TypeHeading kind="hard" t={t} /></th>
+    </tr></thead>
+    <tbody>
+      <At at={2} as="tr">
+        <th scope="row">{t('Model', 'Modelo')}<small>{t('Non-deterministic', 'No determinista')}</small></th>
+        <td>{t('Suggests a change', 'Sugiere un cambio')}</td>
+        <td>{t('The workflow stops if the model asks', 'El flujo se detiene si el modelo lo pide')}</td>
+      </At>
+      <At at={3} as="tr">
+        <th scope="row">{t('Person', 'Persona')}<small>{t('Human judgment', 'Criterio humano')}</small></th>
+        <td>{t('A reviewer recommends a change', 'Un revisor recomienda un cambio')}</td>
+        <td>{t('Approval is required to merge', 'La aprobación es obligatoria para integrar')}</td>
+      </At>
+      <At at={4} as="tr">
+        <th scope="row">{t('Fixed rule', 'Regla fija')}<small>{t('Deterministic', 'Determinista')}</small></th>
+        <td>{t('Compiler or Roslyn warning', 'Warning de compilador o Roslyn')}</td>
+        <td>{t('A Roslyn error fails the local or CI build', 'Un error de Roslyn hace fallar la build local o en CI')}</td>
+      </At>
+    </tbody>
+  </table>
 }
 
 const curveShots: Shot[] = [
@@ -24,8 +56,8 @@ export const roundtable: Scene[] = [
     shot: step => curveShots[step],
     content: t => <>
       <At at={0} until={1} className="caption amber"><p>{t('Driving without guardrails', 'Sin guardarraíles')}</p></At>
-      <At at={1} until={2} className="caption soft"><p>{t('Paint shows the way. We can cross it.', 'La pintura indica por dónde ir. Podemos cruzarla.')}</p></At>
-      <At at={2} className="caption hard"><p>{t('Steel keeps us on the road.', 'El acero nos mantiene en la carretera.')}</p></At>
+      <At at={1} until={2} className="caption road-label soft"><p>{t('Signage', 'Señalización')}</p></At>
+      <At at={2} className="caption road-label hard"><p>{t('Protection', 'Protecciones')}</p></At>
     </>,
   },
   {
@@ -43,55 +75,11 @@ export const roundtable: Scene[] = [
       )}</p>
     </div>,
   },
-  slide('two-kinds', 1, ['Soft and hard guardrails', 'Guardarraíles blandos y duros'], t => <>
-    <div className="roundtable-pair">
-      <div className="kind-card soft">
-        <Plate kind="soft">{t('Soft', 'Blando')}</Plate>
-        <b>{t('Shows the way', 'Indica por dónde ir')}</b>
-        <span>{t('The agent can still take a different path.', 'El agente aún puede tomar otro camino.')}</span>
-      </div>
-      <div className="kind-card hard">
-        <Plate kind="hard">{t('Hard', 'Duro')}</Plate>
-        <b>{t('Keeps you within bounds', 'Te mantiene dentro del límite')}</b>
-        <span>{t('The environment refuses the action or the result.', 'El entorno rechaza la acción o el resultado.')}</span>
-      </div>
-    </div>
-    <At at={1}><p className="roundtable-note">{t(
-      'A warning and an error can come from exactly the same rule.',
-      'Un aviso y un error pueden salir de exactamente la misma regla.',
-    )}</p></At>
-  </>, 1),
-  slide('axes', 1, ['Who decides and what happens?', 'Quién decide y qué pasa'], t => <>
-    <table className="axes-matrix">
-      <thead>
-        <tr>
-          <th scope="col">{t('Evaluation', 'Evaluación')}</th>
-          <th scope="col" className="soft">{t('Soft · advises', 'Blando · orienta')}</th>
-          <th scope="col" className="hard">{t('Hard · blocks', 'Duro · bloquea')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <At at={1} as="tr">
-          <th scope="row">{t('Non-deterministic', 'No determinista')}</th>
-          <td>{t('The model suggests a change', 'El modelo sugiere un cambio')}</td>
-          <td>{t('The workflow stops if the model asks', 'El workflow se detiene si el modelo lo pide')}</td>
-        </At>
-        <At at={2} as="tr">
-          <th scope="row">{t('Human', 'Humana')}</th>
-          <td>{t('A reviewer suggests a change', 'Un revisor sugiere un cambio')}</td>
-          <td>{t('Merge requires approval', 'El merge exige aprobación')}</td>
-        </At>
-        <At at={3} as="tr">
-          <th scope="row">{t('Deterministic', 'Determinista')}</th>
-          <td>{t('Roslyn warning', 'Aviso de Roslyn')}</td>
-          <td>{t('Roslyn error fails a required build', 'Error de Roslyn en un build obligatorio')}</td>
-        </At>
-      </tbody>
-    </table>
-    <At at={4}><p className="roundtable-note axes-verdict">{t(
-      'How you decide and whether you block are separate choices.',
-      'Cómo se decide y si se bloquea son dos decisiones distintas.',
-    )}</p></At>
-  </>, 4),
+  {
+    id: 'two-kinds', act: 1, kind: 'slide', layout: 'full', steps: 4,
+    title: ['Types of guardrails', 'Tipos de guardarraíles'],
+    chapter: ['Types of guardrails', 'Tipos de guardarraíles'],
+    content: t => <GuardrailTypes t={t} />,
+  },
   ...practiceScenes,
 ]

@@ -27,7 +27,7 @@ type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?
 export function Stage({ index, step, lang, still = false, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
-  const chapter = t(...acts[scene.act])
+  const chapter = t(...(scene.chapter ?? acts[scene.act]))
   const official = scene.layout === 'event-cover' || scene.layout === 'sponsors'
   const { shot, at, sheet, hold } = shotFor(index, step)
   return <div className="sheet" data-layout={scene.layout} data-kind={scene.kind} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>

@@ -81,6 +81,19 @@ def dotnet(folder):
         built(folder, "nullable-error", expected=1, pick=r"error CS8602")
     replace_temporarily(folder / "src/Orders.Api/OrderLabel.cs",
                         (folder / "fixtures/OrderLabel.cs.txt").read_text(encoding="utf-8"), nullable)
+    def rejected_rule(name, diagnostic):
+        output = built(folder, name, expected=1, pick=rf"error {diagnostic}\b|Build FAILED")
+        if not re.search(rf"error {diagnostic}\b", output):
+            raise RuntimeError(f"{name}: expected diagnostic {diagnostic} missing\n{output}")
+        if name == "sonar" and re.search(r"\berror CS\d+\b", output):
+            raise RuntimeError(f"{name}: expected a Sonar failure without a compiler error\n{output}")
+
+    program = folder / "src/Orders.Api/Program.cs"
+    invalid_program = program.read_text(encoding="utf-8").replace("await app.RunAsync();", "app.Run();")
+    replace_temporarily(program, invalid_program, lambda: rejected_rule("sonar", "S6966"))
+    replace_temporarily(folder / "src/Orders.Api/OrderStyle.cs",
+                        (folder / "fixtures/OrderStyle.cs.txt").read_text(encoding="utf-8"),
+                        lambda: rejected_rule("namespace-style", "IDE0161"))
     replace_temporarily(folder / "src/Orders.Api/Commands/SubmitOrderHandler.cs",
                         (folder / "fixtures/SubmitOrderHandler.cs.txt").read_text(encoding="utf-8"),
                         lambda: built(folder, "cqs001", expected=1, pick=r"error CQS001"))
@@ -136,20 +149,57 @@ def workflow(folder):
     run("hook-accepted", hook, folder, stdin=json.dumps({"tool_input": {"command": "set -o pipefail && dotnet test | tail -5"}}))
 
 
+def lighthouse(checkout):
+    expected_commit = "bd7b519591fe0fc2eea110bb16d2de4d111d8e2f"
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
+    if commit != expected_commit:
+        raise RuntimeError(f"Expected Lighthouse at {expected_commit}, got {commit}")
+    upstream = checkout / "src" / "dotnet"
+    with TemporaryDirectory(prefix="guardrails-lighthouse-") as directory:
+        folder = Path(directory).resolve()
+        shutil.copytree(ROOT / "lighthouse-probe", folder, dirs_exist_ok=True, ignore=IGNORE)
+        shutil.copytree(upstream, folder / "lighthouse", ignore=IGNORE)
+        shutil.copy2(upstream / "global.json", folder)
+        output = run("lighthouse-rejected", ["dotnet", "build", "Catalog/Catalog.csproj", "--nologo"],
+                     folder, 1, r"error LH100[12]\b|Build FAILED")
+        if not all(re.search(rf"error {rule}\b", output) for rule in ("LH1001", "LH1002")):
+            raise RuntimeError(f"Both Lighthouse rules must reject the build\n{output}")
+    run("lighthouse-rehearsal", ["npm", "run", "verify:dotnet"], checkout,
+        pick=r"^Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module\.$")
+    source = (upstream / "Lighthouse.Analyzers" / "BackendContractAnalyzer.cs").read_text(encoding="utf-8")
+    descriptor = source.split('"LH1002"', 1)[1].split('description:', 1)[0].strip()
+    check = source.split("    private static void CheckDependencies", 1)[1].split("\n    }", 1)[0]
+    verifier = (checkout / "src/packages/cli/internal/verify-dotnet.mjs").read_text(encoding="utf-8")
+    guard = verifier.split("  if (result.status === 0 || !/error LH1001", 1)[1].split("\n} finally", 1)[0]
+    excerpts = {
+        "commit": commit,
+        "descriptor": ['"LH1002"' + descriptor.splitlines()[0], *[line.strip() for line in descriptor.splitlines()[1:]]],
+        "checkDependencies": ["private static void CheckDependencies" + check.splitlines()[0], "{", "    // …", *check.splitlines()[-7:], "}"],
+        "rehearsal": ["if (result.status === 0 || !/error LH1001" + guard.splitlines()[0], *[line[2:] for line in guard.splitlines()[1:]]],
+    }
+    (OUTPUT / "lighthouse-source.json").write_text(json.dumps(excerpts, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Run guardrail demos in a clean, anonymous temporary directory")
-    parser.add_argument("suite", choices=["all", "dotnet", "workflow"], default="all", nargs="?")
-    suite = parser.parse_args().suite
+    parser.add_argument("suite", choices=["all", "dotnet", "workflow", "lighthouse"], default="all", nargs="?")
+    parser.add_argument("--lighthouse-checkout", type=Path)
+    args = parser.parse_args()
+    suite = args.suite
     OUTPUT.mkdir(parents=True, exist_ok=True)
     path = OUTPUT / "evidence.json"
-    previous = json.loads(path.read_text(encoding="utf-8")) if suite != "all" and path.exists() else {}
+    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if suite == "lighthouse":
+        if not args.lighthouse_checkout:
+            parser.error("lighthouse requires --lighthouse-checkout")
+        lighthouse(args.lighthouse_checkout.resolve())
     for kind, capture in [("dotnet", dotnet), ("workflow", workflow)]:
         if suite in ("all", kind):
             with TemporaryDirectory(prefix="guardrails-demo-") as directory:
                 folder = Path(directory).resolve()
                 shutil.copytree(ROOT / "dotnet", folder, dirs_exist_ok=True, ignore=IGNORE)
                 capture(folder)
-            path.write_text(json.dumps({**previous, **EXCERPTS}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({**previous, **EXCERPTS}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

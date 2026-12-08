@@ -1,8 +1,8 @@
 $ dotnet build Shop.sln --no-restore -t:Rebuild --nologo
 Exit: 1
 
-  Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
   Billing.Infrastructure -> src\Billing.Infrastructure\bin\Debug\net10.0\Billing.Infrastructure.dll
+  Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
   Orders.Infrastructure -> src\Orders.Infrastructure\bin\Debug\net10.0\Orders.Infrastructure.dll
 src\Orders.Api\OrderLabel.cs(5,48): error CS8602: Dereference of a possibly null reference. [src\Orders.Api\Orders.Api.csproj]
 
@@ -12,4 +12,4 @@ src\Orders.Api\OrderLabel.cs(5,48): error CS8602: Dereference of a possibly null
     0 Warning(s)
     1 Error(s)
 
-Time Elapsed 00:00:01.01
+Time Elapsed 00:00:01.60

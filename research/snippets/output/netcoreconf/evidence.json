@@ -69,7 +69,7 @@
   "corrected-test": {
     "command": "dotnet test Shop.sln --no-build",
     "lines": [
-      "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 877 ms - Orders.ArchTests.dll (net10.0)"
+      "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 954 ms - Orders.ArchTests.dll (net10.0)"
     ],
     "exitCode": 0
   },
@@ -145,5 +145,37 @@
       "The exit code comes from tail, not from the tests. Use set -o pipefail."
     ],
     "exitCode": 2
+  },
+  "sonar": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\Program.cs(23,1): error S6966: Await RunAsync instead. [src\\Orders.Api\\Orders.Api.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "namespace-style": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\OrderStyle.cs(1,1): error IDE0161: Convert to file-scoped namespace (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0161) [src\\Orders.Api\\Orders.Api.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-rejected": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Catalog\\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\\Catalog.csproj]",
+      "CSC : error LH1002: Module 'OutRun.Modules.Catalog' references implementation assembly 'OutRun.Modules.Billing'; depend on its Contracts assembly [Catalog\\Catalog.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-rehearsal": {
+    "command": "npm run verify:dotnet",
+    "lines": [
+      "Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module."
+    ],
+    "exitCode": 0
   }
 }

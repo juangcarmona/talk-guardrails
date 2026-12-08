@@ -1,0 +1,40 @@
+$ npm run verify:dotnet
+Exit: 0
+
+
+> @juangcarmona/lighthouse-workspace@0.1.0 verify:dotnet
+> node src/packages/cli/internal/verify-dotnet.mjs
+
+  Determining projects to restore...
+  Restored src\dotnet\Lighthouse.Cqrs\Lighthouse.Cqrs.csproj (in 95 ms).
+  Restored src\dotnet\Lighthouse.Analyzers\Lighthouse.Analyzers.csproj (in 252 ms).
+  5 of 7 projects are up-to-date for restore.
+  Lighthouse.Analyzers -> src\dotnet\Lighthouse.Analyzers\bin\Release\netstandard2.0\Lighthouse.Analyzers.dll
+  Lighthouse.Cqrs -> src\dotnet\Lighthouse.Cqrs\bin\Release\net10.0\Lighthouse.Cqrs.dll
+  Lighthouse.Analyzers.Tests -> src\dotnet\tests\Lighthouse.Analyzers.Tests\bin\Release\net10.0\Lighthouse.Analyzers.Tests.dll
+  Lighthouse.Example.Modules.Catalog -> src\dotnet\examples\src\modules\Lighthouse.Example.Modules.Catalog\bin\Release\net10.0\JuanGCarmona.Lighthouse.Example.Modules.Catalog.dll
+  Lighthouse.Example.Api -> src\dotnet\examples\src\root\Lighthouse.Example.Api\bin\Release\net10.0\Lighthouse.Example.Api.dll
+  Lighthouse.Example.AppHost -> src\dotnet\examples\src\root\Lighthouse.Example.AppHost\bin\Release\net10.0\Lighthouse.Example.AppHost.dll
+  Lighthouse.Example.Tests -> src\dotnet\tests\Lighthouse.Example.Tests\bin\Release\net10.0\Lighthouse.Example.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.38
+Test run for src\dotnet\tests\Lighthouse.Analyzers.Tests\bin\Release\net10.0\Lighthouse.Analyzers.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for src\dotnet\tests\Lighthouse.Example.Tests\bin\Release\net10.0\Lighthouse.Example.Tests.dll (.NETCoreApp,Version=v10.0)
+VSTest version 18.0.2 (x64)
+
+VSTest version 18.0.2 (x64)
+
+Starting test execution, please wait...
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 324 ms - Lighthouse.Example.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 1 s - Lighthouse.Analyzers.Tests.dll (net10.0)
+Every implementation module in the solution activates the analyzer.
+Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module.

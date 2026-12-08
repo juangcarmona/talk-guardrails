@@ -12,6 +12,7 @@ export type Scene = {
   id: string
   act: Act
   title: [en: string, es: string]
+  chapter?: [en: string, es: string]
   steps: number
   layout: 'left' | 'center' | 'full' | 'cover' | 'caption' | 'event-cover' | 'sponsors'
   kind: 'scene' | 'slide'
@@ -22,8 +23,8 @@ export type Scene = {
 export const acts: [string, string][] = [
   ['', ''],
   ['The road', 'La carretera'],
-  ['Paint', 'Pintura'],
-  ['Build and tests', 'Build y tests'],
+  ['Soft guardrails', 'Guardarraíles blandos'],
+  ['Hard guardrails', 'Guardarraíles duros'],
   ['Commit and delivery', 'Commit y entrega'],
   ['The agent harness', 'El harness del agente'],
   ['', ''],

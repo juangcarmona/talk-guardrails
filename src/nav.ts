@@ -3,6 +3,9 @@ import { scenes } from './scenes'
 export type Position = { index: number; step: number }
 
 const formerScenes: Record<string, [string, number]> = {
+  axes: ['two-kinds', 4],
+  confession: ['dotnet-kit', 0],
+  'warnings-as-errors': ['sonar-in-build', 2],
   guidance: ['written', 0],
   'soft-to-hard': ['written', 3],
   checks: ['as-test', 2],

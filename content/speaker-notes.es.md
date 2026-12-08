@@ -20,48 +20,38 @@
 ⏱ 0:30 · Vuelve a lo que acabamos de ver. El equipo decide qué cambios quedan dentro de los límites aceptables. Un guardarraíl puede orientar al agente para que se mantenga dentro, o intervenir cuando un cambio se sale.
 
 ## two-kinds
-⏱ 1:00 · Pide al público un ejemplo de cada lado. Una convención de nombres ayuda a orientarse. Una operación que el servidor rechaza tiene una consecuencia distinta.
-[click] La misma regla puede emitir un aviso o provocar un error según dónde y cómo configuremos su ejecución. Esto también permite endurecer una regla existente de forma gradual.
-
-## axes
-⏱ 1:30 · Recorre las evaluaciones de menor a mayor formalización. En cada fila pregunta cómo se decide y qué hace el workflow con la respuesta.
-[click] Empieza con el modelo. Puede sugerir un cambio, o el workflow puede detenerse si el modelo lo pide. El criterio del modelo puede variar. La detención la ejecuta el workflow.
-[click] Una persona también puede sugerir un cambio. En otro flujo, su aprobación es obligatoria para el merge.
-[click] Termina con una regla explícita. Si Roslyn emite un aviso, el build sigue. Como error, hace fallar el build. Si ese build es obligatorio, el cambio tampoco se integra.
-[click] Un modelo puede provocar un bloqueo. Una regla determinista puede quedarse en un aviso. Elige cómo evaluar la regla y qué consecuencia tendrá el resultado.
+⏱ 2:00 · Empieza con los guardarraíles blandos: nos indican por dónde ir. La señalización orienta, pero podemos cruzar la línea.
+[click] Añade los guardarraíles duros: nos mantienen dentro de los límites. El control impide continuar por el camino prohibido.
+[click] Compara ambos con una evaluación del modelo. Puede sugerir un cambio o pedir que se detenga el flujo. En el segundo caso, el flujo tiene que aplicar el bloqueo; una petición escrita por el modelo no lo detiene por sí sola. Su evaluación no es determinista.
+[click] Añade el criterio humano: una recomendación del revisor orienta; una aprobación obligatoria condiciona la integración.
+[click] Añade la regla determinista: el compilador o Roslyn pueden emitir un warning que permite seguir, o un error que hace fallar la build local o en CI. Que exista bloqueo y que la evaluación sea determinista son ejes distintos. La antigua nota amarilla aludía a configurar la severidad de un mismo diagnóstico; ese detalle se puede explicar aquí oralmente, sin otro rótulo.
 
 ## written
-⏱ 2:00 · Lee el AGENTS.md: la persistencia se queda en infraestructura. Un skill puede explicar el procedimiento y un ADR explicar el porqué.
+⏱ 3:00 · Fiabilidad de los guardarraíles blandos. Lee el AGENTS.md: la persistencia se queda en infraestructura. Cuenta ejemplos propios de instrucciones que el agente no respetó.
 [click] Señala el using de EF Core y el contexto que entra en OrdersController. La regla del equipo se ha incumplido.
 [click] La build pasa. El compilador tiene todas las referencias que necesita. La salida solo certifica que compiló.
-[click] Lección: cuando una regla importe lo suficiente, escribe la comprobación y decide dónde debe bloquear.
-
-## confession
-⏱ 1:40 · «Yo siempre he odiado que me impongan normas. Llevas cinco, diez o quince años programando, tienes tus manías y las de los demás te molestan. ¿Acaso no sé programar? Con un agente escribiendo código, empecé a ver para qué servían esas normas. Le ponen carriles. El agente no se ofende si falla la build. Puede leer el error y corregirse. Y a mí también me salvan. Siempre se me olvida el formato del mensaje de commit». Lección: un error concreto indica dónde corregir.
+[click] Pregunta al público: «¿Os ha pasado?». Deja espacio para ejemplos y comentarios. Después pasa directamente a guardarraíles duros y las normas de un proyecto .NET. La anécdota personal sobre normas de estilo queda para el comentario oral.
 
 ## dotnet-kit
-⏱ 2:30 · Directory.Build.props activa nullable, convierte warnings en errores, selecciona el nivel de análisis y aplica las reglas de estilo en build. Es el punto común de la solución.
-[click] En .editorconfig pon por escrito lo que debería comprobarse: namespaces de archivo, namespace alineado con la carpeta, interfaces con I. La severidad decide qué diagnóstico falla.
-[click] BannedSymbols.txt veta DateTime.Now. El mensaje pide usar TimeProvider y le da al agente una alternativa concreta.
-[click] Para las reglas propias del equipo, registra un analizador Roslyn y configura su ID en .editorconfig. Veremos CQS001 en acción.
-[click] Para dependencias de capas, NetArchTest inspecciona el ensamblado. El test también tiene que ejecutarse.
-[click] Directory.Packages.props centraliza las versiones de paquetes; global.json fija el SDK con rollForward desactivado.
-[click] Husky invoca el formateo de lo preparado para commit y commitlint revisa el mensaje. CI repite el control sobre los commits del PR.
-[click] El workflow ejecuta build, tests y dotnet format --verify-no-changes. Exige el check Guardrails en la protección de rama.
-[click] Lee el SDK y las propiedades efectivas de MSBuild. Lección: comprueba la configuración que realmente hereda el proyecto.
+⏱ 1:45 · Directory.Build.props comparte configuración entre los proyectos bajo ese directorio. Nullable activa el análisis de nulos. TreatWarningsAsErrors hace fallar la compilación con avisos del compilador, incluidos los de sus analizadores. AnalysisLevel selecciona el conjunto de reglas recomendado del SDK. EnforceCodeStyleInBuild lleva las reglas de estilo compatibles a la build. Si quieres contar la anécdota de StyleCop, hazlo aquí.
+[click] Señala las cuatro propiedades efectivas de Orders.Api. La configuración de Lighthouse también activa la auditoría NuGet, genera lockfiles y expone LighthouseModule al analizador con CompilerVisibleProperty.
 
-## warnings-as-errors
-⏱ 2:20 · En el greenfield, Sonar avisaba en CI y corregirlo exigía retrabajo. Decidimos actuar en cuanto aparecieran avisos. Incorporamos al build las reglas del paquete SonarAnalyzer.CSharp que podíamos aplicar: añade el paquete, configura la severidad de los diagnósticos y exige la build. El servidor sigue haciendo comprobaciones propias.
-[click] Señala la línea que escribió el agente: label puede ser null y se dereferencia.
-[click] Con TreatWarningsAsErrors=false, CS8602 aparece y el comando termina con exit 0.
-[click] Con el ajuste activo, la misma línea y el mismo CS8602 producen exit 1. El código de salida cambia la consecuencia.
-[click] Empieza por proyecto o sube regla a regla. WarningsNotAsErrors conserva el aviso mientras haya una excepción temporal con responsable y fecha. Lección: el agente recibe fichero, línea y diagnóstico.
+## editorconfig
+⏱ 1:45 · El archivo fija la convención y la severidad de cada diagnóstico. El ejemplo pide namespaces de archivo con IDE0161 y alineados con la carpeta con IDE0130.
+[click] La build falla en la primera línea de OrderStyle.cs. El mensaje de IDE0161 pide convertir el bloque a namespace Orders.Api seguido de punto y coma. IDE0130 está configurado, pero este ejemplo dispara IDE0161.
+
+## sonar-in-build
+⏱ 2:30 · La referencia global instala SonarAnalyzer.CSharp 10.38.0.16364 en los proyectos de la solución. Roslyn ejecuta el analizador al compilar con dotnet build en local y en CI. Un IDE compatible puede mostrar los diagnósticos durante la edición.
+[click] El ejemplo llama a app.Run(). ASP.NET Core ofrece RunAsync, que se puede esperar desde el programa principal.
+[click] Lee S6966 con fichero y línea. La build termina con código 1. Usa severity = error o none en .editorconfig según la política de cada regla. Configura parámetros de reglas en SonarLint.xml, incluido como AdditionalFiles. WarningsNotAsErrors excluye un diagnóstico de la promoción global si todavía tiene severidad warning. Documenta el responsable y la fecha de caducidad de cada excepción. En un proyecto se incorporaron estas reglas desde el principio. La frase «desde el tercer PR se mantuvo en A» queda pendiente de confirmar con Juan. La calificación A la calcula el servidor Sonar con su análisis y métricas. El paquete ejecuta las reglas en la build y ayuda a impedir que entren esas incidencias.
 
 ## in-build
-⏱ 4:00 · Una convención del equipo decía que los handlers debían ser internal y sealed. CQS001 lleva esa convención de la wiki y .editorconfig a un DiagnosticAnalyzer que ejecuta el compilador.
-[click] Lee la comprobación: busca el símbolo de ICommandHandler y compara la definición original de la interfaz. Comprueba visibilidad y que la clase esté sellada. El handler público incumple la regla; .editorconfig fija CQS001 como error.
-[click] Lee la salida: fichero, línea, identificador y nombre del handler. La corrección es cambiarlo a internal sealed. Enseña dónde aplicarías esta técnica a una regla que aún vive en una wiki.
-[click] MOD001–MOD005 son ejemplos de la misma familia: límites de implementación, visibilidad de entidades y ubicación de controladores. Lección: da a cada convención un diagnóstico y una corrección que se puedan leer.
+⏱ 3:00 · Presenta Lighthouse. En el módulo de ejemplo, LighthouseModule activa el analizador, referenciado como Analyzer. LH1002 compara referencias entre ensamblados y detecta la implementación de Billing aunque ningún tipo se use. El proyecto debería depender de Billing.Contracts.
+[click] Lee los dos diagnósticos reales. LH1001 retoma la convención de AGENTS.md que pedía handlers internal sealed. LH1002 solo inspecciona referencias entre ensamblados. Quedan fuera los tipos expuestos, la reflexión y la inyección de dependencias en ejecución. La regla de no exponer entidades de dominio está documentada y sigue pendiente de automatizar.
+
+## lighthouse-rehearsal
+⏱ 1:00 · El workflow .NET ejecuta verify:dotnet. El script compila un módulo preparado para incumplir ambas reglas.
+[click] La ejecución local del script confirma que rechaza la build. El verificador exige código distinto de cero y ambos IDs, así que un fallo ajeno a la regla no basta.
 
 ## as-test
 ⏱ 2:45 · Volvemos al controlador. La build verde no comprobaba la regla. NetArchTest inspecciona el ensamblado de la API, restringe el namespace y busca dependencias de EF Core.

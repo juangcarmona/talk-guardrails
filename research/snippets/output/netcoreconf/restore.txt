@@ -2,8 +2,8 @@ $ dotnet restore Shop.sln
 Exit: 0
 
   Determining projects to restore...
-  Restored src\Billing.Infrastructure\Billing.Infrastructure.csproj (in 63 ms).
-  Restored src\Orders.Api\Orders.Api.csproj (in 158 ms).
-  Restored src\Orders.Infrastructure\Orders.Infrastructure.csproj (in 158 ms).
-  Restored src\Orders.Analyzers\Orders.Analyzers.csproj (in 167 ms).
-  Restored tests\Orders.ArchTests\Orders.ArchTests.csproj (in 170 ms).
+  Restored src\Orders.Infrastructure\Orders.Infrastructure.csproj (in 228 ms).
+  Restored src\Billing.Infrastructure\Billing.Infrastructure.csproj (in 228 ms).
+  Restored src\Orders.Api\Orders.Api.csproj (in 228 ms).
+  Restored src\Orders.Analyzers\Orders.Analyzers.csproj (in 251 ms).
+  Restored tests\Orders.ArchTests\Orders.ArchTests.csproj (in 260 ms).
