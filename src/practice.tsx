@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import label from '../research/snippets/dotnet/fixtures/OrderLabel.cs.txt?raw'
+import hookPolicy from '../research/snippets/hook/no-piped-verdicts.mjs?raw'
+import preCommit from '../research/snippets/workflow/.husky/pre-commit?raw'
+import invoiceRun from '../research/snippets/output/invoices/tamper.txt?raw'
 import { At, Code, type Lang } from './components'
 import type { T } from './i18n'
 import type { Scene, Shot } from './scenes'
-import { catalogHref } from './catalog-link'
 import evidenceText from '../research/snippets/output/netcoreconf/evidence.json?raw'
 import rules from '../research/snippets/dotnet/AGENTS.md?raw'
 import props from '../research/snippets/dotnet/Directory.Build.props?raw'
@@ -13,15 +15,9 @@ import program from '../research/snippets/dotnet/src/Orders.Api/Program.cs?raw'
 import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
-import target from '../research/snippets/dotnet/Directory.Build.targets?raw'
-import projectReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
-import tokenRule from '../research/snippets/workflow/guide/design-tokens.md?raw'
 import rawColor from '../research/snippets/workflow/fixtures/OrderBadge.ts.txt?raw'
 import namedColor from '../research/snippets/workflow/ui/OrderBadge.ts?raw'
-import invalidSpec from '../research/snippets/workflow/fixtures/invalid-spec.md?raw'
-import validSpec from '../research/snippets/workflow/openspec/changes/submit-order/specs/orders/spec.md?raw'
-import hook from '../research/snippets/hook/no-piped-verdicts.mjs?raw'
 
 type Copy = [en: string, es: string]
 type Capture = { command: string; lines: string[]; exitCode: number }
@@ -33,8 +29,6 @@ const excerpt = (source: string, from: string) => {
   const block = lines(source)
   return block.slice(block.findIndex(line => line.includes(from)))
 }
-const rule = (t: T) => t('Rule', 'Regla')
-const reader = (t: T) => t('What the agent reads', 'Qué lee el agente')
 
 function practice(id: string, act: Scene['act'], title: Copy, steps: number, draw: Scene['content'], road?: Shot): Scene {
   return {
@@ -47,188 +41,107 @@ function Snippet({ file, lang, source }: { file: string; lang: Lang; source: str
   return <Code file={file} lang={lang} lines={source} className="practice-code" />
 }
 
-function Output({ id, t, label }: { id: string; t: T; label?: string }) {
+function Output({ id, t, label, filter }: { id: string; t: T; label?: string; filter?: RegExp }) {
   const capture = recordings[id]
-  return <Code
-    file={label ?? capture.command}
-    lang="console"
-    className="practice-code demo-console"
-    lines={[...capture.lines, 'exit ' + capture.exitCode]}
-    note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }}
-  />
-}
-
-function StageNote({ label, children }: { label: string; children: ReactNode }) {
-  return <p className="practice-note"><b>{label}</b> {children}</p>
-}
-
-function ClosingChecklist({ items }: { items: string[] }) {
-  return <ul className="closing-checklist">{items.map(item => <li key={item}>{item}</li>)}</ul>
+  const selected = capture.lines.filter(line => !filter || filter.test(line))
+  return <Code file={label ?? capture.command} lang="console" className="practice-code demo-console"
+    lines={[...selected.map(line => line.replace(/ \[.*\.csproj\]$/, '')), 'exit ' + capture.exitCode]}
+    note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} />
 }
 
 export const practiceScenes: Scene[] = [
-  practice('written', 2, ['Can we trust AGENTS.md?', '¿Podemos fiarnos de AGENTS.md?'], 3, t => <>
-    <Snippet file="AGENTS.md" lang="markdown" source={[
-      t(lines(rules)[2], '- Deja la persistencia en infraestructura. Los controladores no deben depender de EF Core.'),
-      t(lines(rules)[3], '- Declara los handlers de comandos como internal y sealed.'),
-    ]} />
+  practice('guidance', 2, ['What does the agent read?', '¿Qué lee el agente?'], 3, t => <div className="instruction-list">
+    <div><b>{t('Repo instructions', 'Instrucciones del repo')}</b><code>AGENTS.md · copilot-instructions.md</code></div>
+    <At at={1}><b>ADR</b><span>{t('Modules communicate through contracts', 'Los módulos se hablan por contratos')}</span></At>
+    <At at={2}><b>Skill</b><span>{t('Check design tokens', 'Comprueba los tokens de diseño')}</span></At>
+    <At at={3}><b>{t('Specification', 'Especificación')}</b><span>{t('Reject empty orders', 'Rechazar pedidos vacíos')}</span></At>
+  </div>, { form: 'paintAlone', end: 3 }),
+  practice('written', 2, ['Keep EF Core out of controllers', 'EF Core fuera del controlador'], 2, t => <>
+    <Snippet file="AGENTS.md" lang="markdown" source={[t(lines(rules)[2], 'Deja la persistencia en infraestructura.')]} />
     <At at={1}><Snippet file="OrdersController.cs" lang="csharp"
-      source={matching(controller, /using Microsoft.EntityFrameworkCore|using Orders.Infrastructure|class OrdersController|FirstOrDefaultAsync/)} /></At>
-    <At at={2}><Output id="written" t={t} /></At>
-    <At at={3}><p className="practice-question">{t('Has this happened to you?', '¿Os ha pasado?')}</p></At>
-  </>, { form: 'paintAlone', end: 3 }),
-  practice('dotnet-kit', 3, ['Directory.Build.props', 'Directory.Build.props'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Share build settings across .NET projects.', 'Comparte las normas de build entre los proyectos .NET.')}</StageNote>
-    <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /<\/?PropertyGroup>|<(Nullable|TreatWarningsAsErrors|AnalysisLevel|EnforceCodeStyleInBuild)>/)} />
-    <At at={1} className="practice-stack">
-      <Output id="properties" t={t} label={t('dotnet msbuild · effective settings', 'dotnet msbuild · configuración efectiva')} />
-      <StageNote label={reader(t)}>{t('The effective values tell it which checks apply to this project.', 'Los valores efectivos le dicen qué comprobaciones aplica este proyecto.')}</StageNote>
-    </At>
+      source={matching(controller, /using Microsoft.EntityFrameworkCore|class OrdersController|FirstOrDefaultAsync/)} /></At>
+    <At at={2}><Output id="written" t={t} label="dotnet build" /></At>
   </>),
-  practice('editorconfig', 3, ['.editorconfig', '.editorconfig'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Use file-scoped namespaces that match their folder.', 'Usa namespaces de archivo y alínealos con la carpeta.')}</StageNote>
-    <div className="roundtable-pair">
-      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /^\[\*\.cs\]|namespace_declarations|IDE0161|IDE0130/)} />
-      <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 3).concat('    // …', '}')} />
-    </div>
-    <At at={1} className="practice-stack">
-      <Output id="namespace-style" t={t} />
-      <StageNote label={reader(t)}>{t('IDE0161 identifies the file and asks for a file-scoped namespace.', 'IDE0161 identifica el fichero y pide un namespace de archivo.')}</StageNote>
-    </At>
-  </>),
-  practice('sonar-in-build', 3, ['Sonar rules in the build', 'Reglas de Sonar en la build'], 2, t => <>
-    <StageNote label={rule(t)}>{t('Prefer RunAsync when starting an ASP.NET Core app.', 'Arranca la aplicación ASP.NET Core con RunAsync.')}</StageNote>
-    <div className="roundtable-pair sonar-settings">
-      <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /TreatWarningsAsErrors/)} />
-      <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer\.CSharp/).map(line => line.replace(' Version=', '\n  Version=')).flatMap(lines)} />
-    </div>
-    <At at={1}><Snippet file="Program.cs" lang="csharp" source={lines(program).slice(-3).map(line => line.replace('await app.RunAsync();', 'app.Run();'))} /></At>
-    <At at={2} className="practice-stack">
-      <Output id="sonar" t={t} />
-      <StageNote label={reader(t)}>{t('S6966 points to Program.cs and asks for await app.RunAsync().', 'S6966 señala Program.cs y pide await app.RunAsync().')}</StageNote>
-      <p className="practice-note"><code>.editorconfig</code> · <code>dotnet_diagnostic.S6966.severity</code> · <code>error</code> / <code>none</code></p>
-    </At>
-  </>),
-  practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 1, t => <>
-    <StageNote label="Lighthouse">{t('Command handlers must be internal sealed.', 'Los handlers de comandos deben ser internal sealed.')}</StageNote>
-    <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
-    <At at={1} className="practice-stack">
-      <Output id="lighthouse-handler" t={t} />
-      <StageNote label={t('Fix', 'Corrección')}><code>internal sealed class SubmitOrderHandler</code></StageNote>
-    </At>
-  </>),
-  practice('lighthouse-rehearsal', 3, ['Who checks the barrier?', '¿Quién vigila la barrera?'], 1, t => <>
-    <StageNote label={rule(t)}>{t('CI builds a deliberately invalid module and checks for both diagnostic IDs.', 'CI compila un módulo que incumple las reglas y comprueba los dos diagnósticos.')}</StageNote>
-    <At at={1} className="practice-stack">
-      <Output id="lighthouse-rehearsal" t={t} />
-      <StageNote label={reader(t)}>{t('A zero exit code or a missing diagnostic fails the verifier.', 'Si la build pasa o falta un diagnóstico, el verificador falla.')}</StageNote>
-    </At>
-  </>),
-  practice('as-test', 3, ['Architecture test', 'Test de arquitectura'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Controllers must not depend on EF Core.', 'Los controladores no deben depender de EF Core.')}</StageNote>
-    <Snippet file="ControllerRules.cs · xUnit + NetArchTest" lang="csharp"
+  practice('as-test', 3, ['Which controller uses EF Core?', '¿Qué controlador usa EF Core?'], 2, t => <>
+    <Snippet file="ControllerRules.cs · NetArchTest" lang="csharp"
       source={excerpt(archTest, 'Assert.Empty').slice(0, -1).map(line => line.slice(8))} />
-    <At at={1} className="practice-stack">
-      <Output id="arch-test" t={t} />
-      <StageNote label={t('Why it matters', 'Por qué hace falta')}>{t(
-        'The controller compiles. The test finds the dependency in the assembly.',
-        'El controlador compila. El test encuentra la dependencia en el ensamblado.',
-      )}</StageNote>
-    </At>
+    <At at={1} until={2}><Output id="arch-test" t={t} label="dotnet test" /></At>
+    <At at={2}><Output id="corrected-test" t={t} label={t('dotnet test · after removing the dependency', 'dotnet test · sin la dependencia')} /></At>
   </>, { form: 'barrierScene', end: 3 }),
-  practice('msbuild', 3, ['MSBuild and project references', 'MSBuild y las referencias entre proyectos'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Orders cannot add a project reference to Billing.Infrastructure.', 'Orders no puede añadir una referencia de proyecto a Billing.Infrastructure.')}</StageNote>
-    <Snippet file="Orders.Api.csproj" lang="xml" source={lines(projectReference)} />
-    <Snippet file="Directory.Build.targets" lang="xml" source={[
-      ...matching(target, /<Target Name/).map(line => line.trimStart()),
-      '  <!-- … -->',
-      ...matching(target, /<Error Condition|Text="Module/).map(line => line.slice(2)),
-      '</Target>',
-    ]} />
-    <At at={1} className="practice-stack">
-      <Output id="msbuild" t={t} />
-      <StageNote label={t('Why it matters', 'Por qué hace falta')}>{t(
-        'Even an unused reference couples the projects. MSBuild rejects it during the build.',
-        'Una referencia sin usar también acopla los proyectos. MSBuild la rechaza al compilar.',
-      )}</StageNote>
+  practice('dotnet-kit', 3, ['One warning, two builds', 'Un warning, dos builds'], 2, t => <>
+    <Snippet file="OrderLabel.cs" lang="csharp" source={matching(label, /=> label.Length/).map(line => line.trim())} />
+    <At at={1} until={2}><Output id="nullable-warning" t={t} label="TreatWarningsAsErrors=false" /></At>
+    <At at={2} className="practice-stack">
+      <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /<TreatWarningsAsErrors>/).map(line => line.trim())} />
+      <Output id="nullable-error" t={t} label="dotnet build" />
     </At>
   </>),
-  practice('commit-ci', 4, ['A rejected commit', 'Un commit rechazado'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Every commit message needs a type and a subject.', 'El mensaje de commit debe llevar tipo y asunto.')} <code>feat: add order handler</code></StageNote>
-    <Snippet file=".husky/commit-msg" lang="bash" source={lines(commitMsg)} />
+  practice('editorconfig', 3, ['Which rules should stop the build?', '¿Qué reglas paran la build?'], 2, t => <>
+    <Snippet file=".editorconfig" lang="markdown" source={matching(config, /namespace_declarations|IDE0161/)} />
+    <At at={0} until={2}><Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} /></At>
+    <At at={1} until={2}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
+    <At at={2}><Snippet file="OrderStyle.cs" lang="csharp" source={['namespace Orders.Api;']} /></At>
+  </>),
+  practice('sonar-in-build', 3, ['Sonar in the build', 'Sonar en la build'], 2, t => <>
+    <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />
+    <At at={0} until={2}><Snippet file="Program.cs" lang="csharp" source={['app.Run();']} /></At>
+    <At at={1} until={2}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
+    <At at={2}><Snippet file="Program.cs" lang="csharp" source={matching(program, /await app.RunAsync/)} /></At>
+  </>),
+  practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 2, t => <>
+    <At at={0} until={2}><Snippet file="SubmitOrderHandler.cs · Lighthouse" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>
+    <At at={1} until={2}><Output id="lighthouse-handler" t={t} label="dotnet build" filter={/error LH1001/} /></At>
+    <At at={2} className="practice-stack">
+      <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/).map(line => line.replace('public class', 'internal sealed class'))} />
+      <Output id="lighthouse-handler-fixed" t={t} label="dotnet build" />
+    </At>
+  </>),
+  practice('lighthouse-rehearsal', 3, ['Would we notice a disabled analyzer?', '¿Y si se desactiva el analizador?'], 2, t => <>
+    <p className="demo-cue">{t('Invalid module: public handler + forbidden reference', 'Módulo de prueba: handler público + referencia prohibida')}</p>
+    <At at={1} until={2}><Output id="lighthouse-rejected" t={t} label="dotnet build · Catalog.csproj" filter={/error LH100[12]/} /></At>
+    <At at={2}><Output id="lighthouse-rehearsal" t={t} /></At>
+  </>),
+  practice('commit-ci', 4, ['Git hooks with Husky', 'Hooks de Git con Husky'], 2, t => <>
+    <At at={0} until={1} className="practice-stack">
+      <Snippet file=".husky/pre-commit" lang="bash" source={lines(preCommit)} />
+      <Output id="commit-accepted" t={t} label="git commit · pre-commit · *.cs" filter={/\[COMPLETED\].*dotnet format/} />
+    </At>
     <At at={1} className="practice-stack">
-      <Output id="commit-rejected" t={t} label="git commit -m orders" />
-      <StageNote label="Local">{t('The hook rejects the message before Git creates the commit.', 'El hook rechaza el mensaje antes de que Git cree el commit.')}</StageNote>
-      <StageNote label="CI">{t(
-        'Validate the PR’s commit range with commitlint and require that check to merge.',
-        'Comprueba el rango de commits de la PR con commitlint y exige que pase el check para integrar.',
-      )}</StageNote>
+      <Snippet file=".husky/commit-msg" lang="bash" source={lines(commitMsg)} />
+      <At at={1} until={2}><Output id="commit-rejected" t={t} label="git commit -m orders" /></At>
+      <At at={2}><Output id="commit-accepted" t={t} label={'git commit -m "feat: add order handler"'} filter={/feat: add order handler/} /></At>
     </At>
   </>, { form: 'steelAlone', end: 3 }),
-  practice('required-check', 4, ['Design tokens in CI', 'Tokens de diseño en CI'], 1, t => <>
-    <StageNote label={rule(t)}>{t(lines(tokenRule)[0], 'Usa tokens de diseño en los componentes. Define los colores literales en los archivos de tokens.')}</StageNote>
-    <div className="roundtable-pair">
-      <Snippet file={t('OrderBadge.ts · rejected', 'OrderBadge.ts · rechazado')} lang="javascript" source={lines(rawColor)} />
-      <Snippet file={t('OrderBadge.ts · correction', 'OrderBadge.ts · corrección')} lang="javascript" source={matching(namedColor, /orderBadge/)} />
-    </div>
-    <At at={1} className="practice-stack">
-      <Output id="tokens-rejected" t={t} />
-      <StageNote label="CI">{t(
-        'The Guardrails job fails when the script finds a literal hex color in a UI component.',
-        'El job Guardrails falla si el script encuentra un color hexadecimal literal en un componente de la interfaz.',
-      )}</StageNote>
+  practice('required-check', 4, ['Design tokens in CI', 'Tokens de diseño en CI'], 3, t => <>
+    <p className="demo-cue">{t('Use a token for component colours', 'Usa tokens para los colores del componente')}</p>
+    <At at={0} until={2}><Snippet file="OrderBadge.ts" lang="javascript" source={lines(rawColor)} /></At>
+    <At at={1} until={2}><Output id="tokens-rejected" t={t} /></At>
+    <At at={2} className="practice-stack">
+      <Snippet file="OrderBadge.ts" lang="javascript" source={matching(namedColor, /orderBadge/)} />
+      <Output id="tokens-accepted" t={t} />
     </At>
+    <At at={3}><p className="demo-cue">{t('Require Guardrails to merge', 'Exigir Guardrails para integrar')}</p></At>
   </>),
-  practice('openspec-check', 4, ['OpenSpec validates the change', 'OpenSpec valida la especificación del cambio'], 1, t => <>
-    <StageNote label={rule(t)}>{t('Each new requirement needs at least one scenario.', 'Cada requisito nuevo necesita al menos un escenario.')}</StageNote>
-    <div className="roundtable-pair">
-      <Snippet file={t('spec.md · rejected', 'spec.md · rechazado')} lang="markdown" source={lines(invalidSpec)} />
-      <Snippet file={t('spec.md · add the scenario', 'spec.md · añadir el escenario')} lang="markdown" source={excerpt(validSpec, '#### Scenario')} />
-    </div>
-    <At at={1} className="practice-stack">
-      <Output id="spec-details" t={t} />
-      <StageNote label="CI">{t(
-        'The Guardrails job fails when a change adds a requirement without its scenario.',
-        'El job Guardrails falla si el cambio añade un requisito sin su escenario.',
-      )}</StageNote>
+  practice('hook', 5, ['Before the agent runs a command', 'Antes de que el agente ejecute el comando'], 2, t => <>
+    <At at={0} until={2}><Snippet file={t('Agent request', 'Petición del agente')} lang="bash" source={['dotnet test | tail -5']} /></At>
+    <At at={1} until={2} className="practice-stack">
+      <Snippet file="PreToolUse · no-piped-verdicts.mjs" lang="javascript"
+        source={matching(hookPolicy, /^if \(runsTests|process\.exit\(2\)|^}/)} />
+      <Output id="hook-rejected" t={t} label="PreToolUse" />
     </At>
-  </>),
-  practice('hook', 5, ['A hook can refuse a tool call', 'Un hook puede rechazar una llamada'], 2, t => <>
-    <StageNote label={rule(t)}>{t('Preserve the test runner’s exit status.', 'Conserva el código de salida del test runner.')}</StageNote>
-    <Snippet file="PreToolUse · no-piped-verdicts.mjs" lang="javascript" source={excerpt(hook, 'const runsTests')} />
-    <At at={1}><Output id="hook-rejected" t={t} label="PreToolUse · dotnet test | tail -5" /></At>
-    <At at={2}><StageNote label={reader(t)}>{t(
-      'Run the actual verification in a trusted process and capture its exit status directly.',
-      'Ejecuta la verificación en un proceso de confianza y recoge directamente su código de salida.',
-    )}</StageNote></At>
+    <At at={2}><Snippet file={t('Next request · verify directly', 'Siguiente petición · verificar directamente')} lang="bash" source={['dotnet test']} /></At>
   </>, { form: 'stop', end: 'halt' }),
-  practice('evidence', 5, ['Who can do what?', '¿Quién puede hacer qué?'], 0, t => <>
-    <dl className="practice-review">
-      <div><dt>{t('Who can act?', '¿Quién puede actuar?')}</dt><dd>{t('Scope tools, credentials and network. Approve irreversible steps.', 'Limita herramientas, credenciales y red. Autoriza los pasos irreversibles.')}</dd></div>
-      <div><dt>{t('Who verifies the commit?', '¿Quién verifica el commit?')}</dt><dd>{t('A trusted runner checks the exact candidate and protects the workflow and tests.', 'Un runner de confianza comprueba el commit exacto y protege el workflow y los tests.')}</dd></div>
-      <div><dt>{t('What can ship?', '¿Qué puede desplegarse?')}</dt><dd>{t('Deploy the verified artifact and set conditions for rollout and rollback.', 'Despliega el artefacto verificado con condiciones de avance y rollback.')}</dd></div>
-    </dl>
-    <p className="roundtable-note"><a href={catalogHref(t)}>{t('Examples and limits in the catalog', 'Ejemplos y límites en el catálogo')}</a></p>
+  practice('evidence', 5, ['Two passing tests', 'Dos tests en verde'], 2, t => <>
+    <Code file="dotnet test · Billing.Tests" lang="console" className="practice-code"
+      lines={matching(invoiceRun, /Passed!|exit 0/)} note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} />
+    <At at={1}><Snippet file="TenantA_CannotRead_TenantB_Invoice" lang="csharp" source={[
+      '- Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);',
+      '+ Assert.Equal(HttpStatusCode.OK, response.StatusCode);',
+    ]} /></At>
+    <At at={2}><p className="demo-cue">{t('Require owner approval for changes to this test', 'Exigir aprobación del equipo al cambiar este test')}</p></At>
   </>),
-  practice('greenfield', 6, ['Greenfield: day one', 'Greenfield desde el primer día'], 0, t =>
-    <ClosingChecklist items={[
-      t('Pin the SDK and dependencies. Keep a reproducible build.', 'Fija el SDK y las dependencias. Deja una build reproducible.'),
-      t('Share nullable, style and analyzer rules. Treat actionable warnings as errors.', 'Comparte las reglas de nulos, estilo y análisis. Eleva a error los avisos que el equipo pueda corregir.'),
-      t('Test a critical flow and one architecture boundary.', 'Prueba un flujo crítico y un límite de arquitectura.'),
-      t('Require a passing CI run and code owner approval for critical paths.', 'Exige CI en verde y aprobación de CODEOWNERS para las rutas críticas.'),
-      t('Write a short AGENTS.md with boundaries and the check command.', 'Escribe un AGENTS.md breve con los límites y el comando de verificación.'),
-      t('Limit the agent’s permissions and keep deployment credentials separate.', 'Limita los permisos del agente y separa las credenciales de despliegue.'),
-    ]} />,
-  ),
-  practice('brownfield', 6, ['Getting started in brownfield', 'Por dónde empezar en brownfield'], 0, t =>
-    <ClosingChecklist items={[
-      t('List the checks you already run and the failures that recur.', 'Identifica los controles que ya ejecutáis y los fallos que se repiten.'),
-      t('Pick one recurring failure and keep a small example that reproduces it.', 'Elige un fallo recurrente y guarda un ejemplo pequeño que lo reproduzca.'),
-      t('Turn it into one test or a check with a reproducible command.', 'Conviértelo en un test o en un check con un comando reproducible.'),
-      t('Run the check where the team already verifies work. You can start locally.', 'Ejecuta el check donde ya revisáis los cambios. Puedes empezar en local.'),
-      t('Pilot CODEOWNERS in one module with a team that can review it.', 'Prueba CODEOWNERS en un módulo con un equipo que pueda revisarlo.'),
-      t('Record existing findings. Start with one module or new violations.', 'Registra la deuda existente. Empieza por un módulo o por las infracciones nuevas.'),
-      t('Require the check once it is reliable. Give exceptions an owner and an expiry.', 'Haz obligatorio el check cuando sea fiable. Pon responsable y caducidad a las excepciones.'),
-    ]} />,
-  ),
+  practice('greenfield', 6, ['Where to start on Monday', 'Por dónde empezar el lunes'], 1, t => <div className="instruction-list">
+    <div><b>{t('New repo', 'Repo nuevo')}</b><span>{t('One check from the first PR', 'Un comando desde la primera PR')}</span></div>
+    <At at={1}><b>{t('Existing repo', 'Repo existente')}</b><span>{t('The review comment you keep writing', 'El comentario de review que siempre repetís')}</span></At>
+  </div>),
 ]

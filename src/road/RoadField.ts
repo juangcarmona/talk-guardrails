@@ -123,7 +123,7 @@ const ASSIST_AT = 19
 const MARK_KMH = 72
 /** It opens this far short of where the lorry will meet us on that bend. */
 const MARK_FROM = 25
-/** Its two dangerous-bends signs: one this far ahead of the camera as the scene opens (we reach it about 4 s in, as the caption is read), one past the bend. */
+/** Its two warning signs: one this far ahead of the camera as the scene opens (we reach it about 4 s in, as the caption is read), one past the bend. */
 const MARK_OPEN = 40
 const MARK_PAST = 10
 const OPENING_APPROACH = 70
@@ -384,14 +384,16 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     : Math.min(1, Math.max(0, 1.15 - z / LENGTH)) * Math.min(1, (z - Z_MIN) / 1.2)
 
   // Chevrons on the outside of the sharpest bends, every 7 m.
-  const signs: { z: number; s: number; warn?: boolean; sbend?: boolean; right?: boolean }[] = []
+  const signs: { z: number; s: number; warn?: boolean; shoulder?: boolean; sbend?: boolean; right?: boolean }[] = []
   for (let k = Math.ceil((travel + Z_MIN) / 7); k * 7 < travel + LENGTH; k++) if (Math.abs(curvature(k * 7)) > .5 * C_MAX) signs.push({ z: k * 7 - travel, s: k * 7 })
   // A warning triangle before every S and run of curves.
   for (const b of S_BENDS) for (let lap = Math.floor((travel - b.s) / LOOP); b.s + lap * LOOP < travel + LENGTH; lap++) {
     const s = b.s + lap * LOOP
     if (s - travel > Z_MIN) signs.push({ z: s - travel, s, sbend: true, right: b.right })
   }
-  for (const s of hero.marks ?? []) if (s - travel > Z_MIN && s - travel < LENGTH) signs.push({ z: s - travel, s, sbend: true })
+  for (const [i, s] of (hero.marks ?? []).entries()) {
+    if (s - travel > Z_MIN && s - travel < LENGTH) signs.push({ z: s - travel, s, sbend: true, shoulder: i === 0 })
+  }
 
   // Land, from far to near.
   const land: { z: number; p: Particle }[] = []
@@ -543,7 +545,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     }
     for (; si >= 0 && signs[si].z >= z; si--) {
       const sign = signs[si]
-      if (sign.sbend) drawSBend(ctx, v, sign.z, sign.s, !!sign.right, f, dusk, fogOf(sign.z))
+      if (sign.sbend) drawBendWarning(ctx, v, sign.z, sign.s, !!sign.right, !!sign.shoulder, f, fogOf(sign.z))
       else if (sign.warn) drawNarrows(ctx, v, sign.z, sign.s, f, dusk, fogOf(sign.z))
       else drawChevron(ctx, v, sign.z, sign.s, f, dusk, fogOf(sign.z), put)
     }
@@ -1074,7 +1076,7 @@ export type Hero = {
   /** Our car across the road and its heading off the road's line; the road camera's offset and turn. */
   u?: number; yaw?: number; cam?: { u: number; yaw: number }
   lays?: LayBy[]
-  /** Where a scene has put a dangerous-bends sign. */
+  /** Scripted warning signs: shoulder drop first, then bends. */
   marks?: number[]
   /** The free camera, for the closing shot; exhaust as the engine starts. */
   cine?: Cine | null; puff?: number
@@ -1479,9 +1481,9 @@ function drawPatrol(ctx: CanvasRenderingContext2D, v: View, z: number, u: number
   })
 }
 
-/** Spanish warning sign P-14: dangerous bends, first one to the right (or left). */
-function drawSBend(ctx: CanvasRenderingContext2D, v: View, z: number, s: number, right: boolean, f: Light, _dusk: number, fog: number) {
-  const u = leftEdge(s) - .45
+/** P-30 marks the drop on the right shoulder; P-14 signs announce the bends. */
+function drawBendWarning(ctx: CanvasRenderingContext2D, v: View, z: number, s: number, right: boolean, shoulder: boolean, f: Light, fog: number) {
+  const u = shoulder ? ROAD.rail + .08 : leftEdge(s) - .45
   const top = project(v, u, z, 2.3)
   const base = project(v, u, z, 1.35)
   const h = base.y - top.y
@@ -1497,6 +1499,26 @@ function drawSBend(ctx: CanvasRenderingContext2D, v: View, z: number, s: number,
   ctx.fillStyle = color.paint
   const k = .26
   ctx.beginPath(); ctx.moveTo(top.x, top.y + h * k * 1.3); ctx.lineTo(top.x + w * (.5 - k * .6), base.y - h * k * .45); ctx.lineTo(top.x - w * (.5 - k * .6), base.y - h * k * .45); ctx.closePath(); ctx.fill()
+  if (shoulder) {
+    ctx.save()
+    ctx.translate(top.x, top.y)
+    ctx.scale(w, h)
+    ctx.fillStyle = '#101216'
+    ctx.beginPath()
+    ctx.moveTo(-.30, .78); ctx.lineTo(-.01, .78); ctx.lineTo(.035, .84)
+    ctx.lineTo(.30, .84); ctx.lineTo(.30, .87); ctx.lineTo(-.30, .87); ctx.fill()
+    ctx.translate(.005, .68)
+    ctx.rotate(.26)
+    ctx.fillRect(-.15, -.06, .30, .11)
+    ctx.fillRect(-.13, .045, .055, .045); ctx.fillRect(.075, .045, .055, .045)
+    ctx.beginPath()
+    ctx.moveTo(-.135, -.055); ctx.lineTo(-.095, -.17); ctx.lineTo(.09, -.17); ctx.lineTo(.135, -.055); ctx.fill()
+    ctx.fillStyle = color.paint
+    ctx.beginPath()
+    ctx.moveTo(-.096, -.075); ctx.lineTo(-.07, -.144); ctx.lineTo(.068, -.144); ctx.lineTo(.095, -.075); ctx.fill()
+    ctx.restore()
+    return
+  }
   // The road as a thick black S, bottom to top.
   const d = right ? 1 : -1
   ctx.strokeStyle = '#0d0f12'
@@ -1685,6 +1707,7 @@ export class RoadField {
     if (!this.to.intro) this.onOpeningApproach = false
     this.sheetAt = this.clock
     this.fired = 0
+    if (this.reduced) this.paint(performance.now())
   }
 
   /** Back on the road a little further on, with the lorry gone. */
@@ -1945,5 +1968,10 @@ export class RoadField {
 export function drawStatic(canvas: HTMLCanvasElement, name: FormName, dusk: number) {
   canvas.width = W
   canvas.height = H
-  draw(canvas, { ...FORMS[name], dusk }, 85, 2)
+  if (name === 'blackSpot') {
+    const sign = REPLAY_START + MARK_OPEN
+    draw(canvas, { ...FORMS[name], dusk }, sign - 18, 2, { ...HERO_IDLE, marks: [sign] })
+  } else {
+    draw(canvas, { ...FORMS[name], dusk }, 85, 2)
+  }
 }
