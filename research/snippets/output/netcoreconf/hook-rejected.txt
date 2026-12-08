@@ -1,0 +1,4 @@
+$ node scripts/no-piped-verdicts.mjs
+Exit: 2
+
+The exit code comes from tail, not from the tests. Use set -o pipefail.

@@ -1,0 +1,5 @@
+# Needs a tool manifest with dotnet-ef and Microsoft.EntityFrameworkCore.Design in the project.
+- run: dotnet tool restore
+- name: Migrations up to date
+  run: dotnet ef migrations has-pending-model-changes
+       --project src/Orders.Infrastructure

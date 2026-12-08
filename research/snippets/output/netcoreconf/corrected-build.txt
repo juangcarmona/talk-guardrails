@@ -1,0 +1,14 @@
+$ dotnet build Shop.sln --no-restore -t:Rebuild --nologo
+Exit: 0
+
+  Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
+  Billing.Infrastructure -> src\Billing.Infrastructure\bin\Debug\net10.0\Billing.Infrastructure.dll
+  Orders.Infrastructure -> src\Orders.Infrastructure\bin\Debug\net10.0\Orders.Infrastructure.dll
+  Orders.Api -> src\Orders.Api\bin\Debug\net10.0\Orders.Api.dll
+  Orders.ArchTests -> tests\Orders.ArchTests\bin\Debug\net10.0\Orders.ArchTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.30

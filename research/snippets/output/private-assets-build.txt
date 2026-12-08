@@ -1,0 +1,2 @@
+src\Orders.Api\Controllers\OrdersController.cs(2,17): error CS0234: The type or namespace name 'EntityFrameworkCore' does not exist in the namespace 'Microsoft' (are you missing an assembly reference?) [src\Orders.Api\Orders.Api.csproj]
+Build FAILED.

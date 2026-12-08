@@ -1,0 +1,6 @@
+namespace Orders.Api;
+
+internal static class OrderLabel
+{
+    public static int Length(string? label) => label.Length;
+}

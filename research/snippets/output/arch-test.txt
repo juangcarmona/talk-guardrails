@@ -1,0 +1,9 @@
+[xUnit.net 00:00:00.43]     Orders.ArchTests.ControllerRules.Controllers_no_dependen_de_EF_Core [FAIL]
+  Failed Orders.ArchTests.ControllerRules.Controllers_no_dependen_de_EF_Core [242 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["Orders.Api.Controllers.OrdersController"]
+  Stack Trace:
+     at Orders.ArchTests.ControllerRules.Controllers_no_dependen_de_EF_Core() in tests\Orders.ArchTests\ControllerRules.cs:line 10
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 257 ms - Orders.ArchTests.dll (net10.0)

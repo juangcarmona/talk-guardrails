@@ -1,11 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { RoadField, drawStatic } from './road/RoadField'
-import type { Cue, FormName } from './road/forms'
+import type { Cue, End, FormName } from './road/forms'
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** The glyph mountain pass behind the stage; `dusk` goes from sunset (0) to night (1). `still` renders one static frame (print, previews). */
-export function Field({ form, dusk, still = false, sheet, traffic }: { form: FormName; dusk: number; still?: boolean; sheet?: string; traffic?: Cue[] }) {
+/**
+ * The glyph coast road behind the stage; `dusk` goes from sunset (0) to night (1). `still` renders one
+ * static frame (print, previews). On a scene it plays the scene's script and freezes at its `end`;
+ * on a slide (`hold`) it stays still, and the stylesheet blurs and darkens it under the text.
+ */
+export function Field({ form, dusk, still = false, sheet, traffic, end, hold = false }: { form: FormName; dusk: number; still?: boolean; sheet?: string; traffic?: Cue[]; end?: End; hold?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const field = useRef<RoadField | null>(null)
 
@@ -32,8 +36,8 @@ export function Field({ form, dusk, still = false, sheet, traffic }: { form: For
     return () => removeEventListener('road:pause', toggle)
   }, [])
 
-  // A new sheet starts its own script of lorries.
-  useEffect(() => { field.current?.setScript(traffic) }, [sheet]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A new sheet: a scene starts its own script of lorries, a slide holds the road still.
+  useEffect(() => { field.current?.setScene(traffic, end, hold) }, [sheet]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={canvas} className="field" aria-hidden="true" />
 }

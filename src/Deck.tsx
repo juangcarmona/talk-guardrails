@@ -31,13 +31,20 @@ export function usePosition({ broadcast, transitions }: { broadcast: boolean; tr
 
   const go = useCallback((target: Position, announce = broadcast) => {
     if (same(target, ref.current)) return
-    const sceneChanges = target.index !== ref.current.index
+    const source = ref.current
+    const sceneChanges = target.index !== source.index
+    const rearrangesGuardrailCards = !sceneChanges && scenes[source.index].id === 'two-kinds'
+      && (source.step < 2) !== (target.step < 2)
+    const followsOpening = scenes[source.index].id === 'title' && scenes[target.index].id === 'three-roads' && target.step === 0
     ref.current = target
     history.replaceState(null, '', toHash(target))
     const apply = () => flushSync(() => setPosition(target))
-    if (transitions && sceneChanges && document.startViewTransition && !reducedMotion()) {
+    if (transitions && (sceneChanges || rearrangesGuardrailCards) && !followsOpening && document.startViewTransition && !reducedMotion()) {
       // A fast clicker can start a transition before the last one ends; the skipped one is expected.
-      const transition = document.startViewTransition(apply)
+      const options = rearrangesGuardrailCards && CSS.supports('selector(:active-view-transition-type(guardrail-cards))')
+        ? { update: apply, types: ['guardrail-cards'] }
+        : apply
+      const transition = document.startViewTransition(options)
       transition.ready.catch(() => {})
       transition.finished.catch(() => {})
     } else apply()
@@ -92,24 +99,20 @@ export function useLang() {
   return [lang, choose] as const
 }
 
-/** Whole minutes since the page loaded, like the clock in Software Engineering 2.0 and Aligned. */
-function useMinutes() {
-  const [start] = useState(() => performance.now())
-  const [minutes, setMinutes] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => setMinutes(Math.floor((performance.now() - start) / 60000)), 5000)
-    return () => clearInterval(timer)
-  }, [start])
-  return minutes
-}
-
 export function Deck() {
   const sheet = useRef<HTMLDivElement>(null)
   const { position, go, ref } = usePosition({ broadcast: true, transitions: true })
   const [blackout, setBlackout] = useState(false)
   const [lang, setLang] = useLang()
-  const minutes = useMinutes()
   useFit(sheet)
+
+  const [fullscreen, setFullscreen] = useState(false)
+  useEffect(() => {
+    const onChange = () => setFullscreen(!!document.fullscreenElement)
+    addEventListener('fullscreenchange', onChange)
+    return () => removeEventListener('fullscreenchange', onChange)
+  }, [])
+  const toggleFullscreen = useCallback(() => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }, [])
 
   const extra = useCallback((action: string) => {
     if (action === 'presenter') window.open(`${location.pathname}?presenter&lang=${lang}${toHash(ref.current)}`, 'guardrails-presenter', 'width=1400,height=860')
@@ -118,6 +121,15 @@ export function Deck() {
     if (action === 'pause') { dispatchEvent(new Event('road:pause')); channel?.postMessage({ type: 'pause' } satisfies Message) }
   }, [ref, lang])
   useKeys(go, ref, extra)
+
+  // The opening road scene advances on its own once its scripted drive reaches the last frame.
+  useEffect(() => {
+    const advanceOpening = () => {
+      if (scenes[ref.current.index]?.id === 'title') go(next(ref.current))
+    }
+    addEventListener('road:scene-ended', advanceOpening)
+    return () => removeEventListener('road:scene-ended', advanceOpening)
+  }, [go, ref])
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<Message>) => {
@@ -128,13 +140,14 @@ export function Deck() {
     return () => channel?.removeEventListener('message', onMessage)
   }, [])
 
-  useEffect(() => { document.title = `${translator(lang)(...scenes[position.index].title)} · Guardrails` }, [position.index, lang])
+  useEffect(() => { document.title = translator(lang)(...scenes[position.index].title) }, [position.index, lang])
 
   return <main className="viewport" onClick={event => {
     if ((event.target as Element).closest('a, button, [data-hover]')) return
     go(event.clientX < innerWidth / 3 ? previous(ref.current) : next(ref.current))
   }}>
-    <div className="fit" ref={sheet}><Stage index={position.index} step={position.step} lang={lang} minutes={minutes} onLang={setLang} /></div>
+    <div className="fit" ref={sheet}><Stage index={position.index} step={position.step} lang={lang} onLang={setLang} /></div>
+    {!fullscreen && <button type="button" className="fs-button" onClick={toggleFullscreen} aria-label="Pantalla completa (F)">⛶ F</button>}
     {blackout && <div className="blackout" />}
     <p className="visually-hidden" role="status" aria-live="polite">{position.index + 1} / {scenes.length} · {translator(lang)(...scenes[position.index].title)}</p>
   </main>

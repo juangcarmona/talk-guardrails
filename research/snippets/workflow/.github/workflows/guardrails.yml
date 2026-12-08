@@ -1,0 +1,29 @@
+name: Required checks
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    name: Guardrails
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: dotnet build Shop.sln
+      - run: dotnet test Shop.sln --no-build
+      - run: dotnet format Shop.sln --verify-no-changes --no-restore
+      - run: npx --no-install commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+      - run: node scripts/check-tokens.mjs ui
+      - run: npx --no-install openspec validate --changes --no-interactive

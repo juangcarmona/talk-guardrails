@@ -1,0 +1,194 @@
+{
+  "sdk": {
+    "command": "dotnet --version",
+    "lines": [
+      "10.0.404"
+    ],
+    "exitCode": 0
+  },
+  "properties": {
+    "command": "dotnet msbuild src/Orders.Api/Orders.Api.csproj -getProperty:Nullable,TreatWarningsAsErrors,EnforceCodeStyleInBuild,AnalysisLevel",
+    "lines": [
+      "\"Nullable\": \"enable\",",
+      "\"TreatWarningsAsErrors\": \"true\",",
+      "\"EnforceCodeStyleInBuild\": \"true\",",
+      "\"AnalysisLevel\": \"latest-recommended\""
+    ],
+    "exitCode": 0
+  },
+  "written": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "Build succeeded."
+    ],
+    "exitCode": 0
+  },
+  "arch-test": {
+    "command": "dotnet test Shop.sln --no-build",
+    "lines": [
+      "Assert.Empty() Failure: Collection was not empty",
+      "Collection: [\"Orders.Api.Controllers.OrdersController\"]"
+    ],
+    "exitCode": 1
+  },
+  "nullable-warning": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo -p:TreatWarningsAsErrors=false",
+    "lines": [
+      "src\\Orders.Api\\OrderLabel.cs(5,48): warning CS8602: Dereference of a possibly null reference. [src\\Orders.Api\\Orders.Api.csproj]"
+    ],
+    "exitCode": 0
+  },
+  "nullable-error": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\OrderLabel.cs(5,48): error CS8602: Dereference of a possibly null reference. [src\\Orders.Api\\Orders.Api.csproj]"
+    ],
+    "exitCode": 1
+  },
+  "cqs001": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\Commands\\SubmitOrderHandler.cs(3,21): error CQS001: Make handler 'SubmitOrderHandler' internal and sealed [src\\Orders.Api\\Orders.Api.csproj]"
+    ],
+    "exitCode": 1
+  },
+  "msbuild": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "Directory.Build.targets(11,5): error : Module 'Orders' must not reference 'Billing.Infrastructure' [src\\Orders.Api\\Orders.Api.csproj]"
+    ],
+    "exitCode": 1
+  },
+  "corrected-build": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "Build succeeded."
+    ],
+    "exitCode": 0
+  },
+  "corrected-test": {
+    "command": "dotnet test Shop.sln --no-build",
+    "lines": [
+      "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 954 ms - Orders.ArchTests.dll (net10.0)"
+    ],
+    "exitCode": 0
+  },
+  "husky-path": {
+    "command": "git config --local --get core.hooksPath",
+    "lines": [
+      ".husky/_"
+    ],
+    "exitCode": 0
+  },
+  "commit-rejected": {
+    "command": "git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=false commit -m orders",
+    "lines": [
+      "⧗   input: orders",
+      "✖   subject may not be empty [subject-empty]",
+      "✖   type may not be empty [type-empty]",
+      "husky - commit-msg script failed (code 1)"
+    ],
+    "exitCode": 1
+  },
+  "commit-accepted": {
+    "command": "git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=false commit -m 'feat: add order handler'",
+    "lines": [
+      "[STARTED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
+      "[COMPLETED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
+      "[master a8eda6e] feat: add order handler"
+    ],
+    "exitCode": 0
+  },
+  "tokens-rejected": {
+    "command": "node scripts/check-tokens.mjs ui",
+    "lines": [
+      "OrderBadge.ts:1  raw hex colour #ffffff: use a design token",
+      "FAIL: 1 raw colour(s)"
+    ],
+    "exitCode": 1
+  },
+  "tokens-accepted": {
+    "command": "node scripts/check-tokens.mjs ui",
+    "lines": [
+      "OK: no raw colours"
+    ],
+    "exitCode": 0
+  },
+  "spec-rejected": {
+    "command": "npx --no-install openspec validate --changes --no-interactive",
+    "lines": [
+      "✗ change/submit-order",
+      "Totals: 0 passed, 1 failed (1 items)"
+    ],
+    "exitCode": 1
+  },
+  "spec-details": {
+    "command": "npx --no-install openspec validate submit-order --type change --no-interactive",
+    "lines": [
+      "✗ [ERROR] orders/spec.md: ADDED \"Order validation\" must include at least one scenario"
+    ],
+    "exitCode": 1
+  },
+  "spec-accepted": {
+    "command": "npx --no-install openspec validate --changes --no-interactive",
+    "lines": [
+      "✓ change/submit-order",
+      "Totals: 1 passed, 0 failed (1 items)"
+    ],
+    "exitCode": 0
+  },
+  "hook-rejected": {
+    "command": "node scripts/no-piped-verdicts.mjs",
+    "lines": [
+      "The exit code comes from tail, not from the tests. Use set -o pipefail."
+    ],
+    "exitCode": 2
+  },
+  "sonar": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\Program.cs(23,1): error S6966: Await RunAsync instead. [src\\Orders.Api\\Orders.Api.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "namespace-style": {
+    "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
+    "lines": [
+      "src\\Orders.Api\\OrderStyle.cs(1,1): error IDE0161: Convert to file-scoped namespace (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0161) [src\\Orders.Api\\Orders.Api.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-rejected": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Catalog\\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\\Catalog.csproj]",
+      "CSC : error LH1002: Module 'OutRun.Modules.Catalog' references implementation assembly 'OutRun.Modules.Billing'; depend on its Contracts assembly [Catalog\\Catalog.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-rehearsal": {
+    "command": "npm run verify:dotnet",
+    "lines": [
+      "Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module."
+    ],
+    "exitCode": 0
+  },
+  "lighthouse-handler": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Catalog\\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\\Catalog.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-handler-fixed": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Build succeeded."
+    ],
+    "exitCode": 0
+  }
+}

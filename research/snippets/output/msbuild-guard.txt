@@ -1,0 +1,2 @@
+Directory.Build.targets(11,5): error : Module 'Orders' must not reference 'Billing.Infrastructure' [src\Orders.Api\Orders.Api.csproj]
+Build FAILED.

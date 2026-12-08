@@ -5,7 +5,7 @@
 // Each scene names a form and a light; the field eases from one to the next.
 
 import { blend, color, mix as tone, rng, sky } from './palette'
-import { FORMS, type Cue, type Form, type FormName } from './forms'
+import { FORMS, type Cue, type End, type Form, type FormName } from './forms'
 import { C_MAX, LOOP, S_BENDS, curvature, grade, heading } from './track'
 
 const GLYPHS = ['.', ':', '-', '=', '+', 'x', '*', '#', '@', '|', '^', '>', '<', '%', '&'] as const
@@ -23,7 +23,8 @@ const ROW = 0.011
 const EASE_MS = 1400
 /** The road on screen is a model of the real one: 1 m of it stands for this many metres of driving. */
 const WORLD = .4
-const TOP_KMH = 290
+/** Kept well under what the car can do: the audience watches this, and a calmer pace is easier on them. */
+const TOP_KMH = 170
 /** Braking, in m/s², and the speed each gear tops out at, in km/h. */
 const BRAKE = 8.5
 /** The braking we plan for, kept below what the car can do so there is always some left. */
@@ -116,6 +117,24 @@ function project(v: View, u: number, z: number, h: number) {
 const moonOf = (dusk: number) => smooth((dusk - .45) / .45)
 const smooth = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c) }
 /** How hard we pull away from the lorry, from its signed distance (negative once it has gone by). */
+/** How far off the lorry is when the car's own assist kicks in and the lamp lights. */
+const ASSIST_AT = 19
+/** The opening drive and both replays approach the same sharp left-hand bend. */
+const MARK_KMH = 72
+/** It opens this far short of where the lorry will meet us on that bend. */
+const MARK_FROM = 25
+/** Its two dangerous-bends signs: one this far ahead of the camera as the scene opens (we reach it about 4 s in, as the caption is read), one past the bend. */
+const MARK_OPEN = 40
+const MARK_PAST = 10
+const OPENING_APPROACH = 70
+
+function firstMarkedBend() {
+  let first = 0
+  while (first < LOOP && curvature(first) / C_MAX > -.35) first++
+  return first
+}
+
+const MARK_BEND = firstMarkedBend()
 function flinch(d: number) {
   if (d > 34) return 0
   if (d > 7) return smooth((34 - d) / 27)
@@ -327,9 +346,19 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   // The lorry, if the script has one on the road: we pull away as it comes by.
   swerve = hero.lorry ? flinch(hero.lorry.z - Z_MIN) * show * Math.min(1, f.speed / 3) : 0
   extreme = hero.lorry?.outcome === 'scrape'
+  // Stage 3-4, inside the car: nobody else on the road. The driver heads for the drop, the lamp
+  // lights and the car will not go: it pulls itself back into its lane. (The cue only keeps the time.)
+  if (hero.lorry?.outcome === 'assist') {
+    const d = hero.lorry.z - Z_MIN
+    swerve = (d > ASSIST_AT ? smooth((40 - d) / (40 - ASSIST_AT)) : smooth((d - 5) / (ASSIST_AT - 5))) * show
+    drift = .7
+  }
   if (hero.lorry?.outcome === 'crash') drift = .7
   // Lean towards the drop and shudder on the rumble of the edge; zoom a touch so the corners stay covered.
-  const amp = (2 + 7 * swerve) * swerve
+  // A thump as we leave the lip.
+  const c = hero.crash
+  const jolt = c < 0 ? 0 : 10 * Math.max(0, 1 - Math.abs(c - FLIGHT.lip) / .15)
+  const amp = (2 + 7 * swerve) * swerve + jolt
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   cine = hero.cine ?? null
   camU = cine ? 0 : hero.cam?.u ?? 0
@@ -362,6 +391,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     const s = b.s + lap * LOOP
     if (s - travel > Z_MIN) signs.push({ z: s - travel, s, sbend: true, right: b.right })
   }
+  for (const s of hero.marks ?? []) if (s - travel > Z_MIN && s - travel < LENGTH) signs.push({ z: s - travel, s, sbend: true })
 
   // Land, from far to near.
   const land: { z: number; p: Particle }[] = []
@@ -373,8 +403,8 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   land.sort((a, b) => b.z - a.z)
 
   // Oncoming traffic, far to near, and a shudder when the lorry goes by close.
-  const traffic = TRAFFIC.map(car => ({ car, z: Z_MIN + (((car.s0 - travel * 1.9) % car.period) + car.period) % car.period }))
-  if (hero.lorry && hero.lorry.z > Z_MIN) traffic.push({ car: LORRY, z: hero.lorry.z })
+  const traffic = f.alone > .5 ? [] : TRAFFIC.map(car => ({ car, z: Z_MIN + (((car.s0 - travel * 1.9) % car.period) + car.period) % car.period }))
+  if (hero.lorry && hero.lorry.outcome !== 'assist' && hero.lorry.z > Z_MIN) traffic.push({ car: LORRY, z: hero.lorry.z })
   const near = traffic.filter(c => c.z < LENGTH).sort((a, b) => b.z - a.z)
   const lights: (() => void)[] = []
 
@@ -396,7 +426,8 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
   // Warning triangles forty metres before each narrowing.
   for (let k = Math.ceil((travel - PINCH_AT + 40) / PINCH_PERIOD); PINCH_AT - 40 + k * PINCH_PERIOD < travel + LENGTH; k++) {
     const s = PINCH_AT - 40 + k * PINCH_PERIOD
-    if (s - travel > Z_MIN) signs.push({ z: s - travel, s, warn: true })
+    // A scene's own dangerous-bends sign takes the spot if they would stand together.
+    if (s - travel > Z_MIN && !(hero.marks ?? []).some(m => Math.abs(m - s) < 12)) signs.push({ z: s - travel, s, warn: true })
   }
   signs.sort((a, b) => a.z - b.z)
 
@@ -532,7 +563,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     }
     // Fallen rock along the narrowing.
     const fall = pinch(s)
-    if (fall > .25 && hash(i * 5) < fall * .8) {
+    if (f.alone < .5 && fall > .25 && hash(i * 5) < fall * .8) {
       const rock = project(v, left - .25 + hash(i * 9) * .5, z, hash(i * 11) * .4)
       put(color.rock, hash(i * 2) < .5 ? '@' : '#', rock.x, rock.y, Math.min(40, Math.max(5, (FOCAL / z) * .32)), fogOf(z) * .9 * lit(z) * f.land)
     }
@@ -881,6 +912,57 @@ function drawHud(ctx: CanvasRenderingContext2D, hud: Hud, alpha: number) {
   ctx.strokeStyle = color.amber; ctx.lineWidth = 1.5; ctx.stroke()
   ctx.fillStyle = color.amber; ctx.font = `800 ${Math.round(tr * .2)}px ${mono}`
   ctx.fillText(String(hud.gear + 1), tx, ty + tr * .305)
+  if ((hud.warn ?? 0) > .01) drawLamp(ctx, 1420, 930, hud.warn ?? 0)
+  drawAlarm(ctx, 640, 560, hud.warn ?? 0)
+  ctx.restore()
+}
+
+/** A dashboard warning lamp beside the dials: dark when off, a red triangle with a glow when lit. */
+function drawLamp(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: number) {
+  const r = 34
+  ctx.save()
+  ctx.fillStyle = 'rgb(8 9 11 / .86)'
+  ctx.beginPath(); ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 10); ctx.fill()
+  ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 2; ctx.stroke()
+  if (on > .01) {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.4)
+    g.addColorStop(0, `rgb(255 60 60 / ${.45 * on})`); g.addColorStop(1, 'rgb(255 40 40 / 0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.4, 0, Math.PI * 2); ctx.fill()
+  }
+  const lit = `rgb(255 ${Math.round(70 + 40 * on)} ${Math.round(70 + 20 * on)} / ${.18 + .82 * on})`
+  ctx.strokeStyle = lit; ctx.fillStyle = lit; ctx.lineWidth = 4; ctx.lineJoin = 'round'
+  ctx.beginPath(); ctx.moveTo(cx, cy - r * .62); ctx.lineTo(cx + r * .66, cy + r * .5); ctx.lineTo(cx - r * .66, cy + r * .5); ctx.closePath(); ctx.stroke()
+  ctx.font = `800 ${Math.round(r * .7)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText('!', cx, cy + r * .1)
+  ctx.restore()
+}
+
+/** The same lamp, big over the road while it is lit, with BLOCKED under it. */
+function drawAlarm(ctx: CanvasRenderingContext2D, cx: number, cy: number, on: number) {
+  if (on <= .01) return
+  const k = .85 + .15 * Math.min(1, on * 1.4), r = 120 * k
+  ctx.save()
+  ctx.globalAlpha = Math.min(1, on * 1.5)
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2)
+  g.addColorStop(0, 'rgb(255 50 50 / .45)'); g.addColorStop(1, 'rgb(255 40 40 / 0)')
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = 'rgb(20 4 6 / .82)'
+  ctx.beginPath(); ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 28); ctx.fill()
+  ctx.strokeStyle = color.hard; ctx.lineWidth = 6; ctx.stroke()
+  ctx.shadowColor = 'rgb(255 60 60)'; ctx.shadowBlur = 30
+  ctx.strokeStyle = '#ff4a4a'; ctx.fillStyle = '#ff4a4a'; ctx.lineWidth = 14; ctx.lineJoin = 'round'
+  ctx.beginPath(); ctx.moveTo(cx, cy - r * .66); ctx.lineTo(cx + r * .7, cy + r * .52); ctx.lineTo(cx - r * .7, cy + r * .52); ctx.closePath(); ctx.stroke()
+  ctx.font = `900 ${Math.round(r * .78)}px ui-monospace, Menlo, Consolas, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillText('!', cx, cy + r * .1)
+  const word = document.documentElement.lang === 'en' ? 'BLOCKED' : 'BLOQUEADO'
+  ctx.font = `800 52px ui-monospace, Menlo, Consolas, monospace`; ctx.textBaseline = 'top'
+  const ww = ctx.measureText(word).width
+  ctx.shadowBlur = 0
+  ctx.fillStyle = 'rgb(10 3 5 / .9)'; ctx.beginPath(); ctx.roundRect(cx - ww / 2 - 26, cy + r + 14, ww + 52, 122, 10); ctx.fill()
+  ctx.fillStyle = '#ff4a4a'; ctx.shadowColor = 'rgb(255 60 60)'; ctx.shadowBlur = 18
+  ctx.fillText(word, cx, cy + r + 26)
+  ctx.shadowBlur = 0; ctx.fillStyle = '#f2f4f7'; ctx.font = `700 28px ui-monospace, Menlo, Consolas, monospace`
+  ctx.fillText('git push --force', cx, cy + r + 90)
   ctx.restore()
 }
 
@@ -984,7 +1066,7 @@ export type Regime = 'none' | 'soft' | 'hard'
 export const regimeOf = (f: Form): Regime => f.coverage > .3 ? 'hard' : f.paintTint > .5 || f.paint > .5 ? 'soft' : 'none'
 
 /** Our car's state beyond the road: `crash` seconds since we went over (-1 if not), `spawn` 0→1 fading back in. */
-export type Hud = { kmh: number; rpm: number; gear: number }
+export type Hud = { kmh: number; rpm: number; gear: number; warn?: number }
 /** A widening on the sea side: where the police wait, or where we pull in at the end. */
 export type LayBy = { s: number; len: number; kind: 'police' | 'parking' }
 export type Hero = {
@@ -992,6 +1074,8 @@ export type Hero = {
   /** Our car across the road and its heading off the road's line; the road camera's offset and turn. */
   u?: number; yaw?: number; cam?: { u: number; yaw: number }
   lays?: LayBy[]
+  /** Where a scene has put a dangerous-bends sign. */
+  marks?: number[]
   /** The free camera, for the closing shot; exhaust as the engine starts. */
   cine?: Cine | null; puff?: number
   /** Waiting for the first M: the arcade's INSERT COIN. */
@@ -1021,17 +1105,17 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
     contact = Math.max(0, want - HERO_RAIL) / .45
     u = Math.min(want, HERO_RAIL) - contact * .06 * (1 + Math.sin(t * 38))
   }
-  // Over the edge: the car slides out past the lip, tips, and drops out of sight.
+  // Over the edge: the car skids to the lip, takes off from it, flies out spinning and falls into the sea.
   const c = hero.crash
-  let lift = 0, roll = 0, fade = 1
+  let lift = 0, roll = 0, tumble = 0, fade = 1, z = HERO_Z
   if (c >= 0) {
-    u += 3.2 * Math.min(c, 1.2) ** 2
-    lift = c < .3 ? .25 * Math.sin(c / .3 * Math.PI) : -9 * (c - .3) ** 2
-    roll = 1.6 * Math.min(1, c / 1.1) ** 1.5
-    fade = 1 - smooth((c - .9) / .6)
+    const at = flight(u, c)
+    drawSplash(v, f, put, u, c)
+    u = at.u; z = at.z; lift = at.h; roll = at.roll; tumble = at.tumble
+    fade = 1 - smooth((c - FLIGHT.land + .04) / .08)
   }
   const alpha = f.car * fade * hero.spawn
-  const foot = project(v, u, HERO_Z, lift)
+  const foot = c >= 0 ? fly(v, u, z, lift) : project(v, u, z, lift)
   const w = HERO_W * foot.k
   const h = HERO_H * foot.k
   // The car holds still on the screen; it only shudders against the barrier.
@@ -1044,15 +1128,23 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.translate(foot.x, foot.y + bob)
-    if (roll) ctx.rotate(roll)
-    ctx.fillStyle = 'rgb(0 0 0 / .4)'
-    ctx.beginPath(); ctx.ellipse(0, 0, w * .56, h * .07, 0, 0, Math.PI * 2); ctx.fill()
+    if (c < FLIGHT.lip) {
+      ctx.fillStyle = 'rgb(0 0 0 / .4)'
+      ctx.beginPath(); ctx.ellipse(0, 0, w * .56, h * .07, 0, 0, Math.PI * 2); ctx.fill()
+    }
+    // In the air it turns about its own middle: a barrel roll, and end over end.
+    if (roll || tumble) {
+      ctx.translate(0, -h / 2)
+      ctx.rotate(roll)
+      ctx.scale(1, Math.cos(tumble) || .01)
+      ctx.translate(0, h / 2)
+    }
     ctx.scale(k, k)
     drawCar(ctx, 170, 128, light, brake)
     ctx.restore()
   }
   // Gravel spitting off the edge from under the right wheel while we hug it, and a shower of it as we go.
-  const spit = c >= 0 ? Math.max(0, 1 - c / 1.4) : railed ? 0 : Math.max(0, swerve - .4) * 1.7
+  const spit = c >= 0 ? Math.max(0, 1 - c / .9) : railed ? 0 : Math.max(0, swerve - .4) * 1.7
   if (spit > .01) {
     const wheel = project(v, (c >= 0 ? ROAD.rail + LIP : u + HERO_W / 2 - .1), HERO_Z, 0)
     for (let k = 0; k < (c >= 0 ? 90 : 46); k++) {
@@ -1109,11 +1201,67 @@ function drawHero(ctx: CanvasRenderingContext2D, v: View, f: Light, dusk: number
   }
 }
 
+/**
+ * The flight, in seconds from going over: a skid to the lip, the take-off, the landing far below.
+ * Positions are in the road's metres: `u` across, `z` ahead, `h` up.
+ */
+const FLIGHT = { lip: .35, land: 2.05, ahead: 30, out: 13, up: 8, g: 5.75, rolls: 2.25, flips: 1.5 }
+
+/** A point of the flight to the screen: the car leaves the road's line and goes straight on, out over the drop. */
+function fly(v: View, u: number, z: number, h: number) {
+  return toScreen(v, u + along(v.bend, HERO_Z), z, h)
+}
+
+/** Where the car is `c` seconds after going over, starting from `u0` across. */
+function flight(u0: number, c: number) {
+  const lipU = ROAD.rail + LIP + .4
+  if (c < FLIGHT.lip) {
+    const p = smooth(c / FLIGHT.lip)
+    return { u: u0 + (lipU - u0) * p, z: HERO_Z + .8 * p, h: 0, roll: .25 * p, tumble: 0 }
+  }
+  const tau = Math.min(c, FLIGHT.land) - FLIGHT.lip
+  const p = tau / (FLIGHT.land - FLIGHT.lip)
+  return {
+    u: lipU + FLIGHT.out * p ** 1.4,
+    z: HERO_Z + .8 + FLIGHT.ahead * p ** 1.1,
+    h: FLIGHT.up * tau - FLIGHT.g * tau * tau,
+    roll: .25 + Math.PI * 2 * FLIGHT.rolls * p ** 1.2,
+    tumble: Math.PI * 2 * FLIGHT.flips * p,
+  }
+}
+
+const SPRAY = ['#f2f8ff', '#cfe4f5', '#9cc3e0']
+
+/** The splash where the car goes into the sea: spray thrown up and falling back, and rings of foam spreading out. */
+function drawSplash(v: View, f: Light, put: ReturnType<typeof putter>, u0: number, c: number) {
+  if (c < FLIGHT.land) return
+  const end = flight(u0, FLIGHT.land)
+  const hit = fly(v, end.u, end.z, end.h)
+  const e = c - FLIGHT.land
+  const a = f.car
+  for (let k = 0; k < 140; k++) {
+    const life = e / (.9 + hash(k * 5) * .8)
+    if (life >= 1) continue
+    const x = hit.x + (hash(k * 13) - .5) * hit.k * 5 * (.3 + life)
+    const y = hit.y - (4 * life - 4 * life * life) * hit.k * (3 + hash(k * 17) * 7)
+    put(SPRAY[k % SPRAY.length], life < .4 ? '*' : life < .7 ? ':' : '.', x, y, hit.k * (1.3 - .6 * life), a * (1 - life))
+  }
+  for (let r = 0; r < 3; r++) {
+    const life = (e - r * .35) / 2.5
+    if (life <= 0 || life >= 1) continue
+    for (let k = 0; k < 24; k++) {
+      const ang = k / 24 * Math.PI * 2
+      put(SPRAY[1], '-', hit.x + Math.cos(ang) * hit.k * 7 * life, hit.y + Math.sin(ang) * hit.k * 1.6 * life, hit.k * .9, a * .8 * (1 - life))
+    }
+  }
+}
 const GO_X = 1300
-const GO_Y = 690
+const GO_Y = 560
+/** GAME OVER comes up once the car is in the sea. */
+const GO_AT = FLIGHT.land + .6
 /** The arcade card after we go over: GAME OVER, then a countdown to try again. */
 function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
-  const show = smooth((c - 1.4) / .3) * (1 - smooth((c - 4.1) / .3))
+  const show = smooth((c - GO_AT) / .35) * (1 - smooth((c - GO_AT - 2.7) / .3))
   if (show <= .01) return
   ctx.save()
   ctx.globalAlpha = show * .55
@@ -1127,8 +1275,8 @@ function drawGameOver(ctx: CanvasRenderingContext2D, c: number) {
   ctx.fillText('GAME OVER', GO_X + 7, GO_Y + 7)
   ctx.fillStyle = color.hard
   ctx.fillText('GAME OVER', GO_X, GO_Y)
-  const left = Math.max(1, Math.ceil(4 - c))
-  if (Math.floor(c * 3) % 2 === 0) {
+  const left = Math.max(1, Math.ceil(GO_AT + 2.6 - c))
+  if (c >= GO_AT + .6 || Math.floor(c * 3) % 2 === 0) {
     ctx.font = '700 54px ui-monospace, Menlo, Consolas, monospace'
     ctx.fillStyle = color.amber
     ctx.fillText(`CONTINUE? ${left}`, GO_X, GO_Y + 120)
@@ -1429,6 +1577,8 @@ function drawChevron(ctx: CanvasRenderingContext2D, v: View, z: number, s: numbe
 /** Live field: requestAnimationFrame loop with eased form and light changes. */
 // The opening, in seconds after the coin: the engine catches, settles, and we pull away.
 const INTRO = { end: 1.4 }
+const MARK_SPEED = MARK_KMH / 3.6 * WORLD
+const REPLAY_START = MARK_BEND - HERO_Z - MARK_FROM - MARK_SPEED * (LENGTH - Z_MIN) / (MARK_SPEED + 7)
 const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c < .5 ? 4 * c ** 3 : 1 - (-2 * c + 2) ** 3 / 2 }
 /** How far we move across into the lay-by at the end, and how long the swing round takes. */
 const PARK_U = 4.8
@@ -1446,6 +1596,7 @@ export class RoadField {
   private paused = false
   /** At the start, nothing moves until the first M: the coin in the slot. */
   private waiting = false
+  private onOpeningApproach = false
   // The game: when we last went over (clock seconds, -1 if we are on the road) and when we came back.
   private crashAt = -1
   private spawnAt = -1e9
@@ -1460,10 +1611,22 @@ export class RoadField {
   private sheetAt = 0
   private fired = 0
   private lorry: { z: number; outcome: Cue['outcome'] } | null = null
+  // Scenes and slides. A scene plays its script and then freezes on its last frame (`frozen`) until the
+  // speaker moves on; behind a slide the drive is held where the last scene left it (`held`).
+  private end: End | undefined
+  private frozen = false
+  private announcedEnd = false
+  private held = false
+  private passedAt = -1
+  /** The dashboard warning lamp, 0 off to 1 fully lit. */
+  private warn = 0
   // The opening and the closing, the lay-bys on the road, where the car and the camera are across it.
   private intro: number | null = null
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
   private lays: LayBy[] = []
+  private marks: number[] = []
+  /** The bend a marked crash happens on. */
+  private markBend: number | null = null
   private heroU = .35
   private heroYaw = 0
   private camU = 0
@@ -1488,11 +1651,60 @@ export class RoadField {
     if (this.reduced) this.paint(performance.now())
   }
 
-  /** A new sheet: start its script from the top. */
-  setScript(cues: Cue[] = []) {
+  /**
+   * A new sheet. A scene starts its script from the top and freezes when `end` says; a slide (`hold`)
+   * keeps the road exactly where it is, still, while the speaker talks over it.
+   */
+  setScene(cues: Cue[] = [], end?: End, hold = false) {
+    this.held = hold
+    this.warn = 0
+    if (hold) return
+    // Leaving a frozen GAME OVER: pick the car up again before the next scene plays.
+    if (this.crashAt >= 0) this.respawn()
     this.cues = [...cues].sort((a, b) => a.at - b.at)
+    this.end = end
+    this.frozen = false
+    this.announcedEnd = false
+    this.passedAt = -1
+    this.lorry = null
+    this.armed = true
+    this.marks = []
+    this.markBend = null
+    const bend = cues.find(cue => cue.bend)?.bend
+    if (bend) {
+      // Coming from the opening, keep the camera and speed. Only a replay cuts back.
+      if (bend === 'replay' || !this.onOpeningApproach) {
+        this.travel = REPLAY_START
+        this.kmh = MARK_KMH
+        this.gear = 1
+        this.rpm = 1000 + 6500 * MARK_KMH / GEAR_TOP[1]
+      }
+      this.markBend = MARK_BEND
+      this.marks = [REPLAY_START + MARK_OPEN, MARK_BEND + MARK_PAST]
+    }
+    if (!this.to.intro) this.onOpeningApproach = false
     this.sheetAt = this.clock
     this.fired = 0
+  }
+
+  /** Back on the road a little further on, with the lorry gone. */
+  private respawn() {
+    this.crashAt = -1; this.travel += 60; this.spawnAt = this.clock; this.armed = false; this.lorry = null; this.kmh = 50; this.gear = 1
+  }
+
+  /** Has the scene reached its last frame? Then it stays there. */
+  private ended(crash: number) {
+    const end = this.end
+    if (end === undefined || this.waiting || this.intro !== null) return false
+    const since = this.clock - this.sheetAt
+    if (typeof end === 'number') return since >= end
+    // On GAME OVER, with CONTINUE? 2 showing.
+    if (end === 'crash') return crash >= GO_AT + .65
+    if (end === 'halt') return since > 2 && this.kmh < .5
+    // A beat after the last lorry has gone past.
+    if (this.fired < this.cues.length || this.lorry || this.crashAt >= 0) return false
+    if (this.passedAt < 0) this.passedAt = this.clock
+    return this.clock - this.passedAt >= 1.2
   }
 
   /** M: the first one starts the game, after that it freezes the drive and lets it go again. */
@@ -1530,21 +1742,22 @@ export class RoadField {
 
   /** Back to the start: the car on the gravel at the foot of a straight, engine off, waiting for a coin. */
   private startIntro() {
-    this.travel = this.straight(this.travel, 100, 3000) - 20
+    this.travel = REPLAY_START - OPENING_APPROACH
+    this.onOpeningApproach = true
     this.intro = null
     this.waiting = true
     this.paused = false
     this.kmh = 0; this.gear = 0; this.rpm = 0
-    this.lorry = null; this.crashAt = -1; this.outro = null
+    this.lorry = null; this.crashAt = -1; this.outro = null; this.warn = 0
     this.lays = []; this.heroU = .35; this.heroYaw = 0; this.camU = 0; this.camYaw = 0
   }
 
   private base(crash: number, spawn: number): Hero {
     return {
       crash, spawn, lorry: this.lorry, braking: this.braking || this.kmh < 1,
-      hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear },
-      u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays,
-      paused: this.paused, coin: this.waiting,
+      hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear, warn: this.warn },
+      u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays, marks: this.marks,
+      paused: this.paused, coin: this.waiting && !this.held,
     }
   }
 
@@ -1562,7 +1775,7 @@ export class RoadField {
 
   private paint(now: number) {
     const light = this.current(now)
-    const dt = this.paused || this.waiting || this.reduced ? 0 : Math.min(.1, (now - this.last) / 1000)
+    const dt = this.paused || this.waiting || this.reduced || this.frozen || this.held ? 0 : Math.min(.1, (now - this.last) / 1000)
     this.last = now
     this.clock += dt
     const t = this.clock
@@ -1574,7 +1787,14 @@ export class RoadField {
     if (this.outro?.phase === 'swing') { this.paintOutro(light, t - this.outro.at); return }
     let crash = this.crashAt < 0 ? -1 : t - this.crashAt
     // After the countdown, start again a little further on, with the lorry gone.
-    if (crash > 4.4) { this.crashAt = -1; crash = -1; this.travel += 60; this.spawnAt = t; this.armed = false; this.lorry = null; this.kmh = 50; this.gear = 1 }
+    if (crash > GO_AT + 3) { this.respawn(); crash = -1 }
+    if (!this.held && !this.frozen && this.ended(crash)) {
+      this.frozen = true
+      if (!this.announcedEnd) {
+        this.announcedEnd = true
+        dispatchEvent(new Event('road:scene-ended'))
+      }
+    }
     // Once over the edge the camera stops at the lip and watches.
     const pace = crash < 0 ? 1 : Math.max(0, 1 - crash * 2.5)
     if (!this.reduced) {
@@ -1696,17 +1916,19 @@ export class RoadField {
   private script(dt: number) {
     // Oncoming at its own 7 m/s plus ours.
     const closing = this.kmh / 3.6 * WORLD + 7
+    const alarm = this.lorry?.outcome === 'assist' && this.lorry.z - Z_MIN < ASSIST_AT && this.lorry.z - Z_MIN > -30
+    this.warn = alarm ? Math.min(1, this.warn + dt * 8) : Math.max(0, this.warn - dt * .05)
     if (this.lorry) {
       this.lorry.z -= dt * closing
       if (this.lorry.z < -60) this.lorry = null
     }
     const cue = this.cues[this.fired]
     if (!cue || this.lorry || this.crashAt >= 0 || this.clock - this.sheetAt < cue.at) return
-    if (cue.outcome === 'crash') {
+    if (cue.outcome === 'crash' || cue.bend) {
       // Wait for the pass to fall on a left-hand bend, where we are on the outside; give up after 20 s.
       const meet = this.travel + this.kmh / 3.6 * WORLD * (LENGTH - Z_MIN) / closing
-      const late = this.clock - this.sheetAt - cue.at > 20
-      if (!late && curvature(meet + HERO_Z) / C_MAX > -.35) return
+      const late = this.clock - this.sheetAt - cue.at > (cue.patience ?? 20)
+      if (!late && (cue.bend && this.markBend !== null ? meet + HERO_Z < this.markBend - 2 : curvature(meet + HERO_Z) / C_MAX > -.35)) return
     }
     this.lorry = { z: LENGTH, outcome: cue.outcome }
     this.fired++

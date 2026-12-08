@@ -1,0 +1,4 @@
+$ npm --version
+Exit: 0
+
+11.6.2

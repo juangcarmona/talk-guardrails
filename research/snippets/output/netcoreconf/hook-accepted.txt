@@ -1,0 +1,2 @@
+$ node scripts/no-piped-verdicts.mjs
+Exit: 0

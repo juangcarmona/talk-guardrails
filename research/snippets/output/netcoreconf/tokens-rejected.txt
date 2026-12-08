@@ -1,0 +1,5 @@
+$ node scripts/check-tokens.mjs ui
+Exit: 1
+
+OrderBadge.ts:1  raw hex colour #ffffff: use a design token
+FAIL: 1 raw colour(s)

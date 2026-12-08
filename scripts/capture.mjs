@@ -6,20 +6,26 @@ import { preview } from 'vite'
 
 const mode = process.argv[2] ?? 'shots'
 const lang = process.env.LANG_DECK === 'es' ? 'es' : 'en'
-const server = await preview({ preview: { port: 4174, strictPort: true }, logLevel: 'silent' })
-const base = 'http://localhost:4174/'
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const server = await preview({ preview: { host: '127.0.0.1', port: 4174, strictPort: true }, logLevel: 'silent' })
+const base = 'http://127.0.0.1:4174/'
+let browser
 
 try {
+  browser = await chromium.launch({ channel: 'chromium' })
   if (mode === 'pdf') {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
-    await page.goto(`${base}?print&lang=${lang}`, { waitUntil: 'networkidle' })
-    await page.waitForTimeout(500)
-    await page.pdf({ path: `guardrails${lang === 'es' ? '-es' : ''}.pdf`, width: '1920px', height: '1080px', printBackground: true })
-    console.log('guardrails.pdf')
+    await page.goto(`${base}?print&lang=${lang}`)
+    await page.locator('.print .page').first().waitFor()
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all([...document.images].map(image => image.decode()))
+    })
+    const path = `guardrails${lang === 'es' ? '-es' : ''}.pdf`
+    await page.pdf({ path, width: '1920px', height: '1080px', printBackground: true })
+    console.log(path)
   } else if (mode === 'og') {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-    await page.goto(`${base}?embed#/title`, { waitUntil: 'networkidle' })
+    await page.goto(`${base}?embed#/event-cover`, { waitUntil: 'networkidle' })
     await page.waitForTimeout(400)
     await page.screenshot({ path: 'public/og.png' })
     console.log('public/og.png')
@@ -37,6 +43,6 @@ try {
     }
   }
 } finally {
-  await browser.close()
+  await browser?.close()
   server.httpServer.close()
 }

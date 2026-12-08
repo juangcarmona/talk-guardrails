@@ -1,37 +1,35 @@
-# Outline
+# OutRun en NetCoreConf Barcelona
 
-Scene by scene. It started from the first version of the deck: `presentations` commit `56b7388` (2026-09-22), the version given at the DevEx Chapter Roundtable. On-screen wording stays close to verbatim; the Spanish is a translation of it. **Source** is the page in `talks/soft-and-hard-guardrails/deck/pages/` at that commit. Status: *content* (original text restored, drawing still to come) or *designed*.
+El coche muestra qué cambia entre una señal y una barrera. Las demos llevan esa distinción a las reglas de un repo .NET, la build, los commits, CI y las llamadas a herramientas del agente.
 
-| PK | Scene | Act | Source | Form | Status |
-| --- | --- | --- | --- | --- | --- |
-| 01 | `title` | — | `slides.md` cover | `gravel` | designed |
-| 02 | `definition` | I · The road | `01-definition.md`, reworded | `gravel` | rewritten |
-| 03 | `two-kinds` | I · The road | `02-soft-vs-hard.md` (cards + chips) | `gravel` → `paint` → `barrier` | rewritten |
-| 04 | `determinism` | I · The road | new: the same change ten times, against `AGENTS.md` and against an architecture test; quote from the Claude Code hooks docs | `paint` → `barrier` | new |
-| 05 | `soft-examples` | II · Paint | `03-soft-examples.md` | `paint` | rewritten |
-| 06 | `soft-practice` | II · Paint | `04-soft-concrete.md`, plus a "who checks it" column | `paint` | rewritten |
-| 07 | `soft-code` | II · Paint | new: an `AGENTS.md` rule and the controller that breaks it, everything green | `paint` | new |
-| 08 | `refuses` | III · Barrier | `05-hard-section.md`, reworded | `barrier` | rewritten |
-| 09 | `surfaces` | III · Barrier | `06-hard-map.md` | `stones` → `logs` → `barrier` → `stop` | rewritten |
-| 10 | `commit-ci` | III · Barrier | `09-hard-commit-ci.md`, with the tools named; now levels 1 and 2 | `dimStones` → `dimLogs` | rewritten |
-| 11 | `adoption-console` | III · Barrier | `10-console-adoption.md` (level 2, CI) | `dimLogs` | rewritten |
-| 12 | `build` | III · Barrier | `07-hard-compile.md`, plus `TreatWarningsAsErrors` and `MOD002` from the concept deck; now level 3 | `dim` | rewritten |
-| 13 | `build-console` | III · Barrier | `08-console-compile.md`, plus the build output | `dim` | rewritten |
-| 14 | `agent` | III · Barrier | `11-hard-agent.md` | `stop` | rewritten |
-| 15 | `agent-hook` | III · Barrier | new: the `PreToolUse` hook behind `no-piped-verdicts` (settings + script, exit 2) | `dim` | new |
-| 16 | `agent-console` | III · Barrier | `12-console-agent.md` | `dim` | rewritten |
-| 17 | `philosophy` | III · Barrier | `13-hard-philosophy.md` | `barrier` | rewritten |
-| 18 | `takeaway` | IV · Black spot | `14-takeaway.md`, plus the black-spot criterion | `barrier` → `steel` | rewritten |
-| 19 | `contact` | — | new, after Aligned's closing sheet | `mirador` | QR (`mailto:`) and the author's email |
+## Guion
 
-The closing "What's our next soft → hard candidate?" scene from the concept deck was dropped: the original ends on the takeaway.
+| Tiempo | Hoja | Escena | Qué mostrar |
+| ---: | --- | --- | --- |
+| 00:00–00:40 | Portada | event-cover | Presentación y pregunta de entrada |
+| 00:40–01:10 | Patrocinadores | sponsors | Agradecimiento |
+| 01:10–02:00 | Arranque | title | Vibe coding, pulsa M |
+| 02:00–04:00 | La misma curva tres veces | three-roads | Grava, pintura y acero |
+| 04:00–04:30 | Qué son los guardarraíles | definition | Límites aceptables |
+| 04:30–06:30 | Tipos de guardarraíles | two-kinds | Blandos, duros y evaluación por modelo, persona o regla fija |
+| 06:30–09:30 | ¿Podemos fiarnos de AGENTS.md? | written | Instrucciones, controlador, build verde y pregunta al público |
+| 09:30–11:15 | Directory.Build.props | dotnet-kit | Nulos, avisos, nivel de análisis y estilo en build |
+| 11:15–13:00 | .editorconfig | editorconfig | Namespace de archivo y fallo IDE0161 |
+| 13:00–15:30 | Reglas de Sonar en la build | sonar-in-build | Paquete global, S6966 y ajuste de severidad |
+| 15:30–18:30 | Un handler público rompe la build | in-build | Lighthouse aplica con LH1001 la regla escrita en AGENTS.md |
+| 18:30–19:30 | ¿Quién vigila la barrera? | lighthouse-rehearsal | El verificador exige que ambos diagnósticos rechacen la build |
+| 19:30–22:15 | Test de arquitectura | as-test | El controlador compila y NetArchTest detecta su dependencia de EF Core |
+| 22:15–24:30 | MSBuild y las referencias entre proyectos | msbuild | El target rechaza un ProjectReference aunque esté sin usar |
+| 24:30–28:00 | Un commit rechazado | commit-ci | commit-msg en local y commitlint sobre los commits de la PR en CI |
+| 28:00–30:30 | Tokens de diseño en CI | required-check | El script señala un color hexadecimal literal |
+| 30:30–33:00 | OpenSpec valida la especificación del cambio | openspec-check | Validación de un requisito sin escenario |
+| 33:00–36:00 | Un hook puede rechazar una llamada | hook | PreToolUse y el código de salida |
+| 36:00–37:00 | ¿Quién puede hacer qué? | evidence | Permisos, commit verificado y artefacto de entrega |
+| 37:00–38:00 | Greenfield desde el primer día | greenfield | Qué activar en un repo nuevo |
+| 38:00–39:00 | Por dónde empezar en brownfield | brownfield | Un primer check a partir de un fallo real |
+| 39:00–40:00 | ¿Dónde pondrías el próximo guardarraíl? | contact | Mirador y QR del catálogo |
+| 40:00–45:00 | Preguntas | contact | Mantener la pregunta y el QR |
 
-An earlier draft (commit `426918d`, 2026-09-19) defined guardrails as "automated or policy-driven constraints that prevent risky actions… They function like crash barriers: only triggering when a significant deviation from safe practices occurs." Not on screen; a candidate line for the speaker notes, since it is the road metaphor in the author's own words.
+Las [notas ES](speaker-notes.es.md) y [EN](speaker-notes.md) siguen las revelaciones. Si vas justo de tiempo, acorta el comentario oral de Sonar y la hoja de entrega. Deja tiempo para leer los diagnósticos de Lighthouse y para explicar cómo el verificador comprueba ambos.
 
-Concrete examples in the concept deck (`research/soft-and-hard-guardrails.txt`, from the ds-connect repo) are not on screen: `TreatWarningsAsErrors`, `MOD002` as error, NetArchTest boundary test, `eslint --max-warnings=0`, husky + commitlint, `openspec validate` in CI, and "`validate-design-system.sh` was a doc first".
-
-## Research behind the rewrite
-
-- Claude Code docs, hooks guide: hooks give "deterministic control: certain actions always happen rather than relying on the LLM to choose to run them"; exit code 2 blocks the action. https://code.claude.com/docs/en/hooks-guide
-- Birgitta Böckeler, "Harness engineering for coding agent users", martinfowler.com, 2 April 2026: guides (feedforward) and sensors (feedback); computational controls are "deterministic and fast", inferential ones are slower and non-deterministic. https://martinfowler.com/articles/harness-engineering.html
-- "Deterministic guardrails: prompts steer, hooks enforce", dev.to: "A prompt is the channel that can only ask. A gate is the channel that can refuse." https://dev.to/reporails/deterministic-guardrails-prompts-steer-hooks-enforce-14ag
+Las 14 familias y los ejemplos ampliados están en el [catálogo](../catalog/) ([ES](../research/guardrails-catalog.es.md), [EN](../research/guardrails-catalog.md)). Las [demos reproducibles](../research/snippets/README.md) enlazan al código y a sus capturas.

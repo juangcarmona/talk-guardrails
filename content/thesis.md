@@ -1,19 +1,13 @@
 # Thesis
 
-**Talk:** Soft & Hard Guardrails (EN) · Guardarraíles blandos y duros (ES)
-**Speaker:** Juan G. Carmona, Software Development Engineer at Plain Concepts
-**Source deck:** `presentations/talks/soft-and-hard-guardrails` (DevEx Chapter Roundtable, 2026)
+**Talk:** OutRun · Guardrails for coding agents
+**Slot:** 40 minutes of talk, 5 minutes of questions
+**Audience:** software engineers, especially .NET teams
 
-## The idea in one sentence
+Paint helps a driver follow the road. Steel also guides, by keeping the car within the protected boundary. In a repository, advice helps the agent choose what to do. A hard guardrail limits what the environment will accept.
 
-> Guardrails keep changes within acceptable boundaries; soft ones guide and depend on someone choosing to follow them, hard ones are part of the execution path and refuse. When a rule matters enough, make it executable, and when agents do the work, guard the verdicts as well as the code.
+Two independent questions apply to any guardrail. How is the decision made? What happens on a negative verdict? A deterministic check can report a warning. A probabilistic decision can be binding. Human advice can be optional or carry veto power.
 
-## What the audience takes home
+The controller example connects an instruction in AGENTS.md to an actual xUnit and NetArchTest failure. Roslyn and MSBuild show two other enforcement surfaces. Git and CI decide whether local feedback affects the merge. The harness and the service control what an agent can attempt or do, and a trusted workflow decides whether to accept the result.
 
-1. **Two kinds.** Soft guardrails guide (docs, ADRs, `AGENTS.md`, warnings, checklists). Hard guardrails block (compiler, analyzers as errors, hooks, required CI checks, harness policies).
-2. **Four enforcement surfaces.** Build, commit, CI/merge, and the agent harness. The first three guard the code; the fourth guards the agent: its verdicts and its process.
-3. **Soft to hard.** "Every soft guardrail is a hard one someone hasn't written yet." Promote the rules that matter; leave preferences as guidance.
-
-## The metaphor
-
-A road at night. Paint tells you where to drive and you can still cross it. A barrier does not ask. A *punto negro* (accident black spot) is where the road authority stops painting and installs steel: the same rule broken again and again is the signal to make it hard.
+Close by asking the room which recurring failure deserves a new barrier, how to check for it and where to impose the decision.

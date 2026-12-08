@@ -2,27 +2,38 @@ import type { CSSProperties } from 'react'
 import { StepContext } from './components'
 import { Field } from './Field'
 import { translator, type Lang } from './i18n'
-import { acts, scenes } from './scenes'
+import { acts, scenes, type Shot } from './scenes'
+
+/**
+ * A sheet can introduce a new shot. The other slides hold the last shot and keep its light.
+ */
+export function shotFor(index: number, step: number): { shot: Shot; at: number; sheet: string; hold: boolean } {
+  const scene = scenes[index]
+  if (scene.shot) return { shot: scene.shot(step), at: index, sheet: scene.kind === 'scene' ? `${scene.id}/${step}` : scene.id, hold: false }
+  let k = index
+  while (k > 0 && !scenes[k].shot) k--
+  const source = scenes[k]
+  return { shot: source.shot?.(source.steps) ?? { form: 'dim' }, at: k, sheet: scene.id, hold: true }
+}
 
 // Each act has a kind of road marking for its chapter bar: none, the amber
 // attention line, dashed blue paint (soft), red and white barrier (hard).
-export const actRail = ['none', 'amber', 'soft', 'hard', 'amber'] as const
-export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)']
+export const actRail = ['none', 'amber', 'soft', 'hard', 'amber', 'hard', 'none'] as const
+export const actColor = ['var(--paint)', 'var(--amber)', 'var(--soft)', 'var(--hard)', 'var(--amber)', 'var(--hard)', 'var(--paint)']
 
-function hhmm(minutes: number) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-}
-
-type Props = { index: number; step: number; lang: Lang; still?: boolean; minutes?: number; onLang?: (lang: Lang) => void }
+type Props = { index: number; step: number; lang: Lang; still?: boolean; onLang?: (lang: Lang) => void }
 
 /** One scene at a given step on a fixed 1920×1080 sheet. The light falls from sunset on the first sheet to night on the last. */
-export function Stage({ index, step, lang, still = false, minutes = 0, onLang }: Props) {
+export function Stage({ index, step, lang, still = false, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
-  return <div className="sheet" data-layout={scene.layout} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>
-    <Field form={scene.form(step)} dusk={index / (scenes.length - 1)} still={still} sheet={scene.id} traffic={scene.traffic} />
-    {scene.act > 0 && <div className="chapter-bar" aria-hidden="true" />}
-    {scene.act > 0 && <p className="chapter-label">{t(...acts[scene.act])}</p>}
+  const chapter = t(...(scene.chapter ?? acts[scene.act]))
+  const official = scene.layout === 'event-cover' || scene.layout === 'sponsors'
+  const { shot, at, sheet, hold } = shotFor(index, step)
+  return <div className="sheet" data-layout={scene.layout} data-kind={scene.kind} data-act={scene.act} data-rail={actRail[scene.act]} style={{ '--act': actColor[scene.act] } as CSSProperties}>
+    {!official && <Field form={shot.form} dusk={at / (scenes.length - 1)} still={still} sheet={sheet} traffic={shot.traffic} end={shot.end} hold={hold} />}
+    {chapter && <div className="chapter-bar" aria-hidden="true" />}
+    {chapter && <p className="chapter-label">{chapter}</p>}
     <StepContext.Provider value={step}>
       <article className="scene" key={scene.id} data-scene={scene.id} aria-label={t(...scene.title)}>{scene.content(t)}</article>
     </StepContext.Provider>
@@ -30,10 +41,8 @@ export function Stage({ index, step, lang, still = false, minutes = 0, onLang }:
       {(['en', 'es'] as const).map(value => <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => onLang(value)}>{value.toUpperCase()}</button>)}
     </nav>}
     <p className="sheet-block" aria-hidden="true">
-      <span>Guardrails</span>
+      {/* The audience sees only the kilometre post; the id and the clock live in the presenter window. */}
       <span className="pk"><i>PK</i>{String(index + 1).padStart(2, '0')}<small>/{scenes.length}</small></span>
-      <span>{scene.id}</span>
-      {minutes > 0 && <span className="elapsed">{hhmm(minutes)}</span>}
     </p>
   </div>
 }
