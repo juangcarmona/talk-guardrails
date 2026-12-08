@@ -92,25 +92,25 @@ export const roundtable: Scene[] = [
       </thead>
       <tbody>
         <At at={1} as="tr">
+          <th scope="row">{t('Non-deterministic', 'No determinista')}</th>
+          <td>{t('The model suggests a change', 'El modelo sugiere un cambio')}</td>
+          <td>{t('The workflow stops if the model asks', 'El workflow se detiene si el modelo lo pide')}</td>
+        </At>
+        <At at={2} as="tr">
+          <th scope="row">{t('Human', 'Humana')}</th>
+          <td>{t('A reviewer suggests a change', 'Un revisor sugiere un cambio')}</td>
+          <td>{t('Merge requires approval', 'El merge exige aprobación')}</td>
+        </At>
+        <At at={3} as="tr">
           <th scope="row">{t('Deterministic', 'Determinista')}</th>
           <td>{t('Roslyn warning', 'Aviso de Roslyn')}</td>
           <td>{t('Roslyn error fails a required build', 'Error de Roslyn en un build obligatorio')}</td>
         </At>
-        <At at={2} as="tr">
-          <th scope="row">{t('Non-deterministic', 'No determinista')}</th>
-          <td>{t('AI suggests a change', 'La IA sugiere un cambio')}</td>
-          <td>{t('Workflow blocks if AI rejects', 'El flujo bloquea si la IA rechaza')}</td>
-        </At>
-        <At at={3} as="tr">
-          <th scope="row">{t('Human', 'Humana')}</th>
-          <td>{t('A reviewer makes a suggestion', 'Un revisor hace una sugerencia')}</td>
-          <td>{t('Merge requires approval', 'El merge exige aprobación')}</td>
-        </At>
       </tbody>
     </table>
     <At at={4}><p className="roundtable-note axes-verdict">{t(
-      'A workflow can block on a wrong verdict.',
-      'El flujo puede bloquear aunque el veredicto sea erróneo.',
+      'How you decide and whether you block are separate choices.',
+      'Cómo se decide y si se bloquea son dos decisiones distintas.',
     )}</p></At>
   </>, 4),
   slide('guidance', 2, ['What the agent reads', 'Lo que lee el agente'], t => <>

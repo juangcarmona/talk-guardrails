@@ -24,11 +24,11 @@
 [click] La misma regla puede emitir un aviso o provocar un error según dónde y cómo configuremos su ejecución. Esto también permite endurecer una regla existente de forma gradual.
 
 ## axes
-⏱ 1:30 · Plantea las dos preguntas. ¿Cómo llegamos al veredicto? Si la respuesta es «no», ¿avisa o bloquea?
-[click] Roslyn aplica una regla al código. Configurada como aviso, el build sigue. Configurada como error, falla. Si ese build es obligatorio, el cambio tampoco se integra.
-[click] El juicio de la IA puede variar. En revisión deja una sugerencia. Si el flujo exige su aprobación, un rechazo bloquea el paso.
-[click] Una persona también puede desempeñar los dos papeles: sugerir un cambio o tener que dar el visto bueno para el merge.
-[click] Cierra con la distinción: imponer un veredicto y acertar son cosas distintas. El flujo puede bloquear aunque el evaluador se equivoque.
+⏱ 1:30 · Recorre las evaluaciones de menor a mayor formalización. En cada fila pregunta cómo se decide y qué hace el workflow con la respuesta.
+[click] Empieza con el modelo. Puede sugerir un cambio, o el workflow puede detenerse si el modelo lo pide. El criterio del modelo puede variar. La detención la ejecuta el workflow.
+[click] Una persona también puede sugerir un cambio. En otro flujo, su aprobación es obligatoria para el merge.
+[click] Termina con una regla explícita. Si Roslyn emite un aviso, el build sigue. Como error, hace fallar el build. Si ese build es obligatorio, el cambio tampoco se integra.
+[click] Un modelo puede provocar un bloqueo. Una regla determinista puede quedarse en un aviso. Elige cómo evaluar la regla y qué consecuencia tendrá el resultado.
 
 ## guidance
 ⏱ 3:20 · Recorre las cuatro filas. Enseña dónde escribirías una regla compartida del repo, qué pondrías en un skill y por qué mantendrías el ADR junto al módulo que lo implementa. Un skill puede aportar procedimiento, comandos y ejemplos. El agente interpreta cuándo usarlo y cómo seguirlo. La validación ejecutable del sistema de diseño se puede invocar aparte.
