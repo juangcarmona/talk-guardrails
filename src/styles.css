@@ -138,6 +138,8 @@ code, pre, kbd { font-family: var(--mono); }
 .instruction-list > div { display: grid; grid-template-columns: 35% 1fr; align-items: center; padding: 32px 38px; background: rgb(13 15 18 / 95%); border-left: 6px solid var(--soft); font-size: 41px; }
 .instruction-list code { font-size: 34px; }
 .demo-cue { margin: 0; padding: 16px 25px; width: fit-content; color: var(--ink); background: rgb(13 15 18 / 96%); border-left: 6px solid var(--act); font-size: 38px; }
+.agent-cue { display: flex; align-items: baseline; gap: 24px; border-left-color: var(--soft); }
+.agent-cue strong { color: var(--soft-strong); }
 .practice-note {
   margin: 0; padding: 14px 20px; background: rgb(13 15 18 / 97%);
   font-size: 31px; line-height: 1.2;

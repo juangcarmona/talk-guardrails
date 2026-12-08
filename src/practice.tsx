@@ -61,11 +61,11 @@ export const practiceScenes: Scene[] = [
     <At at={2}><Output id="written" t={t} label="dotnet build" /></At>
   </>),
   practice('as-test', 3, ['How do we test the architecture?', '¿Cómo probamos la arquitectura?'], 3, t => <>
-    <At at={1} until={3}><Snippet file="ControllerRules.cs · NetArchTest" lang="csharp"
+    <At at={1}><Snippet file="ControllerRules.cs · NetArchTest" lang="csharp"
       source={excerpt(archTest, 'Assert.Empty').slice(0, -1).map(line => line.slice(8))} /></At>
     <At at={2}><Output id="arch-test" t={t} /></At>
     <At at={3}>
-      <p className="demo-cue">{t('Move the query to infrastructure. Run the test again.', 'Mover la consulta a infraestructura. Repetir el test.')}</p>
+      <p className="demo-cue agent-cue"><strong>{t('Agent', 'Agente')}</strong>{t('I’ll move the query to infrastructure and rerun the test.', 'Moveré la consulta a infraestructura y repetiré el test.')}</p>
     </At>
   </>, { form: 'barrierScene', end: 3 }),
   practice('dotnet-kit', 3, ['One warning, two builds', 'Un warning, dos builds'], 2, t => <>

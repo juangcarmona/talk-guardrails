@@ -39,7 +39,7 @@
 ⏱ 3:00 · We just saw that the controller compiles. How can we catch the next shortcut as soon as someone runs the tests?
 [click] I used NetArchTest for this architecture test. Look at the two middle lines. The first selects types in Orders.Api.Controllers. The second says none of them may depend on EF Core. That’s why we expect an empty list.
 [click] We run dotnet test against that same build. What’s in the list? OrdersController. Now the agent knows which file to open.
-[click] Inside Get it will find the query against db.Orders. I’d ask it to move the query to infrastructure, rebuild and rerun the test. Before accepting the change, I’d also check that the endpoint still returns the order when it exists and a 404 when it’s missing.
+[click] In blue you can see one possible next step for the agent. It opens Get in OrdersController, moves the query against db.Orders to infrastructure, then runs dotnet test with a fresh build. Before accepting the change, I’d check that the endpoint still returns the order when it exists and a 404 when it’s missing.
 
 ## dotnet-kit
 ⏱ 3:00 · Point to the question mark in string?, then label.Length. The compiler can already spot this problem.
