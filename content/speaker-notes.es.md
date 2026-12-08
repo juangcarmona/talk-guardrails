@@ -42,9 +42,9 @@
 [click] En azul veis un posible siguiente paso del agente. Abre el Get de OrdersController, mueve la consulta a db.Orders a infraestructura y vuelve a ejecutar dotnet test con compilación. Antes de aceptar el cambio, comprobaría que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
 
 ## dotnet-kit
-⏱ 3:00 · Señala el signo de interrogación en string? y luego label.Length. El compilador ya puede detectar este fallo.
-[click] La captura desactiva TreatWarningsAsErrors para esta ejecución. CS8602 sale en OrderLabel.cs, línea 5, y el comando devuelve cero. ¿Cuántos abrís el log de una build verde?
-[click] Volvemos a la política compartida en Directory.Build.props, con Nullable activo. Misma línea, mismo CS8602, exit 1. El agente puede preguntar si null es válido y tratarlo según el contrato. Si un repo arrastra avisos, empezaría por un módulo o diagnóstico que el equipo esté dispuesto a corregir.
+⏱ 3:00 · A mano alzada. ¿Quién tiene cero warnings? ¿Quién tiene más de cien? ¿Y quién tendría que abrir el log para saberlo? Deja tiempo para que levanten la mano. Si mañana aparece uno más, ¿cómo os enteráis?
+[click] Mirad el interrogante de string?. Le he dicho al compilador que label puede ser null y en esa misma línea le pido su longitud. Con el análisis de nulabilidad activo, me avisa con CS8602. Mirad el exit 0. Si al agente le he pedido que deje la build verde, ya la tiene verde.
+[click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
 
 ## editorconfig
 ⏱ 1:30 · Ahora elegimos qué estilo exigimos en esta solución. .editorconfig pide namespaces de archivo y configura IDE0161 como error. EnforceCodeStyleInBuild lleva estas reglas compatibles a la build.

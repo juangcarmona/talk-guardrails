@@ -42,9 +42,9 @@
 [click] In blue you can see one possible next step for the agent. It opens Get in OrdersController, moves the query against db.Orders to infrastructure, then runs dotnet test with a fresh build. Before accepting the change, I’d check that the endpoint still returns the order when it exists and a 404 when it’s missing.
 
 ## dotnet-kit
-⏱ 3:00 · Point to the question mark in string?, then label.Length. The compiler can already spot this problem.
-[click] This run overrides TreatWarningsAsErrors. CS8602 points at OrderLabel.cs, line 5, and the command exits zero. How often do you open a green build log?
-[click] Back to the shared Directory.Build.props policy with nullable analysis enabled. Same line, same CS8602, exit 1. The agent can check whether null is valid and handle it according to the contract. In a repo with existing warnings, start with a module or diagnostic the team is ready to fix.
+⏱ 3:00 · Show of hands. Who has zero warnings? Who has more than a hundred? And who would have to open the log to find out? Give people a moment to raise their hands. If one more shows up tomorrow, how will you know?
+[click] Look at the question mark in string?. I’ve told the compiler that label might be null, and on that same line I ask for its length. With nullable analysis enabled, it flags CS8602. Look at exit 0. If I asked the agent to leave the build green, it’s already green.
+[click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. If a warning can stop the build, what do we want to count as a warning in this project?
 
 ## editorconfig
 ⏱ 1:30 · Now choose which style to enforce here. .editorconfig asks for file-scoped namespaces and makes IDE0161 an error. EnforceCodeStyleInBuild includes supported style rules in the build.

@@ -68,12 +68,14 @@ export const practiceScenes: Scene[] = [
       <p className="demo-cue agent-cue"><strong>{t('Agent', 'Agente')}</strong>{t('I’ll move the query to infrastructure and rerun the test.', 'Moveré la consulta a infraestructura y repetiré el test.')}</p>
     </At>
   </>, { form: 'barrierScene', end: 3 }),
-  practice('dotnet-kit', 3, ['One warning, two builds', 'Un warning, dos builds'], 2, t => <>
-    <Snippet file="OrderLabel.cs" lang="csharp" source={matching(label, /=> label.Length/).map(line => line.trim())} />
-    <At at={1} until={2}><Output id="nullable-warning" t={t} label="TreatWarningsAsErrors=false" /></At>
-    <At at={2} className="practice-stack">
+  practice('dotnet-kit', 3, ['How many warnings does your build have?', '¿Cuántos warnings tiene vuestra build?'], 2, t => <>
+    <At at={1} className="practice-stack build-warning">
+      <Snippet file="OrderLabel.cs" lang="csharp" source={matching(label, /=> label.Length/).map(line => line.trim())} />
+      <Output id="nullable-warning" t={t} label={t('Soft guardrail · dotnet build', 'Guardarraíl blando · dotnet build')} />
+    </At>
+    <At at={2} className="practice-stack build-error">
       <Snippet file="Directory.Build.props" lang="xml" source={matching(props, /<TreatWarningsAsErrors>/).map(line => line.trim())} />
-      <Output id="nullable-error" t={t} label="dotnet build" />
+      <Output id="nullable-error" t={t} label={t('Hard guardrail · dotnet build', 'Guardarraíl duro · dotnet build')} />
     </At>
   </>),
   practice('editorconfig', 3, ['Which rules should stop the build?', '¿Qué reglas paran la build?'], 2, t => <>
