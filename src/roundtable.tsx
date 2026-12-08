@@ -82,16 +82,37 @@ export const roundtable: Scene[] = [
     )}</p></At>
   </>, 1),
   slide('axes', 1, ['How do we decide? What happens next?', '¿Cómo se decide? ¿Qué pasa después?'], t => <>
-    <Table headers={[t('Evaluation', 'Evaluación'), t('Soft · reports', 'Blando · avisa'), t('Hard · blocks', 'Duro · bloquea')]} rows={[
-      [t('Deterministic', 'Determinista'), t('Roslyn emits a warning', 'Roslyn emite un aviso'), t('Roslyn error fails a required build', 'Un error de Roslyn hace fallar un build obligatorio')],
-      [t('Non-deterministic', 'No determinista'), t('AI review leaves a comment', 'La IA deja un comentario de revisión'), t('The workflow blocks on an AI verdict', 'El flujo bloquea según el veredicto de la IA')],
-      [t('Human', 'Humana'), t('An architect suggests a change', 'La persona responsable de arquitectura propone un cambio'), t('A named owner must approve the merge', 'Un responsable debe autorizar el merge')],
-    ]} />
-    <At at={1}><p className="roundtable-note">{t(
-      'A gate can enforce a verdict even when the verdict is wrong.',
-      'Un control puede imponer un veredicto aunque el veredicto sea erróneo.',
+    <table className="axes-matrix">
+      <thead>
+        <tr>
+          <th scope="col">{t('Evaluation', 'Evaluación')}</th>
+          <th scope="col" className="soft">{t('Soft · advises', 'Blando · orienta')}</th>
+          <th scope="col" className="hard">{t('Hard · blocks', 'Duro · bloquea')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <At at={1} as="tr">
+          <th scope="row">{t('Deterministic', 'Determinista')}</th>
+          <td>{t('Roslyn warning', 'Aviso de Roslyn')}</td>
+          <td>{t('Roslyn error fails a required build', 'Error de Roslyn en un build obligatorio')}</td>
+        </At>
+        <At at={2} as="tr">
+          <th scope="row">{t('Non-deterministic', 'No determinista')}</th>
+          <td>{t('AI suggests a change', 'La IA sugiere un cambio')}</td>
+          <td>{t('Workflow blocks if AI rejects', 'El flujo bloquea si la IA rechaza')}</td>
+        </At>
+        <At at={3} as="tr">
+          <th scope="row">{t('Human', 'Humana')}</th>
+          <td>{t('A reviewer makes a suggestion', 'Un revisor hace una sugerencia')}</td>
+          <td>{t('Merge requires approval', 'El merge exige aprobación')}</td>
+        </At>
+      </tbody>
+    </table>
+    <At at={4}><p className="roundtable-note axes-verdict">{t(
+      'A workflow can block on a wrong verdict.',
+      'El flujo puede bloquear aunque el veredicto sea erróneo.',
     )}</p></At>
-  </>, 1),
+  </>, 4),
   slide('guidance', 2, ['What the agent reads', 'Lo que lee el agente'], t => <>
     <Table headers={[t('Where', 'Dónde'), t('What you put there', 'Qué escribes ahí'), t('Example', 'Ejemplo')]} rows={[
       [<code>AGENTS.md</code>, t('Repository rules and local instructions', 'Reglas del repo e instrucciones por ámbito'), t('Controllers cannot depend on EF Core', 'Los controladores no pueden depender de EF Core')],

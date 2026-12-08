@@ -24,8 +24,11 @@
 [click] The same rule can warn or error depending on where and how we run it. That gives the team a way to turn up enforcement over time.
 
 ## axes
-⏱ 1:30 · Read the columns and the rows. How do we reach the verdict? What does it cause? An analyzer applies a rule to the code. An AI reviewer makes a judgment that can vary. A named human owner can advise or veto. The team chooses how each verdict is used.
-[click] Ask whether requiring an AI evaluator to pass a change makes it more accurate. The workflow can enforce the verdict perfectly while the evaluator gets it wrong. Rules we can express benefit from repeatable checks. Some decisions call for human judgment.
+⏱ 1:30 · Ask both questions. How do we reach the verdict? If the answer is no, does it warn or block?
+[click] Roslyn applies a rule to the code. As a warning, it lets the build continue. As an error, it fails the build. If the build is required, the change cannot merge.
+[click] The AI can reach different judgments. In advisory review it leaves a suggestion. If the workflow requires its approval, a rejection blocks progress.
+[click] A person can play either role too: suggest a change or be required to approve the merge.
+[click] Close on the distinction. Enforcing a verdict and getting it right are separate questions. The workflow can block when the evaluator is wrong.
 
 ## guidance
 ⏱ 3:20 · Walk through the examples. Where would you put a repository rule, what does a skill add, and why keep an ADR near a working example? A skill can provide a procedure, commands, and examples. The agent still interprets when to apply them. The design system's executable validator can be invoked separately.

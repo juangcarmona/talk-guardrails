@@ -11,7 +11,7 @@ import yaml from 'highlight.js/lib/languages/yaml'
 // Current step inside the scene. Elements reveal when the step reaches their `at`.
 export const StepContext = createContext(0)
 
-export function At({ at, until, children, className = '', style, as: Tag = 'div' }: { at: number; until?: number; children: ReactNode; className?: string; style?: CSSProperties; as?: 'div' | 'span' }) {
+export function At({ at, until, children, className = '', style, as: Tag = 'div' }: { at: number; until?: number; children: ReactNode; className?: string; style?: CSSProperties; as?: 'div' | 'span' | 'tr' }) {
   const step = useContext(StepContext)
   const on = step >= at && (until === undefined || step < until)
   return <Tag className={`rv ${on ? 'on' : ''} ${until !== undefined ? 'slot' : ''} ${className}`} style={style} aria-hidden={!on}>{children}</Tag>

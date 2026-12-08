@@ -24,8 +24,11 @@
 [click] La misma regla puede emitir un aviso o provocar un error según dónde y cómo configuremos su ejecución. Esto también permite endurecer una regla existente de forma gradual.
 
 ## axes
-⏱ 1:30 · Lee la matriz por columnas y por filas. ¿Cómo llegamos al veredicto? ¿Qué efecto tiene? Un analizador aplica una regla sobre el código. Un revisor de IA emite un juicio que puede variar. Un responsable humano puede dar consejo o tener derecho de veto. En cada caso, el equipo decide qué consecuencia tendrá el veredicto.
-[click] Pregunta si exigir un «aprobado» a un evaluador de IA lo hace más preciso. El flujo puede aplicar el veto con exactitud y el evaluador seguir equivocándose. Para reglas claras nos interesa un chequeo reproducible, y para juicios difíciles puede convenir una revisión humana.
+⏱ 1:30 · Plantea las dos preguntas. ¿Cómo llegamos al veredicto? Si la respuesta es «no», ¿avisa o bloquea?
+[click] Roslyn aplica una regla al código. Configurada como aviso, el build sigue. Configurada como error, falla. Si ese build es obligatorio, el cambio tampoco se integra.
+[click] El juicio de la IA puede variar. En revisión deja una sugerencia. Si el flujo exige su aprobación, un rechazo bloquea el paso.
+[click] Una persona también puede desempeñar los dos papeles: sugerir un cambio o tener que dar el visto bueno para el merge.
+[click] Cierra con la distinción: imponer un veredicto y acertar son cosas distintas. El flujo puede bloquear aunque el evaluador se equivoque.
 
 ## guidance
 ⏱ 3:20 · Recorre las cuatro filas. Enseña dónde escribirías una regla compartida del repo, qué pondrías en un skill y por qué mantendrías el ADR junto al módulo que lo implementa. Un skill puede aportar procedimiento, comandos y ejemplos. El agente interpreta cuándo usarlo y cómo seguirlo. La validación ejecutable del sistema de diseño se puede invocar aparte.

@@ -14,7 +14,7 @@ The three passes through the bend and the labels identifying captured output dra
 | 02:00–04:00 | The same bend three times | three-roads | The opening drive leads directly to the crash. Replay with paint and steel. |
 | 04:00–04:30 | What are guardrails? | definition | Keep changes within acceptable boundaries |
 | 04:30–05:30 | Soft and hard | two-kinds | Advice versus enforcement |
-| 05:30–07:00 | Two separate questions | axes | Deterministic, probabilistic and human judgments |
+| 05:30–07:00 | Two separate questions | axes | Reveal Roslyn, AI, human judgment, then the limits of a binding verdict |
 | 07:00–10:20 | What the agent reads | guidance | Skills, instructions, ADRs, specs, templates |
 | 10:20–12:20 | The rule was written down | written | Controller depends on EF Core and can compile |
 | 12:20–13:00 | Some soft guardrails deserve to become hard | soft-to-hard | Make the rule executable and protect the verdict |
