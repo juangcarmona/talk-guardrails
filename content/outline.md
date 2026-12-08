@@ -15,11 +15,11 @@
 | 11:00–14:00 | `as-test` | NetArchTest y el controlador |
 | 14:00–17:00 | `dotnet-kit` | Directory.Build.props y CS8602 |
 | 17:00–17:15 | `conventions` | Cuatro ficheros de convenciones |
-| 17:15–18:30 | `editorconfig` | La regla de namespaces en .editorconfig |
+| 17:15–18:30 | `editorconfig` | Convenciones por lenguaje en .editorconfig |
 | 18:30–19:15 | `central-version` | xUnit y la versión central de NuGet |
-| 19:15–20:35 | `module-reference` | Consultar la factura sin acoplar Orders al almacén de Billing |
-| 20:35–21:30 | `sonar-in-build` | Sonar en la build |
-| 21:30–22:45 | `in-build` | Lighthouse y LH1001 |
+| 19:15–20:30 | `module-reference` | Verificar el aislamiento entre Orders y Billing |
+| 20:30–21:45 | `sonar-in-build` | Las reglas de Sonar antes de la PR |
+| 21:45–22:45 | `in-build` | Lighthouse y LH1001 |
 | 22:45–24:00 | `lighthouse-rehearsal` | Probar que el analizador rechaza |
 | 24:00–27:00 | `commit-ci` | Pre-commit y commit-msg |
 | 27:00–30:00 | `required-check` | La guía de diseño en CI |

@@ -92,7 +92,7 @@ export const practiceScenes: Scene[] = [
       <div><code>Directory.Build.targets</code><span>{t('Custom build steps', 'Pasos propios de la build')}</span></div>
     </At>
   </>),
-  practice('editorconfig', 3, ['Which namespace style do we enforce?', '¿Cómo declaramos los namespaces?'], 2, t => <>
+  practice('editorconfig', 3, ['Shared conventions for each language', 'Convenciones compartidas por lenguaje'], 2, t => <>
     <Snippet file=".editorconfig" lang="markdown" source={[
       ...excerpt(config, '[*.css]'), '',
       ...matching(config, /^\[\*\.cs\]$|namespace_declarations|IDE0161/),
@@ -107,7 +107,7 @@ export const practiceScenes: Scene[] = [
     <At at={1}><Output id="central-version" t={t} label="dotnet build · restore" /></At>
     <At at={2}><AgentLine t={t} copy={['I’ll remove Version from the test project. Directory.Packages.props already sets it.', 'Quitaré Version del proyecto de tests. Ya está fijada en Directory.Packages.props.']} /></At>
   </>),
-  practice('module-reference', 3, ['Has this order been invoiced?', '¿Se ha facturado este pedido?'], 3, t => <>
+  practice('module-reference', 3, ['How do we check module isolation?', '¿Cómo verificamos el aislamiento entre módulos?'], 3, t => <>
     <div className="invoice-boundary">
       <img src="/orders-billing.png" alt={t(
         'Orders.Api calls Billing.Api over HTTP. Only Billing.Api reads Billing.Infrastructure.',
@@ -122,11 +122,16 @@ export const practiceScenes: Scene[] = [
     <At at={2}><Output id="msbuild" t={t} label="dotnet build" /></At>
     <At at={3}><AgentLine t={t} copy={['I’ll ask Billing.Api for the invoice status over HTTP and remove the direct dependency.', 'Consultaré la factura por HTTP en Billing.Api y quitaré la dependencia directa.']} /></At>
   </>),
-  practice('sonar-in-build', 3, ['Which rules come with our analyzer?', '¿Qué reglas trae ya nuestro analizador?'], 2, t => <>
-    <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />
-    <Snippet file="Program.cs" lang="csharp" source={['app.Run();']} />
-    <At at={1}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
-    <At at={2}><AgentLine t={t} copy={['I’ll replace app.Run() with await app.RunAsync() and rebuild.', 'Cambiaré app.Run() por await app.RunAsync() y volveré a compilar.']} /></At>
+  practice('sonar-in-build', 3, ['Sonar rules before the pull request', 'Las reglas de Sonar antes de la PR'], 4, t => <>
+    <At at={1} until={2}><Snippet file="AGENTS.md" lang="markdown"
+      source={[t(matching(rules, /Sonar/)[0], 'Aplica las reglas de Sonar acordadas para este proyecto.')]} /></At>
+    <At at={2} className="practice-stack">
+      <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />
+      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /S6966/)} />
+      <Snippet file="Program.cs" lang="csharp" source={['app.Run();']} />
+    </At>
+    <At at={3}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
+    <At at={4}><AgentLine t={t} copy={['I’ll replace app.Run() with await app.RunAsync() and rebuild.', 'Cambiaré app.Run() por await app.RunAsync() y volveré a compilar.']} /></At>
   </>),
   practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 2, t => <>
     <At at={0} until={2}><Snippet file="SubmitOrderHandler.cs · Lighthouse" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>

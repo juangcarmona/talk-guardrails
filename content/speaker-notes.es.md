@@ -51,9 +51,9 @@
 [click] Estos son los cuatro ficheros. Acabamos de usar los props para los warnings. Vamos a abrir .editorconfig.
 
 ## editorconfig
-⏱ 1:15 · En un mismo fichero tenemos las dos reglas de sangría para CSS y dos decisiones para C#. Fijaos en esas dos últimas líneas. Queremos namespaces de archivo y marcamos IDE0161 como warning. Mirad ahora OrderStyle.cs. ¿Qué hará nuestra build con esas llaves?
-[click] Ahí está el fichero y la línea. En los props activamos EnforceCodeStyleInBuild para comprobar esta regla al compilar y TreatWarningsAsErrors para que ese warning pare la build.
-[click] El agente puede quitar las llaves que envuelven los tipos, declarar el namespace con punto y coma y recompilar. ¿Y si lo que queremos compartir entre proyectos es la versión de un paquete?
+⏱ 1:15 · Yo odiaba EditorConfig. Y StyleCop también. Ahora llevo varios proyectos en paralelo y no quiero discutir en cada PR lo que ya decidimos como equipo. Lo escribo una vez y cada herramienta sabe qué convención le toca comprobar. Mirad los dos bloques del fichero: arriba CSS, abajo C#.
+[click] Aquí comprobamos C#. El analizador marca esas llaves con IDE0161. Con EnforceCodeStyleInBuild y TreatWarningsAsErrors, el aviso acaba en error al compilar. Para la sangría de CSS podríamos poner en CI un comprobador que lea .editorconfig y hacer que su comando falle si encuentra diferencias. Cada lenguaje necesita quien ejecute la comprobación.
+[click] El agente recibe el fichero, la línea y la regla. Puede cambiar la declaración y recompilar. ¿Y si lo que queremos compartir entre proyectos es la versión de un paquete?
 
 ## central-version
 ⏱ 0:45 · Si mañana actualizamos xUnit, ¿cuántos proyectos queremos editar? Uno puede tener cinco proyectos de tests y decidir la versión en un solo sitio. Aquí usamos Directory.Packages.props con gestión central de versiones. El agente copia esa misma versión al proyecto. ¿Pasa?
@@ -61,18 +61,20 @@
 [click] El proyecto conserva la referencia a xUnit. Al quitar el atributo local, usa la versión de Directory.Packages.props y la build pasa. Ahora imaginad una tarea concreta de negocio.
 
 ## module-reference
-⏱ 1:20 · En la pantalla de pedidos nos piden saber si un pedido ya se ha facturado. Seguid el camino azul. Orders pregunta a Billing por HTTP y Billing consulta sus facturas. ¿Qué atajo podría tomar el agente?
+⏱ 1:15 · En la pantalla de pedidos nos piden saber si un pedido ya se ha facturado. Seguid el camino azul. Orders pregunta a Billing por HTTP y Billing consulta sus facturas. ¿Qué atajo podría tomar el agente?
 [click] Esta es la implementación que propone. Para devolver el mismo sí o no, importa Billing.Infrastructure, llama directamente a InvoiceStore y añade el ProjectReference que necesita para compilar. La cruz del diagrama marca justo ese salto.
 [click] En la 9 buscábamos tipos con una dependencia. Aquí MSBuild inspecciona las referencias del proyecto antes de compilar el C#. El target obtiene Orders del nombre Orders.Api y guarda las referencias ajenas a la familia Orders.* en la lista _ArchIllegalRef. Billing.Infrastructure entra en esa lista y la tarea Error para la build. Un cambio en esta convención de nombres puede pasar más desapercibido que un cambio en un test de arquitectura.
-[click] Si solo quito el ProjectReference, dejo una llamada a InvoiceStore que ya no compila. El agente tiene que conservar la consulta: cambia la llamada por un GET a Billing.Api y entonces puede retirar la dependencia. En la demo podéis probar un pedido facturado y otro sin factura. Hasta aquí hemos escrito la comprobación nosotros. ¿Qué reglas trae ya vuestro analizador?
+[click] Si solo quito el ProjectReference, dejo una llamada a InvoiceStore que ya no compila. El agente tiene que conservar la consulta: cambia la llamada por un GET a Billing.Api y entonces puede retirar la dependencia. El target comprueba esa frontera entre proyectos. ¿Y si ya tenemos reglas en CI y queremos que el agente las compruebe antes de abrir la PR?
 
 ## sonar-in-build
-⏱ 0:55 · Aquí entra tu anécdota de Sonar. El equipo puede usar otro analizador. En este repo lo incorporamos como paquete compartido y el agente recibe sus diagnósticos al ejecutar dotnet build. Mirad app.Run().
-[click] S6966 señala la llamada y pide la alternativa asíncrona. La build falla.
-[click] El agente cambia esa línea, espera RunAsync y recompila. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
+⏱ 1:15 · En un proyecto que arrancamos de cero con agentes, primero definimos el producto, luego la arquitectura y nos pusimos a construir. Llevábamos dos o tres PR de puro scaffolding. Conectamos la integración continua con SonarCloud y ya empezaron a fallar. Todavía estábamos montando el esqueleto y las reglas del perfil ya nos pillaban cosas.
+[click] En las instrucciones del repo y en las decisiones de arquitectura dejamos por escrito que los cambios tenían que cumplir las reglas de Sonar del proyecto. Eso orienta al agente. Seguíamos queriendo que se enterara del fallo antes de abrir la PR.
+[click] Tomamos el perfil que usábamos en SonarCloud como referencia y llevamos las reglas de C# a la build. Os enseño cómo se ve con una sola regla en esta demo. El paquete aporta el analizador. En .editorconfig elegimos S6966 como warning. Mirad app.Run().
+[click] En la misma máquina del agente, dotnet build dice «Await RunAsync instead» y devuelve 1. Es el TreatWarningsAsErrors que ya habéis visto.
+[click] El agente puede hacer el cambio y comprobarlo en el acto. ¿Y cuando la regla que nos interesa solo existe en nuestro equipo?
 
 ## in-build
-⏱ 1:15 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
+⏱ 1:00 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
 [click] LH1001 nombra el handler y pide los dos modificadores. Ahora la convención tiene una implementación ejecutable.
 [click] Cambia la declaración y señala la build corregida. Con este mensaje el agente puede corregir el tipo y repetir el mismo comando.
 

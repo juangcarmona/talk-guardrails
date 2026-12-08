@@ -51,9 +51,9 @@
 [click] Here are the four files. We just used the shared props for warnings. Let’s open .editorconfig.
 
 ## editorconfig
-⏱ 1:15 · One file has two indentation settings for CSS and two decisions for C#. Look at the last two lines. We want file-scoped namespaces and set IDE0161 to warning. Now look at OrderStyle.cs. What will our build do with those braces?
-[click] There’s the file and line. Our shared props enable EnforceCodeStyleInBuild so we check this rule during compilation, and TreatWarningsAsErrors so the warning stops the build.
-[click] The agent can remove the braces around the types, declare the namespace with a semicolon and rebuild. What if we want projects to share a package version?
+⏱ 1:15 · I used to hate EditorConfig. StyleCop too. Now I work on several projects at once, and I don’t want to have the same discussion in every PR. We write down the convention once and each tool knows which rule to check. Look at the two sections in this file: CSS at the top, C# below.
+[click] Here we’re checking C#. The analyzer flags those braces with IDE0161. EnforceCodeStyleInBuild and TreatWarningsAsErrors turn that warning into a build error. For CSS indentation we could run a checker that reads .editorconfig in CI and have its command fail on differences. Each language needs a tool to run the check.
+[click] The agent gets the file, line and rule. It can change the declaration and build again. What if we want projects to share a package version?
 
 ## central-version
 ⏱ 0:45 · If we update xUnit tomorrow, how many projects do we want to edit? We can have five test projects and choose the version in one place. Here we use Directory.Packages.props with central package management. The agent copies that same version into the project. Will it build?
@@ -61,18 +61,20 @@
 [click] The project keeps its xUnit reference. Removing the local attribute gives it the version from Directory.Packages.props and the build passes. Now imagine a request from the business.
 
 ## module-reference
-⏱ 1:20 · On the orders screen we need to show whether an order has been invoiced. Follow the blue path. Orders asks Billing over HTTP and Billing looks up the invoice. What shortcut might the agent take?
+⏱ 1:15 · On the orders screen we need to show whether an order has been invoiced. Follow the blue path. Orders asks Billing over HTTP and Billing looks up the invoice. What shortcut might the agent take?
 [click] Here’s the proposed implementation. To return the same yes or no, it imports Billing.Infrastructure, calls InvoiceStore directly and adds the project reference that call needs. The red cross marks that shortcut.
 [click] On slide 9 we looked for types with a dependency. Here MSBuild inspects project references before compiling C#. The target takes Orders from Orders.Api and collects references outside the Orders.* project family in _ArchIllegalRef. Billing.Infrastructure ends up on that list and the Error task stops the build. A change to this naming convention can be easier to miss than a change to a named architecture test.
-[click] If I just remove the reference, the call to InvoiceStore stops compiling. The agent still has to answer the question. It calls Billing.Api over HTTP, then removes the direct dependency. You can try it with an invoiced order and one without an invoice. So far we’ve written the check ourselves. What rules already come with your analyzer?
+[click] If I just remove the reference, the call to InvoiceStore stops compiling. The agent still has to answer the question. It calls Billing.Api over HTTP, then removes the direct dependency. The target checks that boundary between projects. What if CI already checks some rules and we want the agent to run them before opening a PR?
 
 ## sonar-in-build
-⏱ 0:55 · This is where your Sonar story fits. Other teams might use another analyzer. Here we bring it in as a shared package and the agent gets its diagnostics when it runs dotnet build. Look at app.Run().
-[click] S6966 flags the call and asks for the async alternative. The build fails.
-[click] The agent changes the call, awaits RunAsync and rebuilds. What happens when our team has its own convention?
+⏱ 1:15 · We started a project from scratch with coding agents. We defined the product, designed the architecture and started building. The first two or three PRs were pure scaffolding. As soon as we hooked CI up to SonarCloud, checks started failing. We were still building the skeleton and the project’s quality profile was already catching things.
+[click] We wrote in the repo instructions and architecture decisions that changes had to meet the project’s Sonar rules. That gives the agent guidance. We also wanted it to discover violations before it opened a PR.
+[click] We took our SonarCloud profile as the reference and brought the C# rules into the build. Here’s one rule in the demo. The package supplies the analyzer. In .editorconfig we set S6966 to warning. Look at app.Run().
+[click] Right on the agent’s machine, dotnet build says “Await RunAsync instead” and exits with 1. That’s the TreatWarningsAsErrors setting you saw earlier.
+[click] The agent can fix the call and check it straight away. What if the rule we care about only exists on our team?
 
 ## in-build
-⏱ 1:15 · In Lighthouse, command handlers must be internal sealed. Show the public declaration and let someone spot what’s missing.
+⏱ 1:00 · In Lighthouse, command handlers must be internal sealed. Show the public declaration and let someone spot what’s missing.
 [click] LH1001 names the handler and asks for both modifiers. The team convention now has an executable implementation.
 [click] Change the declaration and show the corrected build. The message gives the agent a precise edit and a command to rerun.
 
