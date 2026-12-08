@@ -140,15 +140,14 @@ code, pre, kbd { font-family: var(--mono); }
 .demo-cue { margin: 0; padding: 16px 25px; width: fit-content; color: var(--ink); background: rgb(13 15 18 / 96%); border-left: 6px solid var(--act); font-size: 38px; }
 .agent-cue { display: flex; align-items: baseline; gap: 24px; border-left-color: var(--soft); }
 .agent-cue strong { color: var(--soft-strong); }
-.project-edges {
-  display: flex; justify-content: center; align-items: center;
-  gap: 20px; padding: 16px 20px; background: var(--paper); font-size: 28px;
-}
-.project-edges code { border: 2px solid var(--steel); border-radius: 6px; padding: 3px 14px; }
-.project-edges .edge-from { border-color: var(--paint); font-weight: 700; }
-.edge-denied { color: #ff9aa7; }
-.scene[data-scene='module-reference'] .practice-stack { gap: 12px; }
-.target-excerpt .code.practice-code pre { font-size: 28px; }
+.invoice-boundary { display: grid; align-items: center; gap: 24px; }
+.invoice-boundary img { display: block; width: min(100%, 1120px); margin-inline: auto; }
+.invoice-evidence:not(.on) { display: none; }
+.invoice-boundary:has(.invoice-evidence.on) { grid-template-columns: 42% minmax(0, 1fr); }
+.invoice-evidence { display: grid; gap: 18px; }
+.invoice-evidence .code.practice-code pre { font-size: 30px; }
+.scene[data-scene='editorconfig'] .practice-stack { gap: 14px; }
+.scene[data-scene='editorconfig'] .code.practice-code pre { font-size: 30px; }
 .practice-note {
   margin: 0; padding: 14px 20px; background: rgb(13 15 18 / 97%);
   font-size: 31px; line-height: 1.2;

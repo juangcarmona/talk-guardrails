@@ -108,7 +108,11 @@ def dotnet(folder):
     project = folder / "src/Orders.Api/Orders.Api.csproj"
     reference = (folder / "fixtures/forbidden-reference.xml").read_text(encoding="utf-8").strip()
     changed = project.read_text(encoding="utf-8").replace("</Project>", f"  <ItemGroup>{reference}</ItemGroup>\n</Project>")
-    replace_temporarily(project, changed, lambda: built(folder, "msbuild", expected=1, pick=r"must not reference"))
+    def rejected_invoice_shortcut():
+        replace_temporarily(project, changed, lambda: built(folder, "msbuild", expected=1, pick=r"must not reference"))
+    replace_temporarily(folder / "src/Orders.Api/Controllers/OrderInvoicesController.cs",
+                        (folder / "fixtures/OrderInvoicesController.cs.txt").read_text(encoding="utf-8"),
+                        rejected_invoice_shortcut)
 
     built(folder, "corrected-build")
     run("corrected-test", ["dotnet", "test", "Shop.sln", "--no-build"], folder, pick=r"Passed!")

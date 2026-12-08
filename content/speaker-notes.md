@@ -51,21 +51,20 @@
 [click] Here are the four files. We just used the shared props for warnings. Let’s open .editorconfig.
 
 ## editorconfig
-⏱ 1:15 · Who has this file in a repo without a single line of C#? Look at the CSS. Those two spaces come from the [*.css] section. A compatible editor can use that indentation as I type. Sections let us choose different conventions for different files.
-[click] Now open a .cs file. This team prefers file-scoped namespaces. The C# analyzer understands these two settings and flags the braces with IDE0161. What will our build do?
+⏱ 1:15 · One file has two indentation settings for CSS and two decisions for C#. Look at the last two lines. We want file-scoped namespaces and set IDE0161 to warning. Now look at OrderStyle.cs. What will our build do with those braces?
 [click] There’s the file and line. Our shared props enable EnforceCodeStyleInBuild so we check this rule during compilation, and TreatWarningsAsErrors so the warning stops the build.
-[click] The agent can declare the namespace at the top, end it with a semicolon and remove the braces around the types. Then it can rebuild. Where does the team set package versions?
+[click] The agent can remove the braces around the types, declare the namespace with a semicolon and rebuild. What if we want projects to share a package version?
 
 ## central-version
-⏱ 0:45 · Directory.Packages.props lets us set the xUnit version in one place for these projects. We’ve enabled central package management. The agent adds the same version to the test project. Will it build?
-[click] NuGet stops restore with NU1008. Look at Version. We’ve declared the version twice.
-[click] The agent keeps the reference to xUnit and removes the Version attribute from the project. We build again and it passes. Now let’s look at references between projects.
+⏱ 0:45 · If we update xUnit tomorrow, how many projects do we want to edit? We can have five test projects and choose the version in one place. Here we use Directory.Packages.props with central package management. The agent copies that same version into the project. Will it build?
+[click] NU1008 stops restore. The two versions match. NuGet flags the Version attribute because the solution already has a place to set it.
+[click] The project keeps its xUnit reference. Removing the local attribute gives it the version from Directory.Packages.props and the build passes. Now imagine a request from the business.
 
 ## module-reference
-⏱ 1:20 · Follow the two arrows from Orders.Api. The first leads to its own infrastructure. The second is the shortcut that slipped into the project file. On slide 9 we looked for types that used EF Core. Here a reference to another module’s project is enough, even if the code never uses it.
-[click] Let’s read the target with those names in mind. MSBuild runs it before resolving project references. It takes the part of Orders.Api before the first dot and puts it in _ArchModule: Orders. Then it goes through the referenced project names. Orders.Infrastructure starts with “Orders.” and satisfies the policy. Billing.Infrastructure goes into the _ArchIllegalRef list. If the list has any entries, the Error task stops the build.
-[click] The diagnostic names the module and the rejected reference. I’d find this target harder to discover and maintain than a named architecture test. If someone renames a project, they also need to revisit the prefix convention.
-[click] This reference is unused, so the agent can remove it. So far we’ve written the check ourselves. What rules already come with the analyzer your team uses?
+⏱ 1:20 · On the orders screen we need to show whether an order has been invoiced. Follow the blue path. Orders asks Billing over HTTP and Billing looks up the invoice. What shortcut might the agent take?
+[click] Here’s the proposed implementation. To return the same yes or no, it imports Billing.Infrastructure, calls InvoiceStore directly and adds the project reference that call needs. The red cross marks that shortcut.
+[click] On slide 9 we looked for types with a dependency. Here MSBuild inspects project references before compiling C#. The target takes Orders from Orders.Api and collects references outside the Orders.* project family in _ArchIllegalRef. Billing.Infrastructure ends up on that list and the Error task stops the build. A change to this naming convention can be easier to miss than a change to a named architecture test.
+[click] If I just remove the reference, the call to InvoiceStore stops compiling. The agent still has to answer the question. It calls Billing.Api over HTTP, then removes the direct dependency. You can try it with an invoiced order and one without an invoice. So far we’ve written the check ourselves. What rules already come with your analyzer?
 
 ## sonar-in-build
 ⏱ 0:55 · This is where your Sonar story fits. Other teams might use another analyzer. Here we bring it in as a shared package and the agent gets its diagnostics when it runs dotnet build. Look at app.Run().

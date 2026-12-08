@@ -13,7 +13,7 @@ import packages from '../research/snippets/dotnet/Directory.Packages.props?raw'
 import controller from '../research/snippets/dotnet/fixtures/OrdersController.cs.txt?raw'
 import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
 import localVersion from '../research/snippets/dotnet/fixtures/local-package-version.xml?raw'
-import forbiddenReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
+import invoiceShortcut from '../research/snippets/dotnet/fixtures/OrderInvoicesController.cs.txt?raw'
 import targets from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
@@ -92,35 +92,35 @@ export const practiceScenes: Scene[] = [
       <div><code>Directory.Build.targets</code><span>{t('Custom build steps', 'Pasos propios de la build')}</span></div>
     </At>
   </>),
-  practice('editorconfig', 3, ['One .editorconfig for CSS and C#', 'Un .editorconfig para CSS y C#'], 3, t => <>
-    <At at={0} until={1} className="practice-stack">
-      <Snippet file=".editorconfig" lang="markdown" source={excerpt(config, '[*.css]')} />
-      <Snippet file="orders.css" lang="css" source={['.order {', '  display: grid;', '}']} />
-    </At>
-    <At at={1} className="practice-stack">
-      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /^\[\*\.cs\]$|namespace_declarations|IDE0161/)} />
-      <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} />
-    </At>
-    <At at={2}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
-    <At at={3}><AgentLine t={t} copy={['I’ll put namespace Orders.Api; at the top of the file and remove its braces.', 'Declararé namespace Orders.Api; al principio del fichero y quitaré sus llaves.']} /></At>
+  practice('editorconfig', 3, ['Which namespace style do we enforce?', '¿Cómo declaramos los namespaces?'], 2, t => <>
+    <Snippet file=".editorconfig" lang="markdown" source={[
+      ...excerpt(config, '[*.css]'), '',
+      ...matching(config, /^\[\*\.cs\]$|namespace_declarations|IDE0161/),
+    ]} />
+    <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} />
+    <At at={1}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
+    <At at={2}><AgentLine t={t} copy={['I’ll declare namespace Orders.Api; at the top and remove its braces.', 'Declararé namespace Orders.Api; al principio del fichero y quitaré sus llaves.']} /></At>
   </>),
-  practice('central-version', 3, ['Where do we set the xUnit version?', '¿Dónde fijamos la versión de xUnit?'], 2, t => <>
+  practice('central-version', 3, ['One package version across the solution', 'Una versión de cada paquete para toda la solución'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /PackageVersion Include="xunit"/).map(line => line.trim())} />
     <Snippet file="Orders.ArchTests.csproj" lang="xml" source={lines(localVersion)} />
     <At at={1}><Output id="central-version" t={t} label="dotnet build · restore" /></At>
-    <At at={2}><AgentLine t={t} copy={['I’ll remove Version from the test project. The central file already sets it.', 'Quitaré Version del proyecto de tests. Ya está fijada en el fichero central.']} /></At>
+    <At at={2}><AgentLine t={t} copy={['I’ll remove Version from the test project. Directory.Packages.props already sets it.', 'Quitaré Version del proyecto de tests. Ya está fijada en Directory.Packages.props.']} /></At>
   </>),
-  practice('module-reference', 3, ['Which projects can Orders reference?', '¿A qué proyectos puede referenciar Orders?'], 3, t => <>
-    <div className="project-edges">
-      <code>Orders.Infrastructure</code><span>← {t('Allowed', 'Permitida')}</span>
-      <code className="edge-from">Orders.Api</code>
-      <span className="edge-denied">{t('Rejected', 'Rechazada')} ⇢</span><code>Billing.Infrastructure</code>
+  practice('module-reference', 3, ['Has this order been invoiced?', '¿Se ha facturado este pedido?'], 3, t => <>
+    <div className="invoice-boundary">
+      <img src="/orders-billing.png" alt={t(
+        'Orders.Api calls Billing.Api over HTTP. Only Billing.Api reads Billing.Infrastructure.',
+        'Orders.Api consulta Billing.Api por HTTP. Solo Billing.Api accede a Billing.Infrastructure.')} />
+      <At at={1} className="invoice-evidence">
+        <Snippet file="Orders.Api · OrderInvoicesController.cs" lang="csharp"
+          source={matching(invoiceShortcut, /using Billing.Infrastructure|InvoiceStore.ExistsForOrder/).map(line => line.trim())} />
+        <At at={2}><Snippet file="Directory.Build.targets · ArchVerifyModuleReferences" lang="xml"
+          source={matching(targets, /<Error Condition|Text="Module/).map(line => line.trim())} /></At>
+      </At>
     </div>
-    <Snippet file="Orders.Api.csproj" lang="xml" source={lines(forbiddenReference)} />
-    <At at={1}><div className="target-excerpt"><Snippet file="Directory.Build.targets · ArchVerifyModuleReferences" lang="xml"
-      source={matching(targets, /<_ArchModule>|<_ArchIllegalRef Include|StartsWith|<Error Condition|Text="Module/).map(line => line.replace(/^ {4}/, ''))} /></div></At>
     <At at={2}><Output id="msbuild" t={t} label="dotnet build" /></At>
-    <At at={3}><AgentLine t={t} copy={['I’ll remove the reference to Billing.Infrastructure and rebuild.', 'Quitaré la referencia a Billing.Infrastructure y repetiré la build.']} /></At>
+    <At at={3}><AgentLine t={t} copy={['I’ll ask Billing.Api for the invoice status over HTTP and remove the direct dependency.', 'Consultaré la factura por HTTP en Billing.Api y quitaré la dependencia directa.']} /></At>
   </>),
   practice('sonar-in-build', 3, ['Which rules come with our analyzer?', '¿Qué reglas trae ya nuestro analizador?'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />

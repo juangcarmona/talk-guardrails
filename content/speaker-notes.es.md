@@ -51,21 +51,20 @@
 [click] Estos son los cuatro ficheros. Acabamos de usar los props para los warnings. Vamos a abrir .editorconfig.
 
 ## editorconfig
-⏱ 1:15 · ¿Alguno tiene este fichero en un repo sin una sola línea de C#? Mirad el ejemplo de CSS. Los dos espacios vienen de la sección [*.css]. Un editor compatible puede aplicar esa sangría cuando escribo. Las secciones me permiten elegir convenciones distintas según el fichero.
-[click] Ahora abrimos un .cs. Aquí el equipo prefiere el namespace de archivo. El analizador de C# entiende estas dos opciones y señala el namespace con llaves con IDE0161. ¿Qué hará nuestra build?
+⏱ 1:15 · En un mismo fichero tenemos las dos reglas de sangría para CSS y dos decisiones para C#. Fijaos en esas dos últimas líneas. Queremos namespaces de archivo y marcamos IDE0161 como warning. Mirad ahora OrderStyle.cs. ¿Qué hará nuestra build con esas llaves?
 [click] Ahí está el fichero y la línea. En los props activamos EnforceCodeStyleInBuild para comprobar esta regla al compilar y TreatWarningsAsErrors para que ese warning pare la build.
-[click] El agente puede declarar el namespace al principio, cerrarlo con punto y coma y quitar las llaves que envolvían los tipos. Volvemos a compilar. Y las versiones de los paquetes, ¿dónde las decide el equipo?
+[click] El agente puede quitar las llaves que envuelven los tipos, declarar el namespace con punto y coma y recompilar. ¿Y si lo que queremos compartir entre proyectos es la versión de un paquete?
 
 ## central-version
-⏱ 0:45 · Directory.Packages.props nos permite fijar la versión de xUnit en un sitio para todos estos proyectos. Tenemos activada la gestión central de versiones. El agente añade al proyecto de tests la misma versión. ¿Pasa?
-[click] NuGet para el restore con NU1008. Fijaos en Version. Hemos declarado la versión dos veces.
-[click] El agente conserva la referencia a xUnit y quita el atributo Version del proyecto. Repetimos la build y pasa. Vamos a mirar ahora las referencias entre proyectos.
+⏱ 0:45 · Si mañana actualizamos xUnit, ¿cuántos proyectos queremos editar? Uno puede tener cinco proyectos de tests y decidir la versión en un solo sitio. Aquí usamos Directory.Packages.props con gestión central de versiones. El agente copia esa misma versión al proyecto. ¿Pasa?
+[click] NU1008 detiene el restore. Las dos versiones coinciden. NuGet señala el atributo Version porque la solución ya tiene un sitio para fijarlo.
+[click] El proyecto conserva la referencia a xUnit. Al quitar el atributo local, usa la versión de Directory.Packages.props y la build pasa. Ahora imaginad una tarea concreta de negocio.
 
 ## module-reference
-⏱ 1:20 · Seguid las dos flechas desde Orders.Api. La primera va a su propia infraestructura. La segunda es el atajo que se ha colado en el .csproj. En la 9 buscábamos tipos que usaban EF Core. Aquí basta con declarar una referencia a un proyecto de otro módulo, aunque el código todavía no lo use.
-[click] Leamos el target con esos nombres. MSBuild lo ejecuta antes de resolver los ProjectReference. De Orders.Api toma lo que precede al primer punto y lo guarda en _ArchModule: Orders. Después recorre los nombres de las referencias. Orders.Infrastructure empieza por «Orders.» y pasa el filtro de la política. Billing.Infrastructure acaba en la lista _ArchIllegalRef. Si esa lista tiene algún elemento, la tarea Error para la build.
-[click] El mensaje identifica el módulo y la referencia rechazada. A mí este target me costaría más descubrirlo y mantenerlo que un test de arquitectura con nombre propio. Si mañana alguien renombra un proyecto, también tiene que revisar esta convención de prefijos.
-[click] En la demo sobra la referencia y el agente puede quitarla. Hasta aquí hemos escrito la comprobación nosotros. ¿Qué reglas trae ya el analizador que usáis en vuestro equipo?
+⏱ 1:20 · En la pantalla de pedidos nos piden saber si un pedido ya se ha facturado. Seguid el camino azul. Orders pregunta a Billing por HTTP y Billing consulta sus facturas. ¿Qué atajo podría tomar el agente?
+[click] Esta es la implementación que propone. Para devolver el mismo sí o no, importa Billing.Infrastructure, llama directamente a InvoiceStore y añade el ProjectReference que necesita para compilar. La cruz del diagrama marca justo ese salto.
+[click] En la 9 buscábamos tipos con una dependencia. Aquí MSBuild inspecciona las referencias del proyecto antes de compilar el C#. El target obtiene Orders del nombre Orders.Api y guarda las referencias ajenas a la familia Orders.* en la lista _ArchIllegalRef. Billing.Infrastructure entra en esa lista y la tarea Error para la build. Un cambio en esta convención de nombres puede pasar más desapercibido que un cambio en un test de arquitectura.
+[click] Si solo quito el ProjectReference, dejo una llamada a InvoiceStore que ya no compila. El agente tiene que conservar la consulta: cambia la llamada por un GET a Billing.Api y entonces puede retirar la dependencia. En la demo podéis probar un pedido facturado y otro sin factura. Hasta aquí hemos escrito la comprobación nosotros. ¿Qué reglas trae ya vuestro analizador?
 
 ## sonar-in-build
 ⏱ 0:55 · Aquí entra tu anécdota de Sonar. El equipo puede usar otro analizador. En este repo lo incorporamos como paquete compartido y el agente recibe sus diagnósticos al ejecutar dotnet build. Mirad app.Run().
