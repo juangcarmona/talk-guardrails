@@ -44,10 +44,12 @@ export type Lang = 'xml' | 'javascript' | 'json' | 'csharp' | 'markdown' | 'bash
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+const consoleFailure = /^\s*(?:[✘✖✗]|\[ERROR\]|(?:fatal\s+)?error\b|Build FAILED\b|FAIL:|Assert\.\w+\(\) Failure\b)|:\s*(?:fatal\s+)?error(?:\s+[A-Z]+\d+)?\s*:/i
+
 /** Highlighted HTML, one string per line, with any span left open at a line break closed and reopened. */
 function highlight(code: string, lang: Lang) {
   if (lang === 'console') return code.split('\n').map(line => {
-    const kind = line.startsWith('$') ? 'prompt' : /^\s*(✘|error|Build FAILED)/i.test(line) ? 'fail' : /^\s*✔/.test(line) ? 'pass' : /^\s*#/.test(line) ? 'note' : ''
+    const kind = line.startsWith('$') ? 'prompt' : consoleFailure.test(line) ? 'fail' : /^\s*✔/.test(line) ? 'pass' : /^\s*#/.test(line) ? 'note' : ''
     return kind ? `<span class="c-${kind}">${escape(line)}</span>` : escape(line)
   })
   const html = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value

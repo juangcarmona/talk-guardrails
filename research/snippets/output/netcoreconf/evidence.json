@@ -83,8 +83,7 @@
   "commit-rejected": {
     "command": "git -c user.name=Demo -c user.email=demo@example.invalid -c commit.gpgsign=false commit -m orders",
     "lines": [
-      "[STARTED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
-      "[COMPLETED] dotnet format Shop.sln --no-restore --include \"src/Orders.Api/Commands/SubmitOrderHandler.cs\"",
+      "⧗   input: orders",
       "✖   subject may not be empty [subject-empty]",
       "✖   type may not be empty [type-empty]",
       "husky - commit-msg script failed (code 1)"

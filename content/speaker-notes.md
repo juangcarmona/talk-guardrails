@@ -62,10 +62,8 @@
 [click] Read the error naming Orders and Billing.Infrastructure. The demo adds the reference without using any Billing type. Removing it undoes the coupling. If the modules need to communicate, the team must choose an allowed contract and reflect that decision in the rule.
 
 ## commit-ci
-⏱ 3:30 · Conventional Commits was the rule I always forgot. “orders” does not say what kind of change the commit makes.
-[click] Read both hooks. Pre-commit uses lint-staged to pass staged paths to dotnet format. Commit-msg gives commitlint the message file.
-[click] Formatting finishes in both runs. Commitlint rejects “orders” for empty type and subject, and accepts “feat: add order handler”.
-[click] Run commitlint in CI across the PR commits too. Lesson: the agent can fix its message immediately and the server can require the same result.
+⏱ 3:30 · Conventional Commits was the rule I always forgot. Git passes the message file path to commit-msg. The hook passes that path to commitlint with --edit "$1". “feat: add order handler” is an example of a valid message.
+[click] Read the real failure for “orders”. Commitlint reports an empty type and subject, and exit code 1 prevents creation of the local commit. CI uses the same configuration to check messages from the PR base to its head with --from and --to, with that history available. Branch protection can require the check for merge.
 
 ## required-check
 ⏱ 5:00 · The guide said to use tokens. Show the raw color alongside the version using tokens.surface. The skill gives the agent context and a command.

@@ -126,7 +126,7 @@ def workflow(folder):
     run("git-seed", ["git", "-c", "core.autocrlf=false", "add", ".gitignore"], folder)
     run("git-initial", [*git_commit, "chore: initialize demo"], folder)
     run("git-stage", ["git", "-c", "core.autocrlf=false", "add", "src/Orders.Api/Commands/SubmitOrderHandler.cs"], folder)
-    run("commit-rejected", [*git_commit, "orders"], folder, 1, r"dotnet format|subject-empty|type-empty|commit-msg script failed")
+    run("commit-rejected", [*git_commit, "orders"], folder, 1, r"input: orders|subject-empty|type-empty|commit-msg script failed")
     run("commit-accepted", [*git_commit, "feat: add order handler"], folder, pick=r"dotnet format|feat: add order handler")
 
     token_args = ["node", "scripts/check-tokens.mjs", "ui"]

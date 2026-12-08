@@ -17,9 +17,7 @@ import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/Sub
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import target from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import projectReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
-import preCommit from '../research/snippets/workflow/.husky/pre-commit?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
-import commitlint from '../research/snippets/workflow/commitlint.config.mjs?raw'
 import workflow from '../research/snippets/workflow/.github/workflows/guardrails.yml?raw'
 import tokenRule from '../research/snippets/workflow/guide/design-tokens.md?raw'
 import rawColor from '../research/snippets/workflow/fixtures/OrderBadge.ts.txt?raw'
@@ -170,20 +168,17 @@ export const practiceScenes: Scene[] = [
       )}</StageNote>
     </At>
   </>),
-  practice('commit-ci', 4, ['A rejected commit', 'Un commit rechazado'], 3, t => <>
-    <StageNote label={rule(t)}>Conventional Commits</StageNote>
-    <At at={1} className="roundtable-pair">
-      <Snippet file=".husky/pre-commit" lang="bash" source={lines(preCommit)} />
-      <Snippet file=".husky/commit-msg · commitlint.config.mjs" lang="bash" source={[...lines(commitMsg), ...lines(commitlint)]} />
-    </At>
-    <At at={2} className="roundtable-pair">
+  practice('commit-ci', 4, ['A rejected commit', 'Un commit rechazado'], 1, t => <>
+    <StageNote label={rule(t)}>{t('Every commit message needs a type and a subject.', 'El mensaje de commit debe llevar tipo y asunto.')} <code>feat: add order handler</code></StageNote>
+    <Snippet file=".husky/commit-msg" lang="bash" source={lines(commitMsg)} />
+    <At at={1} className="practice-stack">
       <Output id="commit-rejected" t={t} label="git commit -m orders" />
-      <Output id="commit-accepted" t={t} label={'git commit -m "feat: add order handler"'} />
+      <StageNote label="Local">{t('The hook rejects the message before Git creates the commit.', 'El hook rechaza el mensaje antes de que Git cree el commit.')}</StageNote>
+      <StageNote label="CI">{t(
+        'Validate the PR’s commit range with commitlint and require that check to merge.',
+        'Comprueba el rango de commits de la PR con commitlint y exige que pase el check para integrar.',
+      )}</StageNote>
     </At>
-    <At at={3}><StageNote label={reader(t)}>{t(
-      'The hook points to the missing type and subject. CI runs commitlint against the PR’s commits too.',
-      'El hook indica que faltan el tipo y el asunto. CI ejecuta commitlint también sobre los commits del PR.',
-    )}</StageNote></At>
   </>, { form: 'steelAlone', end: 3 }),
   practice('required-check', 4, ['From a document to a required check', 'Del documento al check obligatorio'], 4, t => <>
     <At at={0} until={2} className="practice-stack">

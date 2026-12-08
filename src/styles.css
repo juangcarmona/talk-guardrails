@@ -360,7 +360,11 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .hljs-strong { color: #ffcb6b; font-weight: 700; }
 .hljs-code { color: #c3e88d; }
 .c-prompt { color: #82aaff; }
-.c-fail { color: #ff6b7d; font-weight: 700; }
+.c-fail { color: #fff; font-weight: 700; }
+.code .term-line:has(> .c-fail) {
+  background: rgb(242 56 79 / 17%);
+  border-image: repeating-linear-gradient(180deg, var(--hard) 0 9px, var(--paint) 9px 18px) 1;
+}
 .c-pass { color: #4ec98a; font-weight: 700; }
 .c-note { color: #7a8396; font-style: italic; }
 

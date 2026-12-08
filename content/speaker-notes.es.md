@@ -62,10 +62,8 @@
 [click] Lee el error con Orders y Billing.Infrastructure. En la demo solo se añadió la referencia, sin usar ningún tipo de Billing. Quitarla deshace el acoplamiento. Si los módulos necesitan comunicarse, el equipo debe definir qué contrato permite el diseño y reflejarlo en la regla.
 
 ## commit-ci
-⏱ 3:30 · Conventional Commits fue la regla que a mí se me olvidaba. «orders» no cuenta qué clase de cambio se está haciendo.
-[click] Lee los dos hooks. Pre-commit usa lint-staged para pasar a dotnet format los ficheros preparados. Commit-msg entrega a commitlint el fichero del mensaje.
-[click] En las dos ejecuciones, dotnet format termina. Commitlint rechaza «orders» por tipo y asunto vacíos, y acepta «feat: add order handler».
-[click] Repite commitlint en CI sobre los commits del PR. Lección: el agente puede reparar el mensaje al primer intento y el servidor puede exigir el mismo resultado.
+⏱ 3:30 · Conventional Commits fue la regla que a mí se me olvidaba. Git pasa a commit-msg la ruta del fichero con el mensaje. El hook entrega esa ruta a commitlint con --edit "$1". Un ejemplo válido es «feat: add order handler».
+[click] Lee el fallo real de «orders». Commitlint marca tipo y asunto vacíos y el código 1 impide crear el commit local. CI usa la misma configuración para comprobar los mensajes entre la base y el head de la PR mediante --from y --to, con el historial necesario disponible. La protección de rama puede exigir ese check para integrar.
 
 ## required-check
 ⏱ 5:00 · La guía pedía usar tokens. Muestra el color directo junto a la versión que usa tokens.surface. El skill da al agente contexto y el comando que debe ejecutar.
