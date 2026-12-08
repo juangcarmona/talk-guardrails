@@ -11,7 +11,7 @@
 | 4:00–4:40 | `definition` | Qué protege un guardarraíl |
 | 4:40–7:30 | `two-kinds` | Quién evalúa y qué ocurre |
 | 7:30–9:30 | `guidance` | Contexto de inicio y consultas bajo demanda |
-| 9:30–11:00 | `written` | Una regla en Markdown |
+| 9:30–11:00 | `written` | Las instrucciones guían al agente |
 | 11:00–14:00 | `as-test` | NetArchTest y el controlador |
 | 14:00–17:00 | `dotnet-kit` | Directory.Build.props y CS8602 |
 | 17:00–18:30 | `editorconfig` | Elegir una regla de estilo |
