@@ -27,10 +27,8 @@
 [click] The compiler finds a possible null. A warning lets the build finish; an error fails it. Same evaluation, different consequence. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
 
 ## guidance
-⏱ 2:00 · Suppose I type “Read issue #42.” On this turn the model receives the system instructions, my message and the conversation history the harness has retained. So far, all I have supplied about the issue is its number.
-[click] The harness can supply repo instructions that apply to this directory and descriptions of enabled tools. Skill discovery depends on the harness: if skills are in a recognized location, it may expose names and descriptions from their front matter. When the agent selects a skill, it opens the full instructions.
-[click] Assume the agent has access to the tracker. I asked it to read the issue, so it queries the tracker. For a code analysis task it could open files or query CodeGraph if connected and permitted. A CodeGraph tool description tells it what it can query; the data arrives when it makes the call.
-[click] The tracker returns “Reject empty orders.” Now the agent can reason about that requirement. If an ADR exists and the instructions call for it or the agent judges it relevant, it opens it. If the team uses spec-driven development and the prompt or instructions point to the spec, it consults it. Let’s look at a rule we actually supplied: keep EF Core out of the controller.
+⏱ 2:00 · “Read issue #42.” At the start the model has the system prompt, my request and the history retained by the harness. Depending on the configuration, it may also receive repo instructions, tool descriptions and metadata such as the names and descriptions of discovered skills. So far it has the issue number.
+[click] With access to the tracker, it can fetch the issue. The tracker returns “Reject empty orders” and that requirement enters the context. The same applies to code: it can open a file or query CodeGraph if connected and permitted. It can read a relevant ADR if one exists, the full instructions for a skill it selects, or the spec if the team uses spec-driven development and the task calls for it. Let’s look at one concrete repo instruction: keep EF Core out of the controller.
 
 ## written
 ⏱ 1:30 · One rule: keep persistence in infrastructure. Leave it on screen for a beat.

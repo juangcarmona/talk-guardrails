@@ -7,7 +7,7 @@ const formerScenes: Record<string, [string, number]> = {
   confession: ['dotnet-kit', 0],
   'warnings-as-errors': ['dotnet-kit', 2],
   msbuild: ['as-test', 1],
-  'openspec-check': ['guidance', 3],
+  'openspec-check': ['guidance', 1],
   brownfield: ['greenfield', 1],
   'soft-to-hard': ['written', 2],
   checks: ['as-test', 1],

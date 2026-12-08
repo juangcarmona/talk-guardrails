@@ -27,10 +27,8 @@
 [click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
 
 ## guidance
-⏱ 2:00 · Imaginad que escribo «Lee la issue #42». En este turno el modelo recibe las instrucciones del sistema, mi mensaje y lo que el arnés conserva de la conversación. De la issue, por ahora, le he dado un número.
-[click] El arnés puede incorporar las instrucciones del repo que apliquen a esta carpeta y la descripción de las herramientas habilitadas. Con las skills depende de cómo se descubran: si están en una ubicación reconocida, el arnés puede mostrar nombre y descripción del front matter. Al seleccionar una, el agente abre sus instrucciones completas.
-[click] Supongamos que tiene acceso al gestor. Le he pedido la issue, así que lo consulta. Si la tarea pide analizar código, puede abrir archivos o consultar CodeGraph si está conectado y tiene permiso. Una descripción de CodeGraph le dice qué consulta puede hacer; los datos llegan cuando la hace.
-[click] El gestor devuelve «Rechazar pedidos vacíos». Ahora puede razonar con ese requisito. Si existe un ADR y las instrucciones lo piden o el agente lo considera pertinente, lo abre. Si trabajamos con SDD y el prompt o las instrucciones lo dirigen a la spec, la consulta. Pasemos a una regla que sí le hemos dado: dejar EF Core fuera del controlador.
+⏱ 2:00 · «Lee la issue #42». Al empezar, el modelo tiene el prompt del sistema, mi petición y el historial que conserva el arnés. Según la configuración, también recibe instrucciones del repo, descripciones de tools y metadatos de las skills descubiertas, como nombre y descripción. De la issue, por ahora, tiene el número.
+[click] Si tiene acceso al gestor, puede consultar la issue. El gestor devuelve «Rechazar pedidos vacíos» y ese requisito entra en el contexto. Igual con el código: puede abrir un archivo o consultar CodeGraph si está conectado y tiene permiso. Abrirá un ADR pertinente si existe, las instrucciones completas de una skill cuando la seleccione o la spec si trabajamos con SDD y la tarea lo pide. Pasemos a una instrucción concreta del repo: dejar EF Core fuera del controlador.
 
 ## written
 ⏱ 1:30 · Una regla: la persistencia se queda en infraestructura. Dejadla en pantalla un momento.
