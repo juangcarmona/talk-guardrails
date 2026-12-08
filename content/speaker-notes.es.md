@@ -54,14 +54,12 @@
 [click] La ejecución local del script confirma que rechaza la build. El verificador exige código distinto de cero y ambos IDs, así que un fallo ajeno a la regla no basta.
 
 ## as-test
-⏱ 2:45 · Volvemos al controlador. La build verde no comprobaba la regla. NetArchTest inspecciona el ensamblado de la API, restringe el namespace y busca dependencias de EF Core.
-[click] xUnit devuelve el tipo infractor. En la copia corregida se separa la persistencia y el test pasa. Pregunta en qué workflow se exige ese test.
-[click] Usa arquitectura para dependencias, integración para comportamiento y mutación para evaluar los propios tests. Lección: un test protege el merge cuando pasar ese test es obligatorio.
+⏱ 2:45 · Recupera el controlador de la build verde. NetArchTest examina los tipos compilados del namespace de controladores. La aserción exige que ninguno dependa de EF Core.
+[click] Lee el nombre de OrdersController en el fallo de xUnit. Mueve el acceso a datos fuera del controlador. La copia corregida pasa el test. Si el equipo quiere que el fallo impida integrar, tiene que exigir en CI el check que ejecuta este test.
 
 ## msbuild
-⏱ 2:15 · Orders intenta referenciar Billing.Infrastructure. Enseña el enlace del proyecto y el target que compara el prefijo del módulo antes de resolver referencias.
-[click] Lee el rechazo de MSBuild. Nombra el módulo que intenta el enlace y la implementación que debe evitar.
-[click] Reorienta al agente hacia un contrato permitido. Lección: protege el grafo de proyectos en build y las dependencias de tipos con el test de arquitectura.
+⏱ 2:15 · Señala el ProjectReference de Orders.Api. La demo solo permite referencias directas entre proyectos del mismo módulo. El target reúne las referencias que no cumplen esa regla y emite un error antes de resolver las referencias del proyecto.
+[click] Lee el error con Orders y Billing.Infrastructure. En la demo solo se añadió la referencia, sin usar ningún tipo de Billing. Quitarla deshace el acoplamiento. Si los módulos necesitan comunicarse, el equipo debe definir qué contrato permite el diseño y reflejarlo en la regla.
 
 ## commit-ci
 ⏱ 3:30 · Conventional Commits fue la regla que a mí se me olvidaba. «orders» no cuenta qué clase de cambio se está haciendo.

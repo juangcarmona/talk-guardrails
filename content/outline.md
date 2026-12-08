@@ -18,8 +18,8 @@ El coche muestra qué cambia entre una señal y una barrera. Las demos llevan es
 | 13:00–15:30 | Reglas de Sonar en la build | sonar-in-build | Paquete global, S6966 y ajuste de severidad |
 | 15:30–18:30 | La regla, en el compilador | in-build | Lighthouse, LH1001 y LH1002 |
 | 18:30–19:30 | ¿Quién vigila la barrera? | lighthouse-rehearsal | El verificador exige que ambos diagnósticos rechacen la build |
-| 19:30–22:15 | Un test de arquitectura lo detecta | as-test | xUnit y NetArchTest |
-| 22:15–24:30 | MSBuild también puede decir que no | msbuild | Referencia prohibida en el grafo de proyectos |
+| 19:30–22:15 | Test de arquitectura | as-test | El controlador compila y NetArchTest detecta su dependencia de EF Core |
+| 22:15–24:30 | MSBuild y las referencias entre proyectos | msbuild | El target rechaza un ProjectReference aunque esté sin usar |
 | 24:30–28:00 | Un commit rechazado | commit-ci | Formato, lint-staged y commitlint |
 | 28:00–33:00 | Del documento al check obligatorio | required-check | Tokens y OpenSpec con fallos y correcciones |
 | 33:00–36:00 | Un hook puede rechazar una llamada | hook | PreToolUse y el código de salida |

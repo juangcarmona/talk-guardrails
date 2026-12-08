@@ -141,24 +141,34 @@ export const practiceScenes: Scene[] = [
       <StageNote label={reader(t)}>{t('A zero exit code or a missing diagnostic fails the verifier.', 'Si la build pasa o falta un diagnóstico, el verificador falla.')}</StageNote>
     </At>
   </>),
-  practice('as-test', 3, ['An architecture test can catch it', 'Un test de arquitectura lo detecta'], 2, t => <>
+  practice('as-test', 3, ['Architecture test', 'Test de arquitectura'], 1, t => <>
     <StageNote label={rule(t)}>{t('Controllers must not depend on EF Core.', 'Los controladores no deben depender de EF Core.')}</StageNote>
-    <Snippet file="ControllerRules.cs · xUnit + NetArchTest" lang="csharp" source={excerpt(archTest, 'Assert.Empty').slice(0, -1)} />
-    <At at={1}><Output id="arch-test" t={t} /></At>
-    <At at={2}><StageNote label={reader(t)}>{t(
-      'OrdersController broke a dependency rule. Use architecture tests for boundaries, integration tests for behavior, and mutation tests for the tests themselves.',
-      'OrdersController vulnera el límite. Tests de arquitectura para dependencias, de integración para comportamiento y de mutación para evaluar los propios tests.',
-    )}</StageNote></At>
+    <Snippet file="ControllerRules.cs · xUnit + NetArchTest" lang="csharp"
+      source={excerpt(archTest, 'Assert.Empty').slice(0, -1).map(line => line.slice(8))} />
+    <At at={1} className="practice-stack">
+      <Output id="arch-test" t={t} />
+      <StageNote label={t('Why it matters', 'Por qué hace falta')}>{t(
+        'The controller compiles. The test finds the dependency in the assembly.',
+        'El controlador compila. El test encuentra la dependencia en el ensamblado.',
+      )}</StageNote>
+    </At>
   </>, { form: 'barrierScene', end: 3 }),
-  practice('msbuild', 3, ['MSBuild can say no too', 'MSBuild también puede decir que no'], 2, t => <>
-    <StageNote label={rule(t)}>{t('Orders cannot reference Billing’s implementation.', 'Orders no puede referenciar la implementación de Billing.')}</StageNote>
-    <Snippet file="Orders.Api.csproj · ProjectReference" lang="xml" source={lines(projectReference)} />
-    <Snippet file="Directory.Build.targets" lang="xml" source={matching(target, /<Target Name|<Error Condition|Text="Module/)} />
-    <At at={1}><Output id="msbuild" t={t} /></At>
-    <At at={2}><StageNote label={reader(t)}>{t(
-      'The error names both modules. Put the dependency behind a permitted contract.',
-      'El error nombra los dos módulos. Usa un contrato permitido para esa dependencia.',
-    )}</StageNote></At>
+  practice('msbuild', 3, ['MSBuild and project references', 'MSBuild y las referencias entre proyectos'], 1, t => <>
+    <StageNote label={rule(t)}>{t('Orders cannot add a project reference to Billing.Infrastructure.', 'Orders no puede añadir una referencia de proyecto a Billing.Infrastructure.')}</StageNote>
+    <Snippet file="Orders.Api.csproj" lang="xml" source={lines(projectReference)} />
+    <Snippet file="Directory.Build.targets" lang="xml" source={[
+      ...matching(target, /<Target Name/).map(line => line.trimStart()),
+      '  <!-- … -->',
+      ...matching(target, /<Error Condition|Text="Module/).map(line => line.slice(2)),
+      '</Target>',
+    ]} />
+    <At at={1} className="practice-stack">
+      <Output id="msbuild" t={t} />
+      <StageNote label={t('Why it matters', 'Por qué hace falta')}>{t(
+        'Even an unused reference couples the projects. MSBuild rejects it during the build.',
+        'Una referencia sin usar también acopla los proyectos. MSBuild la rechaza al compilar.',
+      )}</StageNote>
+    </At>
   </>),
   practice('commit-ci', 4, ['A rejected commit', 'Un commit rechazado'], 3, t => <>
     <StageNote label={rule(t)}>Conventional Commits</StageNote>

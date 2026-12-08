@@ -8,7 +8,7 @@ const formerScenes: Record<string, [string, number]> = {
   'warnings-as-errors': ['sonar-in-build', 2],
   guidance: ['written', 0],
   'soft-to-hard': ['written', 3],
-  checks: ['as-test', 2],
+  checks: ['as-test', 1],
   delivery: ['evidence', 0],
   authority: ['evidence', 0],
   takeaway: ['contact', 0],

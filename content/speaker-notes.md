@@ -54,14 +54,12 @@
 [click] The local run confirms that it rejected the build. The verifier requires a nonzero exit code and both IDs, so an unrelated failure is insufficient.
 
 ## as-test
-⏱ 2:45 · Return to the controller. The green build did not check this rule. NetArchTest inspects the API assembly, narrows the namespace and finds EF Core dependencies.
-[click] xUnit returns the offending type. The corrected copy moves persistence out and the test passes. Ask where that test is required.
-[click] Use architecture tests for boundaries, integration tests for behavior and mutation testing to evaluate the tests. Lesson: a test protects merge when passing it is required.
+⏱ 2:45 · Return to the controller from the green build. NetArchTest scans the compiled types in the controllers namespace. The assertion requires that none depend on EF Core.
+[click] Read the OrdersController type in the xUnit failure. Move data access out of the controller. The corrected copy passes the test. To prevent merging on failure, the team must require the CI check that runs this test.
 
 ## msbuild
-⏱ 2:15 · Orders tries to reference Billing.Infrastructure. Show the project edge and the target that compares module prefixes before resolving references.
-[click] Read the rejection from MSBuild. It names both the module adding the dependency and the implementation it must avoid.
-[click] Send the agent towards a permitted contract. Lesson: protect project edges in the build and type dependencies in the architecture test.
+⏱ 2:15 · Point to the ProjectReference in Orders.Api. The demo only allows direct project references within a module. The target collects references outside that rule and raises an error before the project resolves its references.
+[click] Read the error naming Orders and Billing.Infrastructure. The demo adds the reference without using any Billing type. Removing it undoes the coupling. If the modules need to communicate, the team must choose an allowed contract and reflect that decision in the rule.
 
 ## commit-ci
 ⏱ 3:30 · Conventional Commits was the rule I always forgot. “orders” does not say what kind of change the commit makes.
