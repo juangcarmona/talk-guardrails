@@ -31,9 +31,9 @@
 [click] With access to the tracker, it can fetch the issue. The tracker returns “Reject empty orders” and that requirement enters the context. The same applies to code: it can open a file or query CodeGraph if connected and permitted. It can read a relevant ADR if one exists, the full instructions for a skill it selects, or the spec if the team uses spec-driven development and the task calls for it. Let’s look at one concrete repo instruction: keep EF Core out of the controller.
 
 ## written
-⏱ 1:30 · One rule: keep persistence in infrastructure. Leave it on screen for a beat.
-[click] OrdersDbContext comes in through the constructor. The controller queries EF Core directly. Ask what dotnet build will say.
-[click] Green build. All the references are available. What would a test have to inspect to find this particular controller?
+⏱ 1:30 · At Plain we had a project built with spec-driven development. It was an early seed of what’s now our agent platform. One day I happened to take a look. The solution looked good: the projects, the folders, everything organized in vertical slices. Then I opened the files. One had several model classes bundled together. In another I found a mapping that took a shortcut. I’d missed all that looking at the folder tree. I had to put my developer hat on, and these days I spend less time wearing it. Here’s an example you’ll probably recognize. In this repo we’ve asked the agent to keep persistence in infrastructure.
+[click] Look at what the controller takes in its constructor: OrdersDbContext. A few lines down it’s already querying orders. What do you think the build will say?
+[click] It compiles. We knew which shortcut we wanted to avoid and we’d written the rule down. Next time it happens, how do we catch it without someone happening to open this controller?
 
 ## as-test
 ⏱ 3:00 · Follow the predicate. In the API assembly select controller types and find any that depend on EF Core. We want an empty collection.

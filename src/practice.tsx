@@ -54,7 +54,7 @@ export const practiceScenes: Scene[] = [
     <div><b>{t('At the start', 'De inicio')}</b><span>{t('Prompts · history · loaded instructions · available tools', 'Prompts · historial · instrucciones cargadas · tools disponibles')}</span></div>
     <At at={1}><b>{t('On demand', 'Bajo demanda')}</b><span>{t('Code · ADRs · skills · specs', 'Código · ADRs · skills · specs')}</span></At>
   </div>, { form: 'paintAlone', end: 3 }),
-  practice('written', 2, ['Keep EF Core out of controllers', 'EF Core fuera del controlador'], 2, t => <>
+  practice('written', 2, ['A familiar controller', 'Un controlador que os sonará'], 2, t => <>
     <Snippet file="AGENTS.md" lang="markdown" source={[t(lines(rules)[2], 'Deja la persistencia en infraestructura.')]} />
     <At at={1}><Snippet file="OrdersController.cs" lang="csharp"
       source={matching(controller, /using Microsoft.EntityFrameworkCore|class OrdersController|FirstOrDefaultAsync/)} /></At>
