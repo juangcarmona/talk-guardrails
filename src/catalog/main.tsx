@@ -12,8 +12,8 @@ import './catalog.css'
 type Lang = 'es' | 'en'
 const lang: Lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es'
 const TEXT = {
-  es: { families: 'Familias', sub: 'Guardarraíles blandos y duros · NetCoreConf Barcelona 2026', other: 'English' },
-  en: { families: 'Families', sub: 'Soft & hard guardrails · NetCoreConf Barcelona 2026', other: 'Español' },
+  es: { families: 'Familias', sub: 'OutRun: guardarraíles para agentes de código · NetCoreConf Barcelona 2026', other: 'English' },
+  en: { families: 'Families', sub: 'OutRun: guardrails for coding agents · NetCoreConf Barcelona 2026', other: 'Español' },
 }[lang]
 
 function Catalog() {

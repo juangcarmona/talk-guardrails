@@ -1,6 +1,6 @@
 # Guardrails catalog
 
-The companion reference for the talk *OutRun: Soft & Hard Guardrails for Coding Agents* (NetCoreConf Barcelona 2026). The deck shows these inventories quickly; this file keeps every mechanism, example and limitation in one place.
+The companion reference for the talk *OutRun: guardrails for coding agents* (NetCoreConf Barcelona 2026). The deck shows these inventories quickly; this file keeps every mechanism, example and limitation in one place.
 
 Code and configuration below are **illustrative** unless they say otherwise: teaching examples, not captured runs. The real runs shown in the talk are in [`research/snippets`](snippets/README.md).
 
