@@ -36,9 +36,9 @@
 [click] Compila. Ya sabíamos qué atajo queríamos evitar y se lo habíamos dejado por escrito. La próxima vez que ocurra, ¿cómo nos enteramos sin tener que abrir el controlador por casualidad?
 
 ## as-test
-⏱ 3:00 · Seguid el predicado. En el ensamblado de la API selecciono los controladores y busco los que dependen de EF Core. Queremos que esa colección esté vacía.
-[click] xUnit devuelve OrdersController por su nombre. El agente puede localizar la consulta y mover la persistencia. Cuando importa una referencia de proyecto incluso sin usar, MSBuild puede revisar el ProjectReference. El ejemplo está en el catálogo.
-[click] La captura de la fixture sin dependencia pasa. Esa fixture simplifica el endpoint a Ok(id). Aquí comprobamos el límite de arquitectura. Para conservar la consulta real necesitamos también un test de comportamiento.
+⏱ 3:00 · La build que acabamos de ver está verde. Ahora ejecuto un test sobre ese mismo código. Mirad las dos líneas del medio. La primera selecciona los tipos de Orders.Api.Controllers. La segunda dice que ninguno debe depender de Microsoft.EntityFrameworkCore. ¿Qué nombre esperáis ver si se nos cuela aquella consulta?
+[click] Ahí está: OrdersController. El agente recibe el nombre completo y puede abrir ese fichero. En el Get encontrará la consulta a db.Orders.
+[click] ¿Qué cambio le pediría? Que mueva esa consulta a infraestructura y vuelva a ejecutar el test. Aquí veis el resultado con una versión mínima del controlador que devuelve Ok(id). Para aceptar el cambio real, comprobaría también que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
 
 ## dotnet-kit
 ⏱ 3:00 · Señala el signo de interrogación en string? y luego label.Length. El compilador ya puede detectar este fallo.

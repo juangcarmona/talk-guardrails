@@ -60,11 +60,14 @@ export const practiceScenes: Scene[] = [
       source={matching(controller, /using Microsoft.EntityFrameworkCore|class OrdersController|FirstOrDefaultAsync/)} /></At>
     <At at={2}><Output id="written" t={t} label="dotnet build" /></At>
   </>),
-  practice('as-test', 3, ['Which controller uses EF Core?', '¿Qué controlador usa EF Core?'], 2, t => <>
+  practice('as-test', 3, ['Controllers must not depend on EF Core', 'Los controladores no deben depender de EF Core'], 2, t => <>
     <Snippet file="ControllerRules.cs · NetArchTest" lang="csharp"
       source={excerpt(archTest, 'Assert.Empty').slice(0, -1).map(line => line.slice(8))} />
     <At at={1} until={2}><Output id="arch-test" t={t} label="dotnet test" /></At>
-    <At at={2}><Output id="corrected-test" t={t} label={t('dotnet test · after removing the dependency', 'dotnet test · sin la dependencia')} /></At>
+    <At at={2} className="practice-stack">
+      <p className="demo-cue">{t('Move the query to infrastructure. Run the test again.', 'Mover la consulta a infraestructura. Repetir el test.')}</p>
+      <Output id="corrected-test" t={t} label={t('dotnet test · sample without EF Core in the controller', 'dotnet test · ejemplo sin EF Core en el controlador')} />
+    </At>
   </>, { form: 'barrierScene', end: 3 }),
   practice('dotnet-kit', 3, ['One warning, two builds', 'Un warning, dos builds'], 2, t => <>
     <Snippet file="OrderLabel.cs" lang="csharp" source={matching(label, /=> label.Length/).map(line => line.trim())} />

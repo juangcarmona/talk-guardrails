@@ -36,9 +36,9 @@
 [click] It compiles. We knew which shortcut we wanted to avoid and we’d written the rule down. Next time it happens, how do we catch it without someone happening to open this controller?
 
 ## as-test
-⏱ 3:00 · Follow the predicate. In the API assembly select controller types and find any that depend on EF Core. We want an empty collection.
-[click] xUnit names OrdersController. The agent can locate the query and move data access. If even an unused project reference matters, MSBuild can inspect ProjectReference. There’s an example in the catalog.
-[click] The fixture without the dependency passes. It simplifies the endpoint to Ok(id). This proves the architecture boundary. Preserving the actual query also needs a behavior test.
+⏱ 3:00 · The build we just saw was green. Now I run a test against that same code. Look at the two middle lines. The first selects types in Orders.Api.Controllers. The second says none of them may depend on Microsoft.EntityFrameworkCore. Which name do you expect to see if that query slips through?
+[click] There it is: OrdersController. The agent gets the full type name and can open the file. Inside Get it will find the query against db.Orders.
+[click] What change would I ask for? Move that query to infrastructure and run the test again. This result comes from a minimal controller that returns Ok(id). Before accepting a real fix, I’d also check that the endpoint still returns the order when it exists and a 404 when it’s missing.
 
 ## dotnet-kit
 ⏱ 3:00 · Point to the question mark in string?, then label.Length. The compiler can already spot this problem.
