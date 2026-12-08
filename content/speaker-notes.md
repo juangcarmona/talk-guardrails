@@ -22,7 +22,7 @@
 ## two-kinds
 ⏱ 2:50 · Soft guardrails. The paint and the sign give me enough information to steer back. Who has to react? The driver.
 [click] Hard guardrails. When I reach the steel, the barrier intervenes. In software, name the operation: build, commit, merge or run a command.
-[click] Reveal the first row. Imagine an LLM reviewing a diff and flagging a suspicious query. One workflow posts a suggestion. Another interprets the same verdict and waits for review. The judgment may vary. The workflow applies the pause.
+[click] Reveal one row per click. Talk through the first example in each pair and leave the second on screen. Imagine an LLM reviewing a diff and flagging a suspicious query. One workflow posts a suggestion. Another interprets the same verdict and waits for review. The judgment may vary. The workflow applies the pause.
 [click] A PR changes CI. CODEOWNERS identifies Platform as the team to ask. If the branch ruleset requires their approval, the merge waits for an authorized owner to approve.
 [click] The compiler finds a possible null. A warning lets the build finish; an error fails it. Same evaluation, different consequence. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
 

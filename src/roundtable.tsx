@@ -19,19 +19,19 @@ function GuardrailTypes({ t }: { t: T }) {
   </div>
   const comparisons = [
     {
-      judge: 'LLM', subject: t('Review the diff', 'Revisión del diff'),
-      advice: t('Suggest a fix', 'Sugiere un cambio'), optional: t('Comment on the PR', 'Comentario en la PR'),
-      stop: t('Pause the workflow', 'Pausa del workflow'), required: t('Verdict triggers review', 'El veredicto exige revisión'),
+      judge: 'LLM',
+      soft: [t('Suggest a PR change', 'Sugiere un cambio en la PR'), t('Flag a spec risk', 'Señala un riesgo en la spec')],
+      hard: [t('PR held for review', 'PR en pausa hasta revisión'), t('Workflow rejects the spec', 'El workflow rechaza la spec')],
     },
     {
-      judge: t('Person', 'Persona'), subject: t('Workflow change', 'Cambio en CI'),
-      advice: t('Request a review', 'Revisión solicitada'), optional: 'CODEOWNERS',
-      stop: t('Block the merge', 'Merge bloqueado'), required: t('Ruleset requires approval', 'Ruleset exige aprobación'),
+      judge: t('Person', 'Persona'),
+      soft: [t('Review comment', 'Comentario de review'), t('QA feedback', 'Observación de QA')],
+      hard: [t('Merge needs owner approval', 'Merge exige aprobación del owner'), t('Release needs QA sign-off', 'Release exige visto bueno de QA')],
     },
     {
-      judge: t('Fixed rule', 'Regla fija'), subject: t('Possible null', 'Posible nulo'),
-      advice: t('Warning', 'Warning'), optional: 'CS8602 · exit 0',
-      stop: t('Build error', 'Error de build'), required: 'CS8602 · exit 1',
+      judge: t('Rule or CLI', 'Regla o CLI'),
+      soft: [t('Build warning', 'Warning de compilación'), t('Coverage report', 'Informe de cobertura')],
+      hard: [t('Build error', 'Error de build'), t('Coverage floor to merge', 'Cobertura mínima para integrar')],
     },
   ]
   return <table className="guardrail-comparison" aria-label={t('Who evaluates and what happens', 'Quién evalúa y qué ocurre')}>
@@ -42,9 +42,10 @@ function GuardrailTypes({ t }: { t: T }) {
     </tr></thead>
     <tbody>{comparisons.map((row, i) =>
       <At key={row.judge} at={i + 2} as="tr">
-        <th scope="row">{row.judge}<small>{row.subject}</small></th>
-        <td>{row.advice}<small>{row.optional}</small></td>
-        <td>{row.stop}<small>{row.required}</small></td>
+        <th scope="row">{row.judge}</th>
+        {[row.soft, row.hard].map(examples => <td key={examples[0]}>
+          <ul>{examples.map(example => <li key={example}>{example}</li>)}</ul>
+        </td>)}
       </At>
     )}</tbody>
   </table>

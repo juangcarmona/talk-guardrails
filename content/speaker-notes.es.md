@@ -22,7 +22,7 @@
 ## two-kinds
 ⏱ 2:50 · Blandos. La pintura y la señal me dan suficiente información para corregir el rumbo. ¿Quién tiene que reaccionar? El que conduce.
 [click] Duros. Cuando alcanzo el acero, la barrera interviene. En software conviene precisar el paso: compilar, crear el commit, integrar o ejecutar un comando.
-[click] Aparece la primera fila. Imaginad un LLM que revisa un diff y encuentra una consulta sospechosa. Un workflow publica su sugerencia como comentario. Otro interpreta ese mismo veredicto y se queda esperando revisión. El juicio puede variar. Quien pausa la ejecución es el workflow.
+[click] Aparece una fila por clic. Cuenta el primer ejemplo de cada pareja; deja el segundo a la vista. Imaginad un LLM que revisa un diff y encuentra una consulta sospechosa. Un workflow publica su sugerencia como comentario. Otro interpreta ese mismo veredicto y se queda esperando revisión. El juicio puede variar. Quien pausa la ejecución es el workflow.
 [click] Una PR cambia la CI. CODEOWNERS identifica al equipo de Plataforma para pedirle revisión. En una rama cuyo ruleset exige esa aprobación, el botón de merge queda bloqueado hasta que alguien autorizado apruebe.
 [click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
 

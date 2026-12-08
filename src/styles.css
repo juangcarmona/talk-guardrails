@@ -92,15 +92,15 @@ code, pre, kbd { font-family: var(--mono); }
 .guardrail-comparison { width: 100%; height: 100%; table-layout: fixed; border-collapse: collapse; background: rgb(10 13 20 / 95%); }
 .guardrail-comparison th, .guardrail-comparison td { text-align: left; padding: 18px 34px; vertical-align: middle; }
 .guardrail-comparison thead th { height: 120px; color: var(--c, var(--muted)); border-top: 8px solid currentColor; font-size: 64px; }
-.guardrail-comparison thead th:first-child { width: 26%; font-size: 38px; }
+.guardrail-comparison thead th:first-child { width: 22%; font-size: 38px; }
 .guardrail-comparison thead th:first-child { view-transition-name: guardrail-evaluation; }
 .guardrail-comparison tbody tr:first-child { view-transition-name: guardrail-model; }
 .guardrail-comparison tbody th { font-size: 53px; }
-.guardrail-comparison tbody td { font-size: 55px; font-weight: 700; }
+.guardrail-comparison ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: 14px; }
+.guardrail-comparison li { padding: 10px 24px; border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--pill-edge); font-size: 36px; line-height: 1.15; font-weight: 600; }
 .guardrail-comparison tbody tr { border-top: 2px solid var(--line); }
-.guardrail-comparison small { display: block; margin-top: 12px; font: 400 30px/1.2 var(--mono); color: var(--muted); }
-.guardrail-comparison td:nth-child(2) { background: rgb(91 140 255 / 7%); }
-.guardrail-comparison td:nth-child(3) { background: rgb(242 56 79 / 7%); }
+.guardrail-comparison td:nth-child(2) { --pill-bg: #1c2b43; --pill-edge: #476690; background: rgb(91 140 255 / 7%); }
+.guardrail-comparison td:nth-child(3) { --pill-bg: #38232d; --pill-edge: #80515d; background: rgb(242 56 79 / 7%); }
 .practice-question { width: fit-content; margin: 0; padding: 12px 24px; font-size: 48px; font-weight: 700; background: rgb(13 15 18 / 95%); }
 .closing-checklist { display: grid; gap: 14px; margin: 0; padding: 20px 34px 20px 74px; background: rgb(13 15 18 / 95%); }
 .closing-checklist li { padding: 10px 0; font-size: 39px; line-height: 1.24; }
