@@ -375,8 +375,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     : Math.min(1, Math.max(0, 1.15 - z / LENGTH)) * Math.min(1, (z - Z_MIN) / 1.2)
 
   // Chevrons on the outside of the sharpest bends, every 7 m.
-  const signs: { z: number; s: number; warn?: boolean; sbend?: boolean; right?: boolean; start?: boolean }[] = []
-  if (hero.start !== undefined && hero.start - travel > Z_MIN && hero.start - travel < LENGTH) signs.push({ z: hero.start - travel, s: hero.start, start: true })
+  const signs: { z: number; s: number; warn?: boolean; sbend?: boolean; right?: boolean }[] = []
   for (let k = Math.ceil((travel + Z_MIN) / 7); k * 7 < travel + LENGTH; k++) if (Math.abs(curvature(k * 7)) > .5 * C_MAX) signs.push({ z: k * 7 - travel, s: k * 7 })
   // A warning triangle before every S and run of curves.
   for (const b of S_BENDS) for (let lap = Math.floor((travel - b.s) / LOOP); b.s + lap * LOOP < travel + LENGTH; lap++) {
@@ -535,8 +534,7 @@ export function draw(canvas: HTMLCanvasElement, f: Light, travel: number, t: num
     }
     for (; si >= 0 && signs[si].z >= z; si--) {
       const sign = signs[si]
-      if (sign.start) drawStart(ctx, v, sign.z, fogOf(sign.z), lit(sign.z))
-      else if (sign.sbend) drawSBend(ctx, v, sign.z, sign.s, !!sign.right, f, dusk, fogOf(sign.z))
+      if (sign.sbend) drawSBend(ctx, v, sign.z, sign.s, !!sign.right, f, dusk, fogOf(sign.z))
       else if (sign.warn) drawNarrows(ctx, v, sign.z, sign.s, f, dusk, fogOf(sign.z))
       else drawChevron(ctx, v, sign.z, sign.s, f, dusk, fogOf(sign.z), put)
     }
@@ -981,22 +979,18 @@ function drawCar(ctx: CanvasRenderingContext2D, w: number, h: number, light: num
   // Tyres: only their bottoms show under the bumper.
   ctx.fillStyle = col('#08090b')
   for (const sx of [-1, 1]) { ctx.beginPath(); ctx.roundRect(X(sx > 0 ? .31 : -.48), Y(.2), X(.17), h * .2, w * .015); ctx.fill() }
-  // An open car: the windscreen frame ahead, then the two of us, then the rear deck in front of us.
-  ctx.fillStyle = 'rgb(150 175 215 / .16)'
-  ctx.strokeStyle = col('#1c1e24'); ctx.lineWidth = Math.max(1.5, w * .012)
-  ctx.beginPath(); ctx.moveTo(X(-.31), Y(.62)); ctx.lineTo(X(-.25), Y(.8)); ctx.lineTo(X(.25), Y(.8)); ctx.lineTo(X(.31), Y(.62)); ctx.closePath(); ctx.fill(); ctx.stroke()
-  if (heads) for (const [x, shirt, hair, long] of [[-.12, '#2b3f86', '#24170f', false], [.12, '#e8e3d8', '#7a4a22', true]] as const) {
-    ctx.fillStyle = col(shirt); ctx.beginPath(); ctx.roundRect(X(x - .085), Y(.73), X(.17), h * .14, w * .04); ctx.fill()
-    ctx.fillStyle = col('#c98f68'); ctx.fillRect(X(x - .02), Y(.76), X(.04), h * .04)
-    ctx.fillStyle = col(hair)
-    if (long) { ctx.beginPath(); ctx.roundRect(X(x - .06), Y(.85), X(.12), h * .15, w * .05); ctx.fill() }
-    ctx.beginPath(); ctx.ellipse(X(x), Y(.8), w * .048, h * .062, 0, 0, Math.PI * 2); ctx.fill()
+  // Mirrors, out on stalks beyond the narrow cabin.
+  for (const sx of [-1, 1]) {
+    ctx.fillStyle = col(RED, .75)
+    ctx.beginPath(); ctx.moveTo(X(sx * .3), Y(.7)); ctx.lineTo(X(sx * .42), Y(.71)); ctx.lineTo(X(sx * .42), Y(.69)); ctx.lineTo(X(sx * .3), Y(.68)); ctx.fill()
+    ctx.beginPath(); ctx.ellipse(X(sx * .455), Y(.71), w * .045, h * .035, 0, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = col('#0b0c10'); ctx.beginPath(); ctx.ellipse(X(sx * .46), Y(.708), w * .03, h * .022, 0, 0, Math.PI * 2); ctx.fill()
   }
-  // The body: bell-shaped from behind, hips at full width, the deck flat across the top.
-  path([[.05, .07], [.44, .075], [.49, .16], [.5, .3], [.5, .42], [.47, .52], [.42, .585], [.33, .615], [.2, .627], [.04, .63]])
-  const body = ctx.createLinearGradient(0, Y(.64), 0, Y(.06))
-  body.addColorStop(0, col(RED, 1.15)); body.addColorStop(.2, col(RED, 1.25)); body.addColorStop(.35, col(RED, 1))
-  body.addColorStop(.6, col(RED, .85)); body.addColorStop(.85, col(RED, .78)); body.addColorStop(1, col(RED, .55))
+  // The body: bell-shaped from behind, hips at full width, the roof narrow and low.
+  path([[.05, .07], [.44, .075], [.49, .16], [.5, .3], [.5, .42], [.47, .52], [.36, .58], [.29, .64], [.26, .76], [.22, .88], [.14, .955], [.04, .975]])
+  const body = ctx.createLinearGradient(0, Y(.98), 0, Y(.06))
+  body.addColorStop(0, col(RED, .7)); body.addColorStop(.3, col(RED, .85)); body.addColorStop(.47, col(RED, 1.25))
+  body.addColorStop(.6, col(RED, 1)); body.addColorStop(.85, col(RED, .78)); body.addColorStop(1, col(RED, .55))
   ctx.fillStyle = body; ctx.fill()
   // The light catching each hip.
   ctx.save(); ctx.clip()
@@ -1006,23 +1000,26 @@ function drawCar(ctx: CanvasRenderingContext2D, w: number, h: number, light: num
     ctx.fillStyle = g; ctx.fillRect(X(sx * .4) - w * .2, Y(.5) - w * .2, w * .4, w * .4)
   }
   ctx.restore()
-  // The rim of the cockpit along the deck.
-  ctx.strokeStyle = col('#3a050a'); ctx.lineWidth = Math.max(1, h * .01)
-  ctx.beginPath(); ctx.moveTo(X(-.3), Y(.622)); ctx.quadraticCurveTo(X(0), Y(.635), X(.3), Y(.622)); ctx.stroke()
-  // Mirrors on the doors.
-  for (const sx of [-1, 1]) {
-    ctx.fillStyle = col(RED, .75)
-    ctx.beginPath(); ctx.moveTo(X(sx * .32), Y(.63)); ctx.lineTo(X(sx * .42), Y(.665)); ctx.lineTo(X(sx * .42), Y(.645)); ctx.lineTo(X(sx * .32), Y(.615)); ctx.fill()
-    ctx.beginPath(); ctx.ellipse(X(sx * .455), Y(.665), w * .045, h * .035, 0, 0, Math.PI * 2); ctx.fill()
-    ctx.fillStyle = col('#0b0c10'); ctx.beginPath(); ctx.ellipse(X(sx * .46), Y(.663), w * .03, h * .022, 0, 0, Math.PI * 2); ctx.fill()
+  // Rear window, wide and raked, with the two of us in it.
+  path([[.04, .665], [.235, .665], [.225, .77], [.2, .87], [.13, .92], [.04, .93]])
+  const glass = ctx.createLinearGradient(0, Y(.93), 0, Y(.66))
+  glass.addColorStop(0, col('#39445c')); glass.addColorStop(1, col('#0b0f19'))
+  ctx.fillStyle = glass; ctx.fill()
+  ctx.save(); ctx.clip()
+  for (const [x, tint] of heads ? [[-.1, '#1e1611'], [.1, '#6a4420']] as const : []) {
+    ctx.fillStyle = col('#15171c'); ctx.beginPath(); ctx.roundRect(X(x - .075), Y(.84), X(.15), h * .18, w * .03); ctx.fill()
+    ctx.fillStyle = col(tint); ctx.beginPath(); ctx.ellipse(X(x), Y(.8), w * .042, h * .06, 0, 0, Math.PI * 2); ctx.fill()
   }
-  // Engine grille on the deck: black, vertical louvres, the third brake light in the middle.
+  ctx.fillStyle = 'rgb(255 255 255 / .07)'
+  ctx.beginPath(); ctx.moveTo(X(-.2), Y(.665)); ctx.lineTo(X(-.08), Y(.93)); ctx.lineTo(X(.0), Y(.93)); ctx.lineTo(X(-.12), Y(.665)); ctx.fill()
+  ctx.restore()
+  // Engine grille under the window: black, vertical louvres, the third brake light in the middle.
   ctx.fillStyle = col('#0a0b0e')
-  ctx.beginPath(); ctx.roundRect(X(-.24), Y(.6), X(.48), h * .07, w * .008); ctx.fill()
+  ctx.beginPath(); ctx.roundRect(X(-.24), Y(.665), X(.48), h * .1, w * .008); ctx.fill()
   ctx.fillStyle = col('#4a4f59')
-  for (let i = 0; i < 22; i++) { const x = -.225 + i * .0214; if (Math.abs(x + .004) > .035) ctx.fillRect(X(x), Y(.592), Math.max(1, w * .005), h * .055) }
+  for (let i = 0; i < 22; i++) { const x = -.225 + i * .0214; if (Math.abs(x + .004) > .035) ctx.fillRect(X(x), Y(.655), Math.max(1, w * .005), h * .08) }
   ctx.fillStyle = brake ? '#ff2a35' : col('#8a0c16')
-  for (const sx of [-1, 1]) ctx.fillRect(X(sx > 0 ? .008 : -.022), Y(.596), X(.014), h * .06)
+  for (const sx of [-1, 1]) ctx.fillRect(X(sx > 0 ? .008 : -.022), Y(.66), X(.014), h * .085)
   // The light bar: a dark band right across the tail, thin in the middle, the lamps smoked at the ends,
   // and one red line of light along it.
   ctx.fillStyle = col('#16070a')
@@ -1072,8 +1069,6 @@ export type Hero = {
   marks?: number[]
   /** The free camera, for the closing shot; exhaust as the engine starts. */
   cine?: Cine | null; puff?: number
-  /** Where the start banner hangs over the road, if the opening scene put one there. */
-  start?: number
   /** Waiting for the first M: the arcade's INSERT COIN. */
   coin?: boolean
   /** How much of the moonlit bay shows, at the end. */
@@ -1507,32 +1502,6 @@ function drawSBend(ctx: CanvasRenderingContext2D, v: View, z: number, s: number,
 }
 
 /** Spanish warning sign P-17a, "road narrows": white triangle, red rim, at the foot of the cut. */
-/** The start banner: two poles at the road's edges and a white cloth between them with START in red. */
-function drawStart(ctx: CanvasRenderingContext2D, v: View, z: number, fog: number, light: number) {
-  const left = ROAD.leftEdge - .4, right = ROAD.rail + .3
-  const lt = project(v, left, z, 6.2), rt = project(v, right, z, 6.2), lb = project(v, left, z, 0), rb = project(v, right, z, 0)
-  const top = project(v, left, z, 5.6), low = project(v, left, z, 4.1)
-  const alpha = fog * Math.min(1, Math.max(0, (z - 2.5) / 3))
-  if (alpha <= .01) return
-  ctx.save()
-  ctx.globalAlpha = alpha
-  const pole = Math.max(2, lt.k * .14)
-  ctx.fillStyle = shade('#c9ccd2', light)
-  ctx.fillRect(lt.x - pole / 2, lt.y, pole, lb.y - lt.y)
-  ctx.fillRect(rt.x - pole / 2, rt.y, pole, rb.y - rt.y)
-  const x0 = lt.x + pole / 2, x1 = rt.x - pole / 2, y0 = top.y, y1 = low.y, sag = (y1 - y0) * .12
-  ctx.fillStyle = shade('#f4f1ea', light)
-  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, y0 + sag, x1, y0); ctx.lineTo(x1, y1); ctx.quadraticCurveTo((x0 + x1) / 2, y1 + sag, x0, y1); ctx.closePath(); ctx.fill()
-  ctx.strokeStyle = shade('#9aa0aa', light); ctx.lineWidth = Math.max(1, (y1 - y0) * .03); ctx.stroke()
-  const size = (y1 - y0) * .78
-  ctx.font = `italic 900 ${size}px system-ui, 'Segoe UI', Arial, sans-serif`
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.lineJoin = 'round'; ctx.lineWidth = size * .09
-  ctx.strokeStyle = shade('#5a0610', light); ctx.strokeText('START', (x0 + x1) / 2, (y0 + y1) / 2 + sag * .9)
-  ctx.fillStyle = shade('#e0182a', light); ctx.fillText('START', (x0 + x1) / 2, (y0 + y1) / 2 + sag * .9)
-  ctx.restore()
-}
-
 function drawNarrows(ctx: CanvasRenderingContext2D, v: View, z: number, s: number, f: Light, _dusk: number, fog: number) {
   const u = leftEdge(s) - .45
   const top = project(v, u, z, 2.3)
@@ -1599,8 +1568,6 @@ function drawChevron(ctx: CanvasRenderingContext2D, v: View, z: number, s: numbe
 /** Live field: requestAnimationFrame loop with eased form and light changes. */
 // The opening, in seconds after the coin: the engine catches, settles, and we pull away.
 const INTRO = { end: 1.4 }
-/** How far ahead of the camera the start banner hangs: just in front of the car on the line. */
-const START_AHEAD = 11
 const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c < .5 ? 4 * c ** 3 : 1 - (-2 * c + 2) ** 3 / 2 }
 /** How far we move across into the lay-by at the end, and how long the swing round takes. */
 const PARK_U = 4.8
@@ -1642,8 +1609,6 @@ export class RoadField {
   private warn = 0
   // The opening and the closing, the lay-bys on the road, where the car and the camera are across it.
   private intro: number | null = null
-  /** Where the start banner hangs, once the opening scene has set the car on the line. */
-  private startS: number | undefined
   private outro: { phase: 'drive' | 'swing'; s: number; at: number } | null = null
   private lays: LayBy[] = []
   private marks: number[] = []
@@ -1768,7 +1733,6 @@ export class RoadField {
     this.kmh = 0; this.gear = 0; this.rpm = 0
     this.lorry = null; this.crashAt = -1; this.outro = null; this.warn = 0
     this.lays = []; this.heroU = .35; this.heroYaw = 0; this.camU = 0; this.camYaw = 0
-    this.startS = this.travel + START_AHEAD
   }
 
   private base(crash: number, spawn: number): Hero {
@@ -1776,7 +1740,7 @@ export class RoadField {
       crash, spawn, lorry: this.lorry, braking: this.braking || this.kmh < 1,
       hud: this.reduced ? null : { kmh: this.kmh, rpm: this.rpm, gear: this.gear, warn: this.warn },
       u: this.heroU, yaw: this.heroYaw, cam: { u: this.camU, yaw: this.camYaw }, lays: this.lays, marks: this.marks,
-      paused: this.paused, coin: this.waiting && !this.held, start: this.startS,
+      paused: this.paused, coin: this.waiting && !this.held,
     }
   }
 
