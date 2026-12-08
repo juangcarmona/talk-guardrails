@@ -66,11 +66,12 @@
 [click] Read the real failure for “orders”. Commitlint reports an empty type and subject, and exit code 1 prevents creation of the local commit. CI uses the same configuration to check messages from the PR base to its head with --from and --to, with that history available. Branch protection can require the check for merge.
 
 ## required-check
-⏱ 5:00 · The guide said to use tokens. Show the raw color alongside the version using tokens.surface. The skill gives the agent context and a command.
-[click] Read the failure’s file and line. Fix the color, rerun the same command and check exit 0. Token lesson: an executable document rule can point at exactly what needs fixing.
-[click] Move to OpenSpec. The delta adds a validation requirement without a scenario. Show the fix with WHEN and THEN.
-[click] Show the failed check, the scenario diagnostic and the green check after correction. OpenSpec lesson: it validates the change document. Tests validate the behavior.
-[click] The design script began as a document. The analyzers began as .editorconfig conventions. CI runs both commands and branch protection requires the result. Lesson: choose where a rule expressed in prose becomes mandatory.
+⏱ 2:30 · The guide said to use tokens. Point to the hex value in OrderBadge.ts and its replacement, tokens.surface. The CI command scans the ui directory.
+[click] Read the file and line in the script’s output. Exit code 1 fails Guardrails. The correction returns 0. To prevent a merge, configure Guardrails as a required check.
+
+## openspec-check
+⏱ 2:30 · This rule lives in the specification. The delta adds a requirement and the example on the right provides its WHEN and THEN scenario.
+[click] Read the diagnostic for this change. The workflow runs openspec validate --changes --no-interactive and fails on the incomplete requirement. The check covers the document. Service tests verify that it actually rejects empty orders.
 
 ## hook
 ⏱ 3:00 · The agent proposes a tool call. PreToolUse lets the host intercept it. We want the test runner’s exit status to reach the workflow.
@@ -78,7 +79,13 @@
 [click] The filter covers that pattern. For verification, have a trusted runner execute the tests directly. Lesson: protect the verdict as well as the code.
 
 ## evidence
-⏱ 2:00 · Three questions. Scope what the agent can do using its sandbox and permissions. Verify the exact commit from a trusted runner and protect the workflow and tests. Verify which artifact reaches production and when rollout can proceed or be reversed. Lesson: the run can end and the work still needs acceptance. The catalog covers scope, release controls and exceptions.
+⏱ 1:00 · Scope what the agent can do with its sandbox and permissions. Verify the exact commit from a trusted runner. Decide which artifact reaches production and how to roll back.
+
+## greenfield
+⏱ 1:00 · Start with a reproducible build and one command both the team and CI can run. In .NET, use global.json, .editorconfig and Directory.Build.props. Pick a critical flow and a boundary you can test now. Require review and checks on the main branch. Put the commands in AGENTS.md and keep delivery credentials separate.
+
+## brownfield
+⏱ 1:00 · Ask which failure keeps recurring in today’s changes. Capture a failing example and run the check at the verification step the team already uses. If there are many existing findings, start with warnings, one module or new violations. Make the check mandatory once it is reliable and occasionally confirm the fixture still fails.
 
 ## contact
-⏱ 2:00 · Let the car reach the overlook. Ask where people would put the next barrier. Pick a recurring failure, how to detect it and where it should block. Point to the catalog and its runnable examples. At 40:00, leave the question and QR up for five minutes of Q&A.
+⏱ 1:00 · Let the car reach the overlook. Ask where people would put the next barrier. Ask for a concrete failure, how to detect it and where to block it. Leave the question and QR up for five minutes of Q&A.

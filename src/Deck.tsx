@@ -33,13 +33,18 @@ export function usePosition({ broadcast, transitions }: { broadcast: boolean; tr
     if (same(target, ref.current)) return
     const source = ref.current
     const sceneChanges = target.index !== source.index
+    const rearrangesGuardrailCards = !sceneChanges && scenes[source.index].id === 'two-kinds'
+      && (source.step < 2) !== (target.step < 2)
     const followsOpening = scenes[source.index].id === 'title' && scenes[target.index].id === 'three-roads' && target.step === 0
     ref.current = target
     history.replaceState(null, '', toHash(target))
     const apply = () => flushSync(() => setPosition(target))
-    if (transitions && sceneChanges && !followsOpening && document.startViewTransition && !reducedMotion()) {
+    if (transitions && (sceneChanges || rearrangesGuardrailCards) && !followsOpening && document.startViewTransition && !reducedMotion()) {
       // A fast clicker can start a transition before the last one ends; the skipped one is expected.
-      const transition = document.startViewTransition(apply)
+      const options = rearrangesGuardrailCards && CSS.supports('selector(:active-view-transition-type(guardrail-cards))')
+        ? { update: apply, types: ['guardrail-cards'] }
+        : apply
+      const transition = document.startViewTransition(options)
       transition.ready.catch(() => {})
       transition.finished.catch(() => {})
     } else apply()

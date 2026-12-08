@@ -84,23 +84,27 @@ code, pre, kbd { font-family: var(--mono); }
 .roundtable-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; }
 .guardrail-definitions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 90px; }
 .guardrail-type { padding: 38px; background: rgb(13 15 18 / 95%); border-left: 10px solid var(--c); }
-.guardrail-type.soft, .guardrail-comparison .soft { --c: var(--soft-strong); }
-.guardrail-type.hard, .guardrail-comparison .hard { --c: #ff8190; }
+.guardrail-type.soft, .guardrail-comparison .soft { --c: var(--soft-strong); view-transition-name: guardrail-soft; }
+.guardrail-type.hard, .guardrail-comparison .hard { --c: #ff8190; view-transition-name: guardrail-hard; }
 .scene .guardrail-type h2 { font-size: 68px; color: var(--c); text-wrap: initial; }
 .guardrail-type p { margin: 24px 0 0; font-size: 46px; line-height: 1.2; }
 .guardrail-comparison { width: 100%; table-layout: fixed; border-spacing: 18px 14px; margin: -14px -18px; }
 .guardrail-comparison th, .guardrail-comparison td { padding: 24px 28px; text-align: left; vertical-align: middle; background: rgb(13 15 18 / 96%); }
 .guardrail-comparison th:first-child { width: 23%; }
-.guardrail-comparison thead th:first-child { color: var(--muted); font-size: 30px; }
+.guardrail-comparison thead th:first-child { color: var(--muted); font-size: 30px; view-transition-name: guardrail-evaluation; }
 .guardrail-comparison thead .soft, .guardrail-comparison thead .hard { border-top: 8px solid var(--c); vertical-align: top; }
 .scene .guardrail-comparison h2 { font-size: 50px; color: var(--c); text-wrap: initial; }
 .guardrail-comparison thead p { margin: 18px 0 0; font-size: 34px; line-height: 1.2; font-weight: 500; }
 .guardrail-comparison tbody th { font-size: 36px; line-height: 1.15; }
+.guardrail-comparison tbody tr:first-child { view-transition-name: guardrail-model; }
 .guardrail-comparison tbody th small { display: block; margin-top: 10px; color: var(--muted); font-size: 26px; font-weight: 500; }
 .guardrail-comparison td { font-size: 40px; line-height: 1.2; font-weight: 550; }
 .guardrail-comparison td:nth-child(2) { border-left: 5px solid var(--soft); }
 .guardrail-comparison td:nth-child(3) { border-left: 5px solid var(--hard); }
 .practice-question { width: fit-content; margin: 0; padding: 12px 24px; font-size: 48px; font-weight: 700; background: rgb(13 15 18 / 95%); }
+.closing-checklist { display: grid; gap: 14px; margin: 0; padding: 20px 34px 20px 74px; background: rgb(13 15 18 / 95%); }
+.closing-checklist li { padding: 10px 0; font-size: 39px; line-height: 1.24; }
+.closing-checklist li::marker { color: var(--amber); }
 .roundtable-flow { display: flex; padding: 0; margin: 0; gap: 35px; list-style-type: none; }
 .roundtable-flow li {
   position: relative; flex: 1; background: rgb(13 15 18 / 95%); border: 1px solid var(--line);
@@ -278,6 +282,21 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 ::view-transition-old(field) { display: none; }
 ::view-transition-new(field) { animation: none; }
+::view-transition-group(guardrail-soft), ::view-transition-group(guardrail-hard) {
+  animation-duration: .45s;
+  animation-timing-function: var(--ease);
+}
+:root:active-view-transition-type(guardrail-cards)::view-transition-old(guardrail-soft),
+:root:active-view-transition-type(guardrail-cards)::view-transition-old(guardrail-hard) { display: none; }
+:root:active-view-transition-type(guardrail-cards)::view-transition-new(guardrail-soft),
+:root:active-view-transition-type(guardrail-cards)::view-transition-new(guardrail-hard) { animation: none; }
+::view-transition-new(guardrail-evaluation), ::view-transition-new(guardrail-model) {
+  animation: guardrail-row-in .2s ease-out .3s both;
+}
+@keyframes guardrail-row-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }

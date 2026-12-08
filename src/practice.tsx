@@ -18,7 +18,6 @@ import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/Control
 import target from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import projectReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
-import workflow from '../research/snippets/workflow/.github/workflows/guardrails.yml?raw'
 import tokenRule from '../research/snippets/workflow/guide/design-tokens.md?raw'
 import rawColor from '../research/snippets/workflow/fixtures/OrderBadge.ts.txt?raw'
 import namedColor from '../research/snippets/workflow/ui/OrderBadge.ts?raw'
@@ -65,8 +64,8 @@ function StageNote({ label, children }: { label: string; children: ReactNode }) 
   return <p className="practice-note"><b>{label}</b> {children}</p>
 }
 
-function EvidencePair({ ids, t }: { ids: [string, string]; t: T }) {
-  return <div className="roundtable-pair"><Output id={ids[0]} t={t} /><Output id={ids[1]} t={t} /></div>
+function ClosingChecklist({ items }: { items: string[] }) {
+  return <ul className="closing-checklist">{items.map(item => <li key={item}>{item}</li>)}</ul>
 }
 
 export const practiceScenes: Scene[] = [
@@ -180,40 +179,31 @@ export const practiceScenes: Scene[] = [
       )}</StageNote>
     </At>
   </>, { form: 'steelAlone', end: 3 }),
-  practice('required-check', 4, ['From a document to a required check', 'Del documento al check obligatorio'], 4, t => <>
-    <At at={0} until={2} className="practice-stack">
-      <StageNote label={rule(t)}>{t(lines(tokenRule)[0], 'Usa tokens de diseño. Los colores literales se definen en los ficheros de tokens.')}</StageNote>
-      <div className="roundtable-pair">
-        <Snippet file="OrderBadge.ts" lang="javascript" source={lines(rawColor)} />
-        <Snippet file={t('OrderBadge.ts · correction', 'OrderBadge.ts · corrección')} lang="javascript" source={lines(namedColor)} />
-      </div>
+  practice('required-check', 4, ['Design tokens in CI', 'Tokens de diseño en CI'], 1, t => <>
+    <StageNote label={rule(t)}>{t(lines(tokenRule)[0], 'Usa tokens de diseño en los componentes. Define los colores literales en los archivos de tokens.')}</StageNote>
+    <div className="roundtable-pair">
+      <Snippet file={t('OrderBadge.ts · rejected', 'OrderBadge.ts · rechazado')} lang="javascript" source={lines(rawColor)} />
+      <Snippet file={t('OrderBadge.ts · correction', 'OrderBadge.ts · corrección')} lang="javascript" source={matching(namedColor, /orderBadge/)} />
+    </div>
+    <At at={1} className="practice-stack">
+      <Output id="tokens-rejected" t={t} />
+      <StageNote label="CI">{t(
+        'The Guardrails job fails when the script finds a literal hex color in a UI component.',
+        'El job Guardrails falla si el script encuentra un color hexadecimal literal en un componente de la interfaz.',
+      )}</StageNote>
     </At>
-    <At at={1} until={2} className="practice-stack">
-      <EvidencePair ids={['tokens-rejected', 'tokens-accepted']} t={t} />
-      <StageNote label={reader(t)}>{t('The output names the file, line and token rule. The skill and CI run the same script.', 'La salida indica fichero, línea y regla. El skill y CI ejecutan el mismo script.')}</StageNote>
-    </At>
-    <At at={2} until={4} className="practice-stack">
-      <StageNote label={rule(t)}>{t('Every new requirement in this delta must have a scenario.', 'Cada requisito nuevo del cambio debe tener un escenario.')}</StageNote>
-      <div className="roundtable-pair">
-        <Snippet file="spec.md" lang="markdown" source={lines(invalidSpec)} />
-        <Snippet file={t('spec.md · correction', 'spec.md · corrección')} lang="markdown" source={excerpt(validSpec, '#### Scenario')} />
-      </div>
-    </At>
-    <At at={3} until={4} className="practice-stack">
-      <EvidencePair ids={['spec-rejected', 'spec-accepted']} t={t} />
-      <Output id="spec-details" t={t} label="openspec validate submit-order --type change" />
-      <StageNote label={reader(t)}>{t('OpenSpec points to the missing scenario. Tests still verify the application’s behavior.', 'OpenSpec señala el escenario que falta. Los tests comprueban el comportamiento del programa.')}</StageNote>
-    </At>
-    <At at={4} className="practice-stack">
-      <Snippet file=".github/workflows/guardrails.yml" lang="yaml"
-        source={matching(workflow, /run: node scripts\/check-tokens|run: npx --no-install openspec/).map(line => line.trim())} />
-      <div className="roundtable-pair">
-        <Output id="tokens-rejected" t={t} label="node scripts/check-tokens.mjs ui" />
-        <Output id="spec-rejected" t={t} label="openspec validate --changes --no-interactive" />
-      </div>
-      <StageNote label={t('Before the check', 'Antes del check')}>{t(
-        'The token script began as a document. The analyzers began as .editorconfig conventions. Require the Guardrails job for merge.',
-        'El script de tokens fue primero un documento. Los analizadores fueron primero convenciones del .editorconfig. Exige el check Guardrails para integrar.',
+  </>),
+  practice('openspec-check', 4, ['OpenSpec validates the change', 'OpenSpec valida la especificación del cambio'], 1, t => <>
+    <StageNote label={rule(t)}>{t('Each new requirement needs at least one scenario.', 'Cada requisito nuevo necesita al menos un escenario.')}</StageNote>
+    <div className="roundtable-pair">
+      <Snippet file={t('spec.md · rejected', 'spec.md · rechazado')} lang="markdown" source={lines(invalidSpec)} />
+      <Snippet file={t('spec.md · add the scenario', 'spec.md · añadir el escenario')} lang="markdown" source={excerpt(validSpec, '#### Scenario')} />
+    </div>
+    <At at={1} className="practice-stack">
+      <Output id="spec-details" t={t} />
+      <StageNote label="CI">{t(
+        'The Guardrails job fails when a change adds a requirement without its scenario.',
+        'El job Guardrails falla si el cambio añade un requisito sin su escenario.',
       )}</StageNote>
     </At>
   </>),
@@ -234,4 +224,24 @@ export const practiceScenes: Scene[] = [
     </dl>
     <p className="roundtable-note"><a href={catalogHref(t)}>{t('Examples and limits in the catalog', 'Ejemplos y límites en el catálogo')}</a></p>
   </>),
+  practice('greenfield', 6, ['Greenfield: day one', 'Greenfield desde el primer día'], 0, t =>
+    <ClosingChecklist items={[
+      t('Pin the SDK and dependencies. Keep a reproducible build.', 'Fija el SDK y las dependencias. Deja una build reproducible.'),
+      t('Share nullable, style and analyzer rules. Treat actionable warnings as errors.', 'Comparte las reglas de nulos, estilo y análisis. Eleva a error los avisos que el equipo pueda corregir.'),
+      t('Test a critical flow and one architecture boundary.', 'Prueba un flujo crítico y un límite de arquitectura.'),
+      t('Run build and tests in CI. Require the check and review before merge.', 'Ejecuta build y tests en CI. Exige el check y revisión antes de integrar.'),
+      t('Write a short AGENTS.md with boundaries and the check command.', 'Escribe un AGENTS.md breve con los límites y el comando de verificación.'),
+      t('Limit the agent’s permissions and keep deployment credentials separate.', 'Limita los permisos del agente y separa las credenciales de despliegue.'),
+    ]} />,
+  ),
+  practice('brownfield', 6, ['Getting started in brownfield', 'Por dónde empezar en brownfield'], 0, t =>
+    <ClosingChecklist items={[
+      t('List the checks you already run and the failures that recur.', 'Identifica los controles que ya ejecutáis y los fallos que se repiten.'),
+      t('Pick one recurring failure and keep a small example that reproduces it.', 'Elige un fallo recurrente y guarda un ejemplo pequeño que lo reproduzca.'),
+      t('Turn it into one test or a check with a reproducible command.', 'Conviértelo en un test o en un check con un comando reproducible.'),
+      t('Run the check where the team already verifies work. You can start locally.', 'Ejecuta el check donde ya revisáis los cambios. Puedes empezar en local.'),
+      t('Record existing findings. Start with one module or new violations.', 'Registra la deuda existente. Empieza por un módulo o por las infracciones nuevas.'),
+      t('Require the check once it is reliable. Give exceptions an owner and an expiry.', 'Haz obligatorio el check cuando sea fiable. Pon responsable y caducidad a las excepciones.'),
+    ]} />,
+  ),
 ]

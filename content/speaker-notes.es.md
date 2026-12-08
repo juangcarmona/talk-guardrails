@@ -66,11 +66,12 @@
 [click] Lee el fallo real de «orders». Commitlint marca tipo y asunto vacíos y el código 1 impide crear el commit local. CI usa la misma configuración para comprobar los mensajes entre la base y el head de la PR mediante --from y --to, con el historial necesario disponible. La protección de rama puede exigir ese check para integrar.
 
 ## required-check
-⏱ 5:00 · La guía pedía usar tokens. Muestra el color directo junto a la versión que usa tokens.surface. El skill da al agente contexto y el comando que debe ejecutar.
-[click] Lee el archivo y la línea del fallo. Corrige el color, vuelve a ejecutar el mismo comando y comprueba el exit 0. Lección del script: una regla del documento puede señalar exactamente dónde corregir.
-[click] Pasa a OpenSpec. El delta añade un requisito de validación y le falta un escenario. Enseña la corrección con WHEN y THEN.
-[click] Muestra el check que falla, el detalle del escenario y el check verde después de corregir. Lección de OpenSpec: valida el documento de cambio; el comportamiento se prueba aparte.
-[click] El script de diseño fue un documento y los analizadores fueron convenciones de .editorconfig. CI ejecuta los comandos y la protección de rama exige el resultado. Lección: decide dónde se vuelve obligatorio lo que antes se pedía por escrito.
+⏱ 2:30 · La guía pedía usar tokens. Señala el hexadecimal en OrderBadge.ts y su reemplazo, tokens.surface. El comando de CI inspecciona el directorio ui.
+[click] Lee el archivo y la línea que devuelve el script. Ese código 1 hace fallar Guardrails. La corrección devuelve 0. Para impedir el merge, configura Guardrails como check obligatorio.
+
+## openspec-check
+⏱ 2:30 · Ahora la regla está en la especificación. El delta añade un requisito y el ejemplo de la derecha aporta el escenario con WHEN y THEN.
+[click] Lee el diagnóstico del cambio concreto. El workflow ejecuta openspec validate --changes --no-interactive y falla con ese requisito incompleto. El check cubre el documento. Los tests del servicio comprueban que realmente rechace pedidos vacíos.
 
 ## hook
 ⏱ 3:00 · El agente propone ejecutar un comando. PreToolUse permite al host interceptarlo. Queremos que el resultado de los tests conserve el código de salida del test runner.
@@ -78,7 +79,13 @@
 [click] El filtro se limita a ese patrón. Para verificar de verdad, el runner de confianza ejecuta los tests directamente. Lección: protege el veredicto además del código.
 
 ## evidence
-⏱ 2:00 · Tres preguntas. Acota con sandbox y permisos lo que el agente puede hacer. Verifica el commit exacto con un runner de confianza y protege tests y workflow. Verifica qué artefacto llega a producción y cuándo se puede seguir o revertir. Lección: que el agente termine y que aceptemos su trabajo son decisiones distintas. El catálogo desarrolla el alcance, los controles de entrega y las excepciones.
+⏱ 1:00 · Acota con sandbox y permisos lo que el agente puede hacer. Verifica el commit exacto con un runner de confianza. Decide qué artefacto llega a producción y cómo revertir.
+
+## greenfield
+⏱ 1:00 · Empieza con una build reproducible y un único comando que el equipo y CI puedan ejecutar. En .NET, usa global.json, .editorconfig y Directory.Build.props. Elige un flujo crítico y un límite que ya puedas comprobar. Exige la revisión y los checks en la rama principal. Deja los comandos en AGENTS.md y mantén separadas las credenciales de entrega.
+
+## brownfield
+⏱ 1:00 · Pregunta qué fallo se repite en los cambios de hoy. Captura un ejemplo que falle y ejecuta el check en el paso de verificación que el equipo ya usa. Si hay mucha deuda, empieza con avisos, un módulo o las infracciones nuevas. Pasa a bloqueo cuando el check sea fiable y comprueba de vez en cuando que el ejemplo sigue fallando.
 
 ## contact
-⏱ 2:00 · Deja que el coche llegue al mirador. Pregunta dónde pondrían el próximo guardarraíl. Pide elegir un fallo que se repita, cómo detectarlo y en qué punto bloquear. Abre el catálogo para ver la lista y los ejemplos reproducibles. Al llegar a 40:00, deja el QR y la pregunta en pantalla durante los cinco minutos de preguntas.
+⏱ 1:00 · Deja que el coche llegue al mirador. Pregunta dónde pondrían el próximo guardarraíl. Pide un fallo concreto, cómo detectarlo y en qué punto bloquear. Deja el QR y la pregunta en pantalla durante los cinco minutos de preguntas.

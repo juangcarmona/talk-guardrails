@@ -125,8 +125,7 @@
   "spec-details": {
     "command": "npx --no-install openspec validate submit-order --type change --no-interactive",
     "lines": [
-      "✗ [ERROR] orders/spec.md: ADDED \"Order validation\" must include at least one scenario",
-      "- Ensure change has deltas in specs/: use headers ## ADDED/MODIFIED/REMOVED/RENAMED Requirements"
+      "✗ [ERROR] orders/spec.md: ADDED \"Order validation\" must include at least one scenario"
     ],
     "exitCode": 1
   },

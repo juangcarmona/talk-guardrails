@@ -139,7 +139,7 @@ def workflow(folder):
     def rejected_spec():
         run("spec-rejected", spec_args, folder, 1, r"✗|Totals")
         run("spec-details", ["npx", "--no-install", "openspec", "validate", "submit-order", "--type", "change", "--no-interactive"],
-            folder, 1, r"scenario|Requirement")
+            folder, 1, r"\[ERROR\]")
     replace_temporarily(delta, (folder / "fixtures/invalid-spec.md").read_text(encoding="utf-8"), rejected_spec)
     run("spec-accepted", spec_args, folder, pick=r"valid|pass|✓")
 
