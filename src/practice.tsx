@@ -13,6 +13,10 @@ import packages from '../research/snippets/dotnet/Directory.Packages.props?raw'
 import controller from '../research/snippets/dotnet/fixtures/OrdersController.cs.txt?raw'
 import program from '../research/snippets/dotnet/src/Orders.Api/Program.cs?raw'
 import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
+import localVersion from '../research/snippets/dotnet/fixtures/local-package-version.xml?raw'
+import testProject from '../research/snippets/dotnet/tests/Orders.ArchTests/Orders.ArchTests.csproj?raw'
+import forbiddenReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
+import targets from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
@@ -92,11 +96,24 @@ export const practiceScenes: Scene[] = [
     <At at={3}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
     <At at={4}><Snippet file={t('Agent edit · OrderStyle.cs', 'Cambio del agente · OrderStyle.cs')} lang="csharp" source={['namespace Orders.Api;']} /></At>
   </>),
+  practice('central-version', 3, ['One version of xUnit', 'Una sola versión de xUnit'], 2, t => <>
+    <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /PackageVersion Include="xunit"/).map(line => line.trim())} />
+    <Snippet file="Orders.ArchTests.csproj" lang="xml" source={lines(localVersion)} />
+    <At at={1}><Output id="central-version" t={t} label="dotnet build · restore" /></At>
+    <At at={2}><Snippet file={t('Agent edit · Orders.ArchTests.csproj', 'Cambio del agente · Orders.ArchTests.csproj')} lang="xml"
+      source={matching(testProject, /PackageReference Include="xunit"/).map(line => line.trim())} /></At>
+  </>),
+  practice('module-reference', 3, ['Orders can only reference Orders projects', 'Orders solo puede referenciar proyectos Orders.*'], 2, t => <>
+    <Snippet file="Directory.Build.targets" lang="xml" source={matching(targets, /<Error Condition|Text="Module/).map(line => line.trim())} />
+    <Snippet file="Orders.Api.csproj" lang="xml" source={lines(forbiddenReference)} />
+    <At at={1}><Output id="msbuild" t={t} label="dotnet build" /></At>
+    <At at={2}><p className="demo-cue agent-cue"><strong>{t('Agent', 'Agente')}</strong>{t('I’ll remove the reference to Billing.Infrastructure and rebuild.', 'Quitaré la referencia a Billing.Infrastructure y repetiré la build.')}</p></At>
+  </>),
   practice('sonar-in-build', 3, ['Sonar in the build', 'Sonar en la build'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />
-    <At at={0} until={2}><Snippet file="Program.cs" lang="csharp" source={['app.Run();']} /></At>
-    <At at={1} until={2}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
-    <At at={2}><Snippet file="Program.cs" lang="csharp" source={matching(program, /await app.RunAsync/)} /></At>
+    <Snippet file="Program.cs" lang="csharp" source={['app.Run();']} />
+    <At at={1}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
+    <At at={2}><Snippet file={t('Agent edit · Program.cs', 'Cambio del agente · Program.cs')} lang="csharp" source={matching(program, /await app.RunAsync/)} /></At>
   </>),
   practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 2, t => <>
     <At at={0} until={2}><Snippet file="SubmitOrderHandler.cs · Lighthouse" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>

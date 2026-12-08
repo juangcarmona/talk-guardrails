@@ -15,9 +15,11 @@
 | 11:00–14:00 | `as-test` | NetArchTest y el controlador |
 | 14:00–17:00 | `dotnet-kit` | Directory.Build.props y CS8602 |
 | 17:00–18:30 | `editorconfig` | Elegir una regla de estilo |
-| 18:30–20:00 | `sonar-in-build` | Sonar en la build |
-| 20:00–22:00 | `in-build` | Lighthouse y LH1001 |
-| 22:00–24:00 | `lighthouse-rehearsal` | Probar que el analizador rechaza |
+| 18:30–19:30 | `central-version` | xUnit y la versión central de NuGet |
+| 19:30–20:30 | `module-reference` | El target de MSBuild que rechaza una referencia |
+| 20:30–21:30 | `sonar-in-build` | Sonar en la build |
+| 21:30–22:45 | `in-build` | Lighthouse y LH1001 |
+| 22:45–24:00 | `lighthouse-rehearsal` | Probar que el analizador rechaza |
 | 24:00–27:00 | `commit-ci` | Pre-commit y commit-msg |
 | 27:00–30:00 | `required-check` | La guía de diseño en CI |
 | 30:00–32:30 | `hook` | La llamada antes de ejecutarse |

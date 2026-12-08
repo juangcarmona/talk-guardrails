@@ -47,24 +47,34 @@
 [click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. If a warning can stop the build, what do we want to count as a warning in this project?
 
 ## editorconfig
-⏱ 1:30 · We’ve made a decision about a possible null. Would you also stop the build over a pair of braces around a namespace?
-[click] You’ll see four files in this repo. Directory.Build.props shares compiler settings, as we just saw. In .editorconfig we choose conventions and their severity. Directory.Packages.props centralizes package versions and, in this demo, brings the Sonar analyzer into the projects. Directory.Build.targets lets us add a build step, such as checking references between modules.
-[click] Look at the two lines in .editorconfig. The first says we use file-scoped namespaces. The second sets IDE0161 to error. We enabled EnforceCodeStyleInBuild in the props file so the build checks this convention. Now here’s a file with braces. What happens?
-[click] The build fails. IDE0161 points to the first line of OrderStyle.cs and asks us to convert the namespace.
-[click] The agent can remove the namespace braces, end the declaration with a semicolon and rebuild. What if the rule we want comes in a package? Let’s look at Sonar.
+⏱ 1:30 · We’ve made a decision about a possible null. Would you also stop the build over braces around a namespace?
+[click] We saw what Directory.Build.props does with warnings. Now let’s pick a C# convention, decide where package versions belong and check a project reference.
+[click] In .editorconfig we choose file-scoped namespaces and set IDE0161 to warning. Our shared props enable EnforceCodeStyleInBuild and TreatWarningsAsErrors. What happens to these braces?
+[click] The build returns error IDE0161 on line one of OrderStyle.cs. That’s the warning we just chose, promoted by the build policy we saw a moment ago.
+[click] The agent can remove the namespace braces, end the declaration with a semicolon and rebuild. Now look at a convention in the test project.
+
+## central-version
+⏱ 1:00 · We picked one version of xUnit in Directory.Packages.props and enabled ManagePackageVersionsCentrally. The agent added the exact same version to the test project. Will it build?
+[click] NuGet stops the build during restore with NU1008. The versions match. The problem is that the project now declares the version locally as well.
+[click] The agent removes Version from the local reference. The project still uses xUnit and gets the version from the central file. Running the same dotnet build again succeeds.
+
+## module-reference
+⏱ 1:00 · Look at what Orders.Api references. This target collects project references outside the Orders.* project family. The agent added Billing.Infrastructure. Does the code have to use a single Billing type for the build to fail?
+[click] The reference alone is enough. MSBuild runs the target before resolving project references. Its Error task names both Orders and Billing.Infrastructure.
+[click] In this demo the reference is unused. The agent can remove it from Orders.Api.csproj and rebuild. If it needed billing data, it would have to find out how the team allows that access. What if your team already uses a static analyzer?
 
 ## sonar-in-build
-⏱ 1:30 · The shared SonarAnalyzer.CSharp reference runs the analyzer through Roslyn in local and CI builds. Look at app.Run().
-[click] S6966 asks us to await the asynchronous alternative. Here it fails the build.
-[click] The agent can use await app.RunAsync() and rebuild. That was a published rule. What happens when our team has its own convention?
+⏱ 1:00 · This is where you can tell your Sonar story. Teams using another analyzer will recognize the situation. The global reference loads SonarAnalyzer.CSharp into Roslyn at build time. Look at app.Run().
+[click] S6966 points to the call and asks for the async alternative. With our configuration the build fails.
+[click] The agent can use await app.RunAsync() and rebuild. What happens when our team has its own convention?
 
 ## in-build
-⏱ 2:00 · In Lighthouse, command handlers must be internal sealed. Show the public declaration and let someone spot what’s missing.
+⏱ 1:15 · In Lighthouse, command handlers must be internal sealed. Show the public declaration and let someone spot what’s missing.
 [click] LH1001 names the handler and asks for both modifiers. The team convention now has an executable implementation.
 [click] Change the declaration and show the corrected build. The message gives the agent a precise edit and a command to rerun.
 
 ## lighthouse-rehearsal
-⏱ 2:00 · Suppose the next package change stops loading our analyzer. If all the good code still compiles, how would we notice? Keep a deliberately invalid module.
+⏱ 1:15 · Suppose the next package change stops loading our analyzer. If all the good code still compiles, how would we notice? Keep a deliberately invalid module.
 [click] The module has two known faults. Building it must fail with LH1001 and LH1002. An unrelated error alone cannot satisfy the rehearsal.
 [click] verify:dotnet is green because it observed the expected rejection. If the invalid build passes or a diagnostic is missing, verification fails. Check analyzer registration before editing the fixture.
 

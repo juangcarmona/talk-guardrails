@@ -48,23 +48,33 @@
 
 ## editorconfig
 ⏱ 1:30 · Con el posible null ya hemos tomado una decisión. ¿Pararíais también la build por unas llaves en un namespace?
-[click] Cuatro ficheros que veréis en el repo. En Directory.Build.props compartimos opciones del compilador, como acabamos de hacer. En .editorconfig elegimos convenciones y su severidad. En Directory.Packages.props centralizamos versiones y, en esta demo, incorporamos el analizador de Sonar a los proyectos. En Directory.Build.targets podemos añadir un paso propio, por ejemplo comprobar las referencias entre módulos.
-[click] Mirad las dos líneas de .editorconfig. La primera dice que usamos namespaces de archivo. La segunda pone IDE0161 a error. Hemos activado EnforceCodeStyleInBuild en los props para comprobar este estilo al compilar. Y aquí llega un fichero con llaves. ¿Qué pasa?
-[click] La build falla. IDE0161 señala la primera línea de OrderStyle.cs y pide convertir el namespace.
-[click] El agente puede quitar las llaves del namespace, terminar la declaración con punto y coma y volver a compilar. ¿Y si la regla que nos interesa la trae un paquete? Vamos a verlo con Sonar.
+[click] En Directory.Build.props ya hemos visto qué pasa con los warnings. Ahora vamos a elegir una convención de C#, decidir dónde se escriben las versiones de los paquetes y comprobar una referencia entre proyectos.
+[click] En .editorconfig elegimos namespaces de archivo. A IDE0161 le damos severidad de warning. En los props tenemos activados EnforceCodeStyleInBuild y TreatWarningsAsErrors. Mirad qué pasa con estas llaves.
+[click] La build devuelve error IDE0161 en la primera línea de OrderStyle.cs. Es el aviso que acabamos de elegir, convertido en error por la política de la 10.
+[click] El agente puede quitar las llaves del namespace, terminar la declaración con punto y coma y recompilar. Ahora mirad una convención del proyecto de tests.
+
+## central-version
+⏱ 1:00 · Hemos acordado una sola versión de xUnit en Directory.Packages.props y activado ManagePackageVersionsCentrally. El agente ha puesto exactamente la misma versión en el proyecto de tests. ¿Pasa?
+[click] NuGet para la build durante el restore con NU1008. Las versiones coinciden. El problema es que el proyecto ha vuelto a declarar quién elige esa versión.
+[click] El agente quita Version de la referencia local. El proyecto sigue usando xUnit y toma la versión del fichero central. Al repetir el mismo dotnet build, pasa.
+
+## module-reference
+⏱ 1:00 · Ahora miramos a quién referencia Orders.Api. Este target recoge las referencias de proyecto que quedan fuera de la familia Orders.*. El agente ha añadido Billing.Infrastructure. ¿Hace falta usar una sola clase de Billing para que falle?
+[click] Basta la referencia. MSBuild ejecuta el target antes de resolver los proyectos y el mensaje identifica Orders y Billing.Infrastructure. Este fallo lo emite la tarea Error del target.
+[click] En esta demo la referencia está sin usar. El agente puede quitarla de Orders.Api.csproj y recompilar. Si necesitara datos de Billing, tocaría averiguar por dónde permite acceder el equipo. ¿Y si vuestra organización ya usa un analizador?
 
 ## sonar-in-build
-⏱ 1:30 · Con la referencia compartida a SonarAnalyzer.CSharp, Roslyn ejecuta el analizador en la build local y en CI. Mirad la llamada a app.Run().
-[click] S6966 propone esperar la alternativa asíncrona. En esta build tiene efecto de error.
-[click] El agente puede usar await app.RunAsync() y recompilar. Ya hemos visto una regla publicada. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
+⏱ 1:00 · Aquí puedes contar tu experiencia con Sonar. Quien use otro analizador reconocerá el caso. La referencia global hace que Roslyn cargue SonarAnalyzer.CSharp al compilar. Mirad app.Run().
+[click] S6966 señala la llamada y pide la alternativa asíncrona. Con nuestra configuración la build falla.
+[click] El agente puede usar await app.RunAsync() y recompilar. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
 
 ## in-build
-⏱ 2:00 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
+⏱ 1:15 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
 [click] LH1001 nombra el handler y pide los dos modificadores. Ahora la convención tiene una implementación ejecutable.
 [click] Cambia la declaración y señala la build corregida. Con este mensaje el agente puede corregir el tipo y repetir el mismo comando.
 
 ## lighthouse-rehearsal
-⏱ 2:00 · Imagina que en el próximo cambio de paquetes dejamos de cargar el analizador. ¿Cómo nos enteramos si todo el código bueno sigue compilando? Guardamos un módulo deliberadamente incorrecto.
+⏱ 1:15 · Imagina que en el próximo cambio de paquetes dejamos de cargar el analizador. ¿Cómo nos enteramos si todo el código bueno sigue compilando? Guardamos un módulo deliberadamente incorrecto.
 [click] El módulo tiene dos defectos conocidos. Compilarlo debe fallar por LH1001 y LH1002. Un error ajeno, por sí solo, no satisface el ensayo.
 [click] La salida de verify:dotnet es verde porque observó el rechazo esperado. Si la build inválida pasa o falta un diagnóstico, el verificador falla. Quien mantenga la regla puede revisar el registro del analizador antes de tocar el módulo de prueba.
 

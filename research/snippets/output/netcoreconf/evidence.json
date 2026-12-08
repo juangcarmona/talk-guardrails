@@ -190,5 +190,19 @@
       "Build succeeded."
     ],
     "exitCode": 0
+  },
+  "central-version": {
+    "command": "dotnet build tests/Orders.ArchTests/Orders.ArchTests.csproj",
+    "lines": [
+      "tests\\Orders.ArchTests\\Orders.ArchTests.csproj : error NU1008: The following PackageReference items cannot define a value for Version: xunit. Projects using Central Package Management must define a Version value on a PackageVersion item. For more information, visit https://aka.ms/nuget/cpm/gettingstarted"
+    ],
+    "exitCode": 1
+  },
+  "central-version-fixed": {
+    "command": "dotnet build tests/Orders.ArchTests/Orders.ArchTests.csproj",
+    "lines": [
+      "Build succeeded."
+    ],
+    "exitCode": 0
   }
 }

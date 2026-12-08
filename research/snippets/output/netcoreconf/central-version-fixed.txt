@@ -1,0 +1,16 @@
+$ dotnet build tests/Orders.ArchTests/Orders.ArchTests.csproj
+Exit: 0
+
+  Determining projects to restore...
+  Restored tests\Orders.ArchTests\Orders.ArchTests.csproj (in 746 ms).
+  3 of 4 projects are up-to-date for restore.
+  Orders.Infrastructure -> src\Orders.Infrastructure\bin\Debug\net10.0\Orders.Infrastructure.dll
+  Orders.Analyzers -> src\Orders.Analyzers\bin\Debug\netstandard2.0\Orders.Analyzers.dll
+  Orders.Api -> src\Orders.Api\bin\Debug\net10.0\Orders.Api.dll
+  Orders.ArchTests -> tests\Orders.ArchTests\bin\Debug\net10.0\Orders.ArchTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:16.09
