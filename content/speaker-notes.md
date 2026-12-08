@@ -27,10 +27,10 @@
 [click] The compiler finds a possible null. A warning lets the build finish; an error fails it. Same evaluation, different consequence. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
 
 ## guidance
-⏱ 2:00 · AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, CONTRIBUTING.md. Which files load automatically depends on the harness. Others need to be supplied as context. Which file would you open in your repo?
-[click] An ADR explains why modules communicate through contracts. A reference module gives the agent a working example.
-[click] A skill can teach a procedure. Ours asks the agent to check tokens after editing a component. We’ll come back to that rule in CI.
-[click] A specification says what should happen to an empty order. A validator can require a written scenario. To check the service response, exercise the service.
+⏱ 2:00 · I ask the agent to change order validation. The issue tells it what happened. The code and tests show how orders work today. It also has the repo instructions. Which files it gets up front depends on the harness: AGENTS.md, CLAUDE.md or the Copilot instructions, for example.
+[click] If the repo has ADRs, the agent can look up the one that applies. The code shows that Orders uses a contract. The ADR explains why the team chose that boundary.
+[click] Many skills may be available. In a harness that loads them on demand, the agent first sees front matter metadata such as each skill’s name and description. It uses that to choose which skill to open, then reads the full instructions when the task calls for them. If it edits a UI component, for example, it might open the design-token skill. We’ll see it again in CI.
+[click] The agent also reads the change spec. For an empty order, the spec says the service must reject it. Now the agent knows what the team expects. Where do we check that?
 
 ## written
 ⏱ 1:30 · One rule: keep persistence in infrastructure. Leave it on screen for a beat.

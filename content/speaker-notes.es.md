@@ -27,10 +27,10 @@
 [click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
 
 ## guidance
-⏱ 2:00 · AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, CONTRIBUTING.md. Según el arnés, unas instrucciones se cargan automáticamente y otras hay que acercárselas. ¿Qué archivo abriríais en vuestro repo?
-[click] Un ADR explica por qué los módulos se hablan a través de contratos. Un módulo de referencia le enseña al agente cómo lo hacéis aquí.
-[click] Una skill puede enseñarle un procedimiento. La nuestra le pide comprobar los tokens al tocar un componente. Volveremos a esa misma regla en CI.
-[click] Una especificación dice qué debe ocurrir con un pedido vacío. Un validador puede exigir que esté escrito el escenario. Para comprobar la respuesta del servicio, hay que probar el servicio.
+⏱ 2:00 · Le pido al agente que cambie cómo validamos un pedido. La issue le dice qué ha pasado; el código y los tests le enseñan cómo funciona hoy. Además tiene las instrucciones del repo. Qué archivos recibe de entrada depende del arnés: AGENTS.md, CLAUDE.md o las instrucciones de Copilot, por ejemplo.
+[click] Si hay ADRs, puede consultar el que afecta a este cambio. El código le enseña que Orders usa un contrato. El ADR explica por qué el equipo eligió ese límite.
+[click] Puede haber muchas skills disponibles. En un arnés que las carga bajo demanda, el agente ve primero metadatos del front matter, como el nombre y la descripción. Con eso elige cuál abrir y lee sus instrucciones completas cuando la tarea lo pide. Si toca un componente visual, por ejemplo, puede abrir la de tokens. La veremos luego en CI.
+[click] También lee la spec del cambio. Ante un pedido vacío, la spec dice que el servicio debe rechazarlo. El agente ya sabe qué resultado espera el equipo. ¿Dónde se comprueba?
 
 ## written
 ⏱ 1:30 · Una regla: la persistencia se queda en infraestructura. Dejadla en pantalla un momento.

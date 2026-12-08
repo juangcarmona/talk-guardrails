@@ -51,10 +51,11 @@ function Output({ id, t, label, filter }: { id: string; t: T; label?: string; fi
 
 export const practiceScenes: Scene[] = [
   practice('guidance', 2, ['What does the agent read?', '¿Qué lee el agente?'], 3, t => <div className="instruction-list">
-    <div><b>{t('Repo instructions', 'Instrucciones del repo')}</b><code>AGENTS.md · copilot-instructions.md</code></div>
-    <At at={1}><b>ADR</b><span>{t('Modules communicate through contracts', 'Los módulos se hablan por contratos')}</span></At>
-    <At at={2}><b>Skill</b><span>{t('Check design tokens', 'Comprueba los tokens de diseño')}</span></At>
-    <At at={3}><b>{t('Specification', 'Especificación')}</b><span>{t('Reject empty orders', 'Rechazar pedidos vacíos')}</span></At>
+    <div><b>{t('Repo instructions', 'Instrucciones del repo')}</b><code>AGENTS.md · .github/copilot-instructions.md</code></div>
+    <div><b>{t('Task context', 'Contexto de la tarea')}</b><span>{t('Issue, code and tests', 'Issue, código y tests')}</span></div>
+    <At at={1}><b>{t('ADRs, if available', 'ADRs, si los hay')}</b><span>{t('Why modules use contracts', 'Por qué los módulos usan contratos')}</span></At>
+    <At at={2}><b>{t('Available skills', 'Skills disponibles')}</b><span>{t('Name and description → open the relevant skill', 'Nombre y descripción → abre la que necesita')}</span></At>
+    <At at={3}><b>{t('Change spec', 'Spec del cambio')}</b><span>{t('What happens if the order is empty?', '¿Qué pasa si el pedido está vacío?')}</span></At>
   </div>, { form: 'paintAlone', end: 3 }),
   practice('written', 2, ['Keep EF Core out of controllers', 'EF Core fuera del controlador'], 2, t => <>
     <Snippet file="AGENTS.md" lang="markdown" source={[t(lines(rules)[2], 'Deja la persistencia en infraestructura.')]} />
