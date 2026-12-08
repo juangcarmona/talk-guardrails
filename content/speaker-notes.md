@@ -12,9 +12,12 @@
 ⏱ 0:50 · Press M to start. The shot takes about ten seconds and advances automatically. Ask the room to watch the outside edge of the road. We will take the same bend three times and change what is at the edge.
 
 ## three-roads
-⏱ 2:30 · Let the first run play out. On gravel we meet a lorry and the edge has no protection. Ask people to watch where the car leaves the road.
+⏱ 2:00 · Let the first run play out. On gravel we meet a lorry and the edge has no protection. Ask people to watch where the car leaves the road.
 [click] On the second pass there is paint and a sign. We now know where we should go. The line can still be crossed. An instruction changes what an agent tends to do and the outcome can vary.
 [click] Third pass. The car drifts again and the steel keeps it on the road. The barrier also guides by imposing a physical limit. It works on the side and stretch where we installed it. Software controls have a place where they act too.
+
+## definition
+⏱ 0:30 · Return to what we just saw. The team decides which changes are within acceptable boundaries. A guardrail can steer the agent towards them or intervene when a change leaves those bounds.
 
 ## two-kinds
 ⏱ 1:00 · Ask for one example on each side. A naming convention shows where to go. A remote service that refuses an operation has a different effect.
@@ -29,9 +32,12 @@
 [click] Move to product intent. “Cancel an order” leaves open a decision that changes the behavior. A specification says when to allow it. An acceptance example makes it concrete. A test can exercise it. Show why scoped context and an existing example help an agent find the right answer. OpenSpec and product knowledge as code can keep that material reviewable.
 
 ## written
-⏱ 2:40 · Read the AGENTS.md rule. If the agent understands “keep persistence in infrastructure,” it will keep the controller apart from EF Core. Give the room a moment to think about what a normal build actually checks.
+⏱ 2:00 · Read the AGENTS.md rule. If the agent understands “keep persistence in infrastructure,” it will keep the controller apart from EF Core. Give the room a moment to think about what a normal build actually checks.
 [click] Point to OrdersDbContext and the EF Core import. Both are legal when the relevant references are present. The violation is against an architecture chosen by the team.
-[click] Ask what a check would need to observe to detect it. The next slide inspects the compiled assembly. Keep this example in mind while we look at separate ways of enforcing a rule.
+[click] Ask what a check would need to observe to detect it. Keep this example in mind while we look at separate ways of enforcing a rule.
+
+## soft-to-hard
+⏱ 0:40 · If keeping EF Core out of the controller matters, turn that rule into a check that can fail. Decide where it has to pass and who can change the check. We will return to verdicts with the trusted runner. Now look at the test.
 
 ## as-test
 ⏱ 3:20 · Read the test. It starts with the API assembly, narrows the scope to the controller namespace, and looks for dependencies on EF Core. NetArchTest and ArchUnitNET let us express more rules for layers, namespaces and dependencies.

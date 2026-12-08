@@ -12,9 +12,12 @@
 ⏱ 0:50 · Pulsa M cuando quieras arrancar. La escena dura unos diez segundos y avanza sola. Mientras, pide al público que observe el borde exterior. Vamos a pasar una curva tres veces y a cambiar la protección del borde.
 
 ## three-roads
-⏱ 2:30 · Deja que termine la primera pasada. En grava, el conductor se encuentra con un camión y no hay protección al borde. Pide que se fijen en el punto por el que se sale.
+⏱ 2:00 · Deja que termine la primera pasada. En grava, el conductor se encuentra con un camión y no hay protección al borde. Pide que se fijen en el punto por el que se sale.
 [click] Segunda pasada. Con pintura y señalización ya sabemos por dónde deberíamos ir. La línea sigue siendo cruzable. Con un agente, una instrucción concreta cambia lo que suele hacer, pero el resultado puede variar.
 [click] Tercera pasada. El coche se desvía de nuevo y el acero lo contiene. La barrera también guía, mediante el límite físico. La protección vale para ese lado y ese tramo. En software también importa dónde instalamos nuestro control.
+
+## definition
+⏱ 0:30 · Vuelve a lo que acabamos de ver. El equipo decide qué cambios quedan dentro de los límites aceptables. Un guardarraíl puede orientar al agente para que se mantenga dentro, o intervenir cuando un cambio se sale.
 
 ## two-kinds
 ⏱ 1:00 · Pide al público un ejemplo de cada lado. Una convención de nombres ayuda a orientarse. Una operación que el servidor rechaza tiene una consecuencia distinta.
@@ -29,9 +32,12 @@
 [click] Baja al producto. «Cancelar un pedido» deja abierta una decisión que cambia el comportamiento. La especificación dice cuándo se permite, un ejemplo de aceptación lo hace concreto, y el test puede probarlo. Explica qué gana un agente cuando recibe solo el contexto de la tarea, incluido un ejemplo real del repo. OpenSpec y producto como código sirven para mantener ese conocimiento revisable.
 
 ## written
-⏱ 2:40 · Lee la regla de AGENTS.md. Si el agente entiende «deja persistencia en infraestructura», debería mantener el controlador separado de EF Core. Dale al público unos segundos para pensar qué comprobaría el build normal.
+⏱ 2:00 · Lee la regla de AGENTS.md. Si el agente entiende «deja persistencia en infraestructura», debería mantener el controlador separado de EF Core. Dale al público unos segundos para pensar qué comprobaría el build normal.
 [click] El ejemplo de OrdersController está en el repo. Señala la referencia a OrdersDbContext y el using de EF Core. Ambos son válidos para el compilador cuando tiene esas referencias. La infracción está en la arquitectura elegida por el equipo.
-[click] Pregunta qué tendría que observar un chequeo para detectar el problema. En la siguiente diapositiva veremos un test que inspecciona el ensamblado. Conserva este ejemplo durante el bloque, con el contexto necesario para interpretar cada salida.
+[click] Pregunta qué tendría que observar una comprobación para detectar el problema. Conserva este ejemplo durante el bloque, con el contexto necesario para interpretar cada salida.
+
+## soft-to-hard
+⏱ 0:40 · Si importa mantener EF Core fuera del controlador, convierte la regla en una comprobación que pueda fallar. Decide dónde debe exigirse que pase y quién puede cambiar esa comprobación. Volveremos a los veredictos con el runner de confianza. Ahora vamos a ver el test.
 
 ## as-test
 ⏱ 3:20 · Lee el test de arriba abajo. Inspecciona el ensamblado de la API, acota el namespace de los controladores y busca dependencias de EF Core. Señala que estamos comprobando una propiedad específica del código compilado. NetArchTest y ArchUnitNET permiten expresar más reglas sobre capas, namespaces y dependencias.

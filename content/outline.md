@@ -11,11 +11,13 @@ The three passes through the bend and the labels identifying captured output dra
 | 00:00–00:40 | Official title | event-cover | What are you already using? |
 | 00:40–01:10 | Sponsors | sponsors | Official sponsor artwork |
 | 01:10–02:00 | Arcade opening | title | Press M, then the deck advances after the drive |
-| 02:00–04:30 | The same bend three times | three-roads | Gravel, paint, steel |
+| 02:00–04:00 | The same bend three times | three-roads | Gravel, paint, steel |
+| 04:00–04:30 | What are guardrails? | definition | Keep changes within acceptable boundaries |
 | 04:30–05:30 | Soft and hard | two-kinds | Advice versus enforcement |
 | 05:30–07:00 | Two separate questions | axes | Deterministic, probabilistic and human judgments |
 | 07:00–10:20 | What the agent reads | guidance | Skills, instructions, ADRs, specs, templates |
-| 10:20–13:00 | The rule was written down | written | Controller depends on EF Core and can compile |
+| 10:20–12:20 | The rule was written down | written | Controller depends on EF Core and can compile |
+| 12:20–13:00 | Some soft guardrails deserve to become hard | soft-to-hard | Make the rule executable and protect the verdict |
 | 13:00–16:20 | Architecture test | as-test | xUnit and NetArchTest identify the controller |
 | 16:20–19:35 | Roslyn | in-build | The same rule at warning and error severity |
 | 19:35–21:55 | MSBuild | msbuild | Reject a project reference during build |

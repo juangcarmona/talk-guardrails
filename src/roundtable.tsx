@@ -48,6 +48,21 @@ export const roundtable: Scene[] = [
       <At at={2} className="caption hard"><p>{t('Steel keeps us on the road.', 'El acero nos mantiene en la carretera.')}</p></At>
     </>,
   },
+  {
+    id: 'definition', act: 1, kind: 'slide', layout: 'center', steps: 0,
+    title: ['What are guardrails?', '¿Qué son los guardarraíles?'],
+    content: t => <div className="statement roundtable-statement">
+      <p className="eyebrow">{t('What are guardrails?', '¿Qué son los guardarraíles?')}</p>
+      <h2 className="mid">{t(
+        'Guardrails are constraints that keep changes within acceptable boundaries.',
+        'Los guardarraíles son restricciones que mantienen los cambios dentro de límites aceptables.',
+      )}</h2>
+      <p className="lead">{t(
+        'They can guide behavior or mechanically block violations.',
+        'Pueden orientar el comportamiento o bloquear automáticamente las infracciones.',
+      )}</p>
+    </div>,
+  },
   slide('two-kinds', 1, ['Soft and hard guardrails', 'Guardarraíles blandos y duros'], t => <>
     <div className="roundtable-pair">
       <div className="kind-card soft">
@@ -107,6 +122,24 @@ export const roundtable: Scene[] = [
       'Este código puede compilar. ¿Dónde debería comprobarse la regla de arquitectura?',
     )}</p></At>
   </>, 2),
+  {
+    id: 'soft-to-hard', act: 2, kind: 'slide', layout: 'center', steps: 0,
+    title: ['Some soft guardrails deserve to become hard', 'Algunos guardarraíles blandos merecen convertirse en duros'],
+    content: t => <div className="statement roundtable-statement">
+      <h2 className="mid">{t(
+        'Some soft guardrails deserve to become hard',
+        'Algunos guardarraíles blandos merecen convertirse en duros',
+      )}</h2>
+      <p className="lead">{t(
+        'When a rule matters enough, make it executable.',
+        'Cuando una regla importe lo suficiente, hazla ejecutable.',
+      )}</p>
+      <p className="lead">{t(
+        'And when agents execute the work, guard the verdicts as well as the code.',
+        'Y cuando los agentes hagan el trabajo, protege los veredictos igual que proteges el código.',
+      )}</p>
+    </div>,
+  },
   slide('as-test', 3, ['An architecture test can catch it', 'Un test de arquitectura lo detecta'], t => <>
     <Code lang="csharp" file="ControllerRules.cs · xUnit + NetArchTest" className="roundtable-code" mark={[2, 3]} lines={[
       'Assert.Empty(Types.InAssembly(typeof(OrdersController).Assembly)',
