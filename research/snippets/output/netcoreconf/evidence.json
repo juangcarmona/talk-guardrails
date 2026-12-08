@@ -175,5 +175,20 @@
       "Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module."
     ],
     "exitCode": 0
+  },
+  "lighthouse-handler": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Catalog\\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\\Catalog.csproj]",
+      "Build FAILED."
+    ],
+    "exitCode": 1
+  },
+  "lighthouse-handler-fixed": {
+    "command": "dotnet build Catalog/Catalog.csproj --nologo",
+    "lines": [
+      "Build succeeded."
+    ],
+    "exitCode": 0
   }
 }

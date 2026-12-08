@@ -11,8 +11,6 @@ import packages from '../research/snippets/dotnet/Directory.Packages.props?raw'
 import controller from '../research/snippets/dotnet/fixtures/OrdersController.cs.txt?raw'
 import program from '../research/snippets/dotnet/src/Orders.Api/Program.cs?raw'
 import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
-import lighthouseSource from '../research/snippets/output/netcoreconf/lighthouse-source.json'
-import lighthouseModule from '../research/snippets/lighthouse-probe/Catalog/Catalog.csproj?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import target from '../research/snippets/dotnet/Directory.Build.targets?raw'
@@ -111,28 +109,16 @@ export const practiceScenes: Scene[] = [
       <p className="practice-note"><code>.editorconfig</code> · <code>dotnet_diagnostic.S6966.severity</code> · <code>error</code> / <code>none</code></p>
     </At>
   </>),
-  practice('in-build', 3, ['The rule, in the compiler', 'La regla, en el compilador'], 1, t => <>
-    <StageNote label="Lighthouse">{t('Modules depend on each other’s Contracts assemblies.', 'Los módulos dependen de los ensamblados Contracts de otros módulos.')}</StageNote>
-    <div className="roundtable-pair lighthouse-code">
-      <Code file="BackendContractAnalyzer.cs · LH1002" lang="csharp" className="practice-code" mark={[1, 3, 10]} lines={[
-        lighthouseSource.descriptor[0], '// …', lighthouseSource.descriptor[2], '',
-        ...lighthouseSource.checkDependencies.slice(0, 3),
-        ...lighthouseSource.checkDependencies.slice(5, 9).map(line => line.slice(8)),
-        '}',
-      ]} />
-      <div className="practice-stack">
-        <Snippet file="Catalog.csproj" lang="xml" source={['<PropertyGroup>', ...matching(lighthouseModule, /<(AssemblyName|LighthouseModule)>/), '</PropertyGroup>', '<ItemGroup>', ...matching(lighthouseModule, /Billing\.csproj/), '  <!-- … -->', '</ItemGroup>']} />
-        <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
-      </div>
-    </div>
+  practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 1, t => <>
+    <StageNote label="Lighthouse">{t('Command handlers must be internal sealed.', 'Los handlers de comandos deben ser internal sealed.')}</StageNote>
+    <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
     <At at={1} className="practice-stack">
-      <Output id="lighthouse-rejected" t={t} />
-      <StageNote label={reader(t)}>{t('LH1002 points to Billing.Contracts. LH1001 asks for an internal sealed handler.', 'LH1002 pide usar Billing.Contracts. LH1001 pide declarar el handler internal sealed.')}</StageNote>
+      <Output id="lighthouse-handler" t={t} />
+      <StageNote label={t('Fix', 'Corrección')}><code>internal sealed class SubmitOrderHandler</code></StageNote>
     </At>
   </>),
   practice('lighthouse-rehearsal', 3, ['Who checks the barrier?', '¿Quién vigila la barrera?'], 1, t => <>
     <StageNote label={rule(t)}>{t('CI builds a deliberately invalid module and checks for both diagnostic IDs.', 'CI compila un módulo que incumple las reglas y comprueba los dos diagnósticos.')}</StageNote>
-    <Snippet file="verify-dotnet.mjs" lang="javascript" source={lighthouseSource.rehearsal} />
     <At at={1} className="practice-stack">
       <Output id="lighthouse-rehearsal" t={t} />
       <StageNote label={reader(t)}>{t('A zero exit code or a missing diagnostic fails the verifier.', 'Si la build pasa o falta un diagnóstico, el verificador falla.')}</StageNote>

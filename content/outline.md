@@ -16,7 +16,7 @@ El coche muestra qué cambia entre una señal y una barrera. Las demos llevan es
 | 09:30–11:15 | Directory.Build.props | dotnet-kit | Nulos, avisos, nivel de análisis y estilo en build |
 | 11:15–13:00 | .editorconfig | editorconfig | Namespace de archivo y fallo IDE0161 |
 | 13:00–15:30 | Reglas de Sonar en la build | sonar-in-build | Paquete global, S6966 y ajuste de severidad |
-| 15:30–18:30 | La regla, en el compilador | in-build | Lighthouse, LH1001 y LH1002 |
+| 15:30–18:30 | Un handler público rompe la build | in-build | Lighthouse aplica con LH1001 la regla escrita en AGENTS.md |
 | 18:30–19:30 | ¿Quién vigila la barrera? | lighthouse-rehearsal | El verificador exige que ambos diagnósticos rechacen la build |
 | 19:30–22:15 | Test de arquitectura | as-test | El controlador compila y NetArchTest detecta su dependencia de EF Core |
 | 22:15–24:30 | MSBuild y las referencias entre proyectos | msbuild | El target rechaza un ProjectReference aunque esté sin usar |

@@ -164,6 +164,22 @@ def lighthouse(checkout):
                      folder, 1, r"error LH100[12]\b|Build FAILED")
         if not all(re.search(rf"error {rule}\b", output) for rule in ("LH1001", "LH1002")):
             raise RuntimeError(f"Both Lighthouse rules must reject the build\n{output}")
+
+        catalog = folder / "Catalog" / "Catalog.csproj"
+        handler = folder / "Catalog" / "SubmitOrderHandler.cs"
+        build = ["dotnet", "build", "Catalog/Catalog.csproj", "--nologo"]
+        handler_only = "\n".join(line for line in catalog.read_text(encoding="utf-8").splitlines()
+                                 if "../Billing/Billing.csproj" not in line) + "\n"
+
+        def verify_handler():
+            failure = run("lighthouse-handler", build, folder, 1, r"error LH1001\b|Build FAILED")
+            if set(re.findall(r"\berror ([A-Z]+\d+)\b", failure)) != {"LH1001"}:
+                raise RuntimeError(f"Expected only LH1001 from the handler example\n{failure}")
+            fixed = handler.read_text(encoding="utf-8").replace("public class SubmitOrderHandler",
+                                                                "internal sealed class SubmitOrderHandler")
+            replace_temporarily(handler, fixed, lambda: run("lighthouse-handler-fixed", build, folder, pick=r"Build succeeded"))
+
+        replace_temporarily(catalog, handler_only, verify_handler)
     run("lighthouse-rehearsal", ["npm", "run", "verify:dotnet"], checkout,
         pick=r"^Build rejection rehearsal passed: LH1001 and LH1002 blocked the invalid module\.$")
     source = (upstream / "Lighthouse.Analyzers" / "BackendContractAnalyzer.cs").read_text(encoding="utf-8")

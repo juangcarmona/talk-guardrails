@@ -23,7 +23,7 @@
 ⏱ 2:00 · Empieza con los guardarraíles blandos: nos indican por dónde ir. La señalización orienta, pero podemos cruzar la línea.
 [click] Añade los guardarraíles duros: nos mantienen dentro de los límites. El control impide continuar por el camino prohibido.
 [click] Compara ambos con una evaluación del modelo. Puede sugerir un cambio o pedir que se detenga el flujo. En el segundo caso, el flujo tiene que aplicar el bloqueo; una petición escrita por el modelo no lo detiene por sí sola. Su evaluación no es determinista.
-[click] Añade el criterio humano: una recomendación del revisor orienta; una aprobación obligatoria condiciona la integración.
+[click] Una PR cambia un workflow. CODEOWNERS pide revisión al equipo de Plataforma para .github/workflows/. Si la protección de rama exige su aprobación, la PR queda pendiente de Plataforma. El criterio es humano y el bloqueo lo aplica GitHub.
 [click] Añade la regla determinista: el compilador o Roslyn pueden emitir un warning que permite seguir, o un error que hace fallar la build local o en CI. Que exista bloqueo y que la evaluación sea determinista son ejes distintos. La antigua nota amarilla aludía a configurar la severidad de un mismo diagnóstico; ese detalle se puede explicar aquí oralmente, sin otro rótulo.
 
 ## written
@@ -46,12 +46,12 @@
 [click] Lee S6966 con fichero y línea. La build termina con código 1. Usa severity = error o none en .editorconfig según la política de cada regla. Configura parámetros de reglas en SonarLint.xml, incluido como AdditionalFiles. WarningsNotAsErrors excluye un diagnóstico de la promoción global si todavía tiene severidad warning. Documenta el responsable y la fecha de caducidad de cada excepción. En un proyecto se incorporaron estas reglas desde el principio. La frase «desde el tercer PR se mantuvo en A» queda pendiente de confirmar con Juan. La calificación A la calcula el servidor Sonar con su análisis y métricas. El paquete ejecuta las reglas en la build y ayuda a impedir que entren esas incidencias.
 
 ## in-build
-⏱ 3:00 · Presenta Lighthouse. En el módulo de ejemplo, LighthouseModule activa el analizador, referenciado como Analyzer. LH1002 compara referencias entre ensamblados y detecta la implementación de Billing aunque ningún tipo se use. El proyecto debería depender de Billing.Contracts.
-[click] Lee los dos diagnósticos reales. LH1001 retoma la convención de AGENTS.md que pedía handlers internal sealed. LH1002 solo inspecciona referencias entre ensamblados. Quedan fuera los tipos expuestos, la reflexión y la inyección de dependencias en ejecución. La regla de no exponer entidades de dominio está documentada y sigue pendiente de automatizar.
+⏱ 3:00 · Recupera la convención de AGENTS.md: los handlers deben ser internal sealed. Señala la palabra public en este handler. Lighthouse registra esa convención como diagnóstico LH1001.
+[click] Lee el error real y señala la corrección. La build vuelve a pasar al declarar internal sealed. Pregunta cómo sabríamos si el analizador deja de detectar el incumplimiento.
 
 ## lighthouse-rehearsal
-⏱ 1:00 · El workflow .NET ejecuta verify:dotnet. El script compila un módulo preparado para incumplir ambas reglas.
-[click] La ejecución local del script confirma que rechaza la build. El verificador exige código distinto de cero y ambos IDs, así que un fallo ajeno a la regla no basta.
+⏱ 1:00 · El workflow .NET ejecuta verify:dotnet. El script intenta compilar un módulo con un handler público y una referencia prohibida entre módulos.
+[click] La ejecución local confirma el rechazo. El verificador exige código distinto de cero y los diagnósticos LH1001 y LH1002. Un fallo ajeno a esas reglas no pasa el ensayo.
 
 ## as-test
 ⏱ 2:45 · Recupera el controlador de la build verde. NetArchTest examina los tipos compilados del namespace de controladores. La aserción exige que ninguno dependa de EF Core.

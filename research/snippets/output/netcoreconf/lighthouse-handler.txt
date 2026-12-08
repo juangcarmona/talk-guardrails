@@ -1,0 +1,17 @@
+$ dotnet build Catalog/Catalog.csproj --nologo
+Exit: 1
+
+  Determining projects to restore...
+  Restored Catalog\Catalog.csproj (in 89 ms).
+  2 of 3 projects are up-to-date for restore.
+  Lighthouse.Cqrs -> lighthouse\Lighthouse.Cqrs\bin\Debug\net10.0\Lighthouse.Cqrs.dll
+  Lighthouse.Analyzers -> lighthouse\Lighthouse.Analyzers\bin\Debug\netstandard2.0\Lighthouse.Analyzers.dll
+Catalog\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\Catalog.csproj]
+
+Build FAILED.
+
+Catalog\SubmitOrderHandler.cs(5,14): error LH1001: Handler 'SubmitOrderHandler' must be declared internal sealed [Catalog\Catalog.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.25

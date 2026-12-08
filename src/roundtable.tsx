@@ -31,8 +31,8 @@ function GuardrailTypes({ t }: { t: T }) {
       </At>
       <At at={3} as="tr">
         <th scope="row">{t('Person', 'Persona')}<small>{t('Human judgment', 'Criterio humano')}</small></th>
-        <td>{t('A reviewer recommends a change', 'Un revisor recomienda un cambio')}</td>
-        <td>{t('Approval is required to merge', 'La aprobación es obligatoria para integrar')}</td>
+        <td><code>CODEOWNERS</code> {t('requests a Platform review when a workflow changes', 'pide revisión a Plataforma cuando cambia un workflow')}</td>
+        <td>{t('Branch protection requires Platform approval to merge', 'La protección de rama exige que Plataforma apruebe la PR')}</td>
       </At>
       <At at={4} as="tr">
         <th scope="row">{t('Fixed rule', 'Regla fija')}<small>{t('Deterministic', 'Determinista')}</small></th>

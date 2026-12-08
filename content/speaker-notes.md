@@ -23,7 +23,7 @@
 ⏱ 2:00 · Start with soft guardrails: they show us the way. Signs guide us, but we can still cross the line.
 [click] Add hard guardrails: they keep us within bounds. The control prevents us continuing down the prohibited path.
 [click] Compare both with a model's evaluation. It can suggest a change or ask to stop the workflow. In the latter case the workflow must enforce the stop; text from the model does not stop it on its own. Its evaluation is non-deterministic.
-[click] Add human judgment: a reviewer's recommendation guides; mandatory approval conditions the merge.
+[click] A PR changes a workflow. CODEOWNERS requests a review from Platform for .github/workflows/. If branch protection requires code owner approval, the PR waits for Platform. A person evaluates the change and GitHub enforces the decision.
 [click] Add deterministic evaluation: the compiler or Roslyn can issue a warning that allows progress or an error that fails the local or CI build. Blocking and deterministic evaluation are different axes. The former yellow note referred to configuring the same diagnostic's severity; explain that orally here if useful.
 
 ## written
@@ -46,12 +46,12 @@
 [click] Read S6966 with its file and line. The build returns exit code 1. Use severity = error or none in .editorconfig for each rule. Configure rule parameters in SonarLint.xml, passed as AdditionalFiles. WarningsNotAsErrors exempts a diagnostic from global promotion while its configured severity is warning. Record the owner and expiry of each exception. One project enabled these rules at the start. Confirm the wording “it stayed at A from the third PR” with Juan. The Sonar server calculates the A rating from its own analysis and metrics. The package checks rules during the build and helps keep those findings out.
 
 ## in-build
-⏱ 3:00 · Introduce Lighthouse. In the example module, LighthouseModule activates the analyzer, which is referenced as an Analyzer. LH1002 checks assembly references and flags the Billing implementation even when no type is used. The project should depend on Billing.Contracts.
-[click] Read both real diagnostics. LH1001 enforces the AGENTS.md convention that handlers must be internal sealed. LH1002 checks assembly references. Exposed types, reflection and runtime dependency injection are outside its scope. The rule against exposing domain entities is documented and still awaits automation.
+⏱ 3:00 · Return to the AGENTS.md convention that handlers must be internal sealed. Point to public in this handler. Lighthouse registers that convention as diagnostic LH1001.
+[click] Read the real diagnostic and show the fix. The build passes after changing the declaration to internal sealed. Ask how we would know if the analyzer stopped catching the violation.
 
 ## lighthouse-rehearsal
-⏱ 1:00 · The .NET workflow runs verify:dotnet. The script builds a module deliberately written to violate both rules.
-[click] The local run confirms that it rejected the build. The verifier requires a nonzero exit code and both IDs, so an unrelated failure is insufficient.
+⏱ 1:00 · The .NET workflow runs verify:dotnet. The script tries to build a module with a public handler and a forbidden reference between modules.
+[click] The local run confirms the rejection. The verifier requires a nonzero exit code and diagnostics LH1001 and LH1002. An unrelated failure fails the rehearsal.
 
 ## as-test
 ⏱ 2:45 · Return to the controller from the green build. NetArchTest scans the compiled types in the controllers namespace. The assertion requires that none depend on EF Core.
