@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type CSSProperties, type ReactNode 
 import hljs from 'highlight.js/lib/core'
 import bash from 'highlight.js/lib/languages/bash'
 import csharp from 'highlight.js/lib/languages/csharp'
+import css from 'highlight.js/lib/languages/css'
 import javascript from 'highlight.js/lib/languages/javascript'
 import json from 'highlight.js/lib/languages/json'
 import markdown from 'highlight.js/lib/languages/markdown'
@@ -36,11 +37,12 @@ hljs.registerLanguage('xml', xml)
 hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('json', json)
 hljs.registerLanguage('csharp', csharp)
+hljs.registerLanguage('css', css)
 hljs.registerLanguage('markdown', markdown)
 hljs.registerLanguage('bash', bash)
 hljs.registerLanguage('yaml', yaml)
 
-export type Lang = 'xml' | 'javascript' | 'json' | 'csharp' | 'markdown' | 'bash' | 'yaml' | 'console'
+export type Lang = 'xml' | 'javascript' | 'json' | 'csharp' | 'css' | 'markdown' | 'bash' | 'yaml' | 'console'
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

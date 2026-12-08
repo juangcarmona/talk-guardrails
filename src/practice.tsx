@@ -11,10 +11,8 @@ import props from '../research/snippets/dotnet/Directory.Build.props?raw'
 import config from '../research/snippets/dotnet/.editorconfig?raw'
 import packages from '../research/snippets/dotnet/Directory.Packages.props?raw'
 import controller from '../research/snippets/dotnet/fixtures/OrdersController.cs.txt?raw'
-import program from '../research/snippets/dotnet/src/Orders.Api/Program.cs?raw'
 import namespaceStyle from '../research/snippets/dotnet/fixtures/OrderStyle.cs.txt?raw'
 import localVersion from '../research/snippets/dotnet/fixtures/local-package-version.xml?raw'
-import testProject from '../research/snippets/dotnet/tests/Orders.ArchTests/Orders.ArchTests.csproj?raw'
 import forbiddenReference from '../research/snippets/dotnet/fixtures/forbidden-reference.xml?raw'
 import targets from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
@@ -43,6 +41,10 @@ function practice(id: string, act: Scene['act'], title: Copy, steps: number, dra
 
 function Snippet({ file, lang, source }: { file: string; lang: Lang; source: string[] }) {
   return <Code file={file} lang={lang} lines={source} className="practice-code" />
+}
+
+function AgentLine({ t, copy }: { t: T; copy: Copy }) {
+  return <p className="demo-cue agent-cue"><strong>{t('Agent', 'Agente')}</strong>{t(...copy)}</p>
 }
 
 function Output({ id, t, label, filter }: { id: string; t: T; label?: string; filter?: RegExp }) {
@@ -82,38 +84,49 @@ export const practiceScenes: Scene[] = [
       <Output id="nullable-error" t={t} label={t('Hard guardrail · dotnet build', 'Guardarraíl duro · dotnet build')} />
     </At>
   </>),
-  practice('editorconfig', 3, ['Which conventions can we enforce?', '¿Qué convenciones podemos forzar?'], 4, t => <>
-    <At at={1} until={2} className="instruction-list">
+  practice('conventions', 3, ['Which conventions can we enforce?', '¿Qué convenciones podemos forzar?'], 1, t => <>
+    <At at={1} className="instruction-list">
       <div><code>Directory.Build.props</code><span>{t('Shared build settings', 'Configuración común de la build')}</span></div>
       <div><code>.editorconfig</code><span>{t('Rules and severity', 'Reglas y severidad')}</span></div>
       <div><code>Directory.Packages.props</code><span>{t('Package versions', 'Versiones de paquetes')}</span></div>
       <div><code>Directory.Build.targets</code><span>{t('Custom build steps', 'Pasos propios de la build')}</span></div>
     </At>
-    <At at={2} className="practice-stack">
-      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /namespace_declarations|IDE0161/)} />
+  </>),
+  practice('editorconfig', 3, ['One .editorconfig for CSS and C#', 'Un .editorconfig para CSS y C#'], 3, t => <>
+    <At at={0} until={1} className="practice-stack">
+      <Snippet file=".editorconfig" lang="markdown" source={excerpt(config, '[*.css]')} />
+      <Snippet file="orders.css" lang="css" source={['.order {', '  display: grid;', '}']} />
+    </At>
+    <At at={1} className="practice-stack">
+      <Snippet file=".editorconfig" lang="markdown" source={matching(config, /^\[\*\.cs\]$|namespace_declarations|IDE0161/)} />
       <Snippet file="OrderStyle.cs" lang="csharp" source={lines(namespaceStyle).slice(0, 2)} />
     </At>
-    <At at={3}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
-    <At at={4}><Snippet file={t('Agent edit · OrderStyle.cs', 'Cambio del agente · OrderStyle.cs')} lang="csharp" source={['namespace Orders.Api;']} /></At>
+    <At at={2}><Output id="namespace-style" t={t} label="dotnet build" filter={/error IDE0161/} /></At>
+    <At at={3}><AgentLine t={t} copy={['I’ll put namespace Orders.Api; at the top of the file and remove its braces.', 'Declararé namespace Orders.Api; al principio del fichero y quitaré sus llaves.']} /></At>
   </>),
-  practice('central-version', 3, ['One version of xUnit', 'Una sola versión de xUnit'], 2, t => <>
+  practice('central-version', 3, ['Where do we set the xUnit version?', '¿Dónde fijamos la versión de xUnit?'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /PackageVersion Include="xunit"/).map(line => line.trim())} />
     <Snippet file="Orders.ArchTests.csproj" lang="xml" source={lines(localVersion)} />
     <At at={1}><Output id="central-version" t={t} label="dotnet build · restore" /></At>
-    <At at={2}><Snippet file={t('Agent edit · Orders.ArchTests.csproj', 'Cambio del agente · Orders.ArchTests.csproj')} lang="xml"
-      source={matching(testProject, /PackageReference Include="xunit"/).map(line => line.trim())} /></At>
+    <At at={2}><AgentLine t={t} copy={['I’ll remove Version from the test project. The central file already sets it.', 'Quitaré Version del proyecto de tests. Ya está fijada en el fichero central.']} /></At>
   </>),
-  practice('module-reference', 3, ['Orders can only reference Orders projects', 'Orders solo puede referenciar proyectos Orders.*'], 2, t => <>
-    <Snippet file="Directory.Build.targets" lang="xml" source={matching(targets, /<Error Condition|Text="Module/).map(line => line.trim())} />
+  practice('module-reference', 3, ['Which projects can Orders reference?', '¿A qué proyectos puede referenciar Orders?'], 3, t => <>
+    <div className="project-edges">
+      <code>Orders.Infrastructure</code><span>← {t('Allowed', 'Permitida')}</span>
+      <code className="edge-from">Orders.Api</code>
+      <span className="edge-denied">{t('Rejected', 'Rechazada')} ⇢</span><code>Billing.Infrastructure</code>
+    </div>
     <Snippet file="Orders.Api.csproj" lang="xml" source={lines(forbiddenReference)} />
-    <At at={1}><Output id="msbuild" t={t} label="dotnet build" /></At>
-    <At at={2}><p className="demo-cue agent-cue"><strong>{t('Agent', 'Agente')}</strong>{t('I’ll remove the reference to Billing.Infrastructure and rebuild.', 'Quitaré la referencia a Billing.Infrastructure y repetiré la build.')}</p></At>
+    <At at={1}><div className="target-excerpt"><Snippet file="Directory.Build.targets · ArchVerifyModuleReferences" lang="xml"
+      source={matching(targets, /<_ArchModule>|<_ArchIllegalRef Include|StartsWith|<Error Condition|Text="Module/).map(line => line.replace(/^ {4}/, ''))} /></div></At>
+    <At at={2}><Output id="msbuild" t={t} label="dotnet build" /></At>
+    <At at={3}><AgentLine t={t} copy={['I’ll remove the reference to Billing.Infrastructure and rebuild.', 'Quitaré la referencia a Billing.Infrastructure y repetiré la build.']} /></At>
   </>),
-  practice('sonar-in-build', 3, ['Sonar in the build', 'Sonar en la build'], 2, t => <>
+  practice('sonar-in-build', 3, ['Which rules come with our analyzer?', '¿Qué reglas trae ya nuestro analizador?'], 2, t => <>
     <Snippet file="Directory.Packages.props" lang="xml" source={matching(packages, /SonarAnalyzer.CSharp/).map(line => line.trim())} />
     <Snippet file="Program.cs" lang="csharp" source={['app.Run();']} />
     <At at={1}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
-    <At at={2}><Snippet file={t('Agent edit · Program.cs', 'Cambio del agente · Program.cs')} lang="csharp" source={matching(program, /await app.RunAsync/)} /></At>
+    <At at={2}><AgentLine t={t} copy={['I’ll replace app.Run() with await app.RunAsync() and rebuild.', 'Cambiaré app.Run() por await app.RunAsync() y volveré a compilar.']} /></At>
   </>),
   practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 2, t => <>
     <At at={0} until={2}><Snippet file="SubmitOrderHandler.cs · Lighthouse" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>

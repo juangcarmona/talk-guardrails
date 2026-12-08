@@ -46,27 +46,31 @@
 [click] Look at the question mark in string?. I’ve told the compiler that label might be null, and on that same line I ask for its length. With nullable analysis enabled, it flags CS8602. Look at exit 0. If I asked the agent to leave the build green, it’s already green.
 [click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. If a warning can stop the build, what do we want to count as a warning in this project?
 
+## conventions
+⏱ 0:15 · We’ve decided what happens when we get a warning. Which conventions can we enforce?
+[click] Here are the four files. We just used the shared props for warnings. Let’s open .editorconfig.
+
 ## editorconfig
-⏱ 1:30 · We’ve made a decision about a possible null. Would you also stop the build over braces around a namespace?
-[click] We saw what Directory.Build.props does with warnings. Now let’s pick a C# convention, decide where package versions belong and check a project reference.
-[click] In .editorconfig we choose file-scoped namespaces and set IDE0161 to warning. Our shared props enable EnforceCodeStyleInBuild and TreatWarningsAsErrors. What happens to these braces?
-[click] The build returns error IDE0161 on line one of OrderStyle.cs. That’s the warning we just chose, promoted by the build policy we saw a moment ago.
-[click] The agent can remove the namespace braces, end the declaration with a semicolon and rebuild. Now look at a convention in the test project.
+⏱ 1:15 · Who has this file in a repo without a single line of C#? Look at the CSS. Those two spaces come from the [*.css] section. A compatible editor can use that indentation as I type. Sections let us choose different conventions for different files.
+[click] Now open a .cs file. This team prefers file-scoped namespaces. The C# analyzer understands these two settings and flags the braces with IDE0161. What will our build do?
+[click] There’s the file and line. Our shared props enable EnforceCodeStyleInBuild so we check this rule during compilation, and TreatWarningsAsErrors so the warning stops the build.
+[click] The agent can declare the namespace at the top, end it with a semicolon and remove the braces around the types. Then it can rebuild. Where does the team set package versions?
 
 ## central-version
-⏱ 1:00 · We picked one version of xUnit in Directory.Packages.props and enabled ManagePackageVersionsCentrally. The agent added the exact same version to the test project. Will it build?
-[click] NuGet stops the build during restore with NU1008. The versions match. The problem is that the project now declares the version locally as well.
-[click] The agent removes Version from the local reference. The project still uses xUnit and gets the version from the central file. Running the same dotnet build again succeeds.
+⏱ 0:45 · Directory.Packages.props lets us set the xUnit version in one place for these projects. We’ve enabled central package management. The agent adds the same version to the test project. Will it build?
+[click] NuGet stops restore with NU1008. Look at Version. We’ve declared the version twice.
+[click] The agent keeps the reference to xUnit and removes the Version attribute from the project. We build again and it passes. Now let’s look at references between projects.
 
 ## module-reference
-⏱ 1:00 · Look at what Orders.Api references. This target collects project references outside the Orders.* project family. The agent added Billing.Infrastructure. Does the code have to use a single Billing type for the build to fail?
-[click] The reference alone is enough. MSBuild runs the target before resolving project references. Its Error task names both Orders and Billing.Infrastructure.
-[click] In this demo the reference is unused. The agent can remove it from Orders.Api.csproj and rebuild. If it needed billing data, it would have to find out how the team allows that access. What if your team already uses a static analyzer?
+⏱ 1:20 · Follow the two arrows from Orders.Api. The first leads to its own infrastructure. The second is the shortcut that slipped into the project file. On slide 9 we looked for types that used EF Core. Here a reference to another module’s project is enough, even if the code never uses it.
+[click] Let’s read the target with those names in mind. MSBuild runs it before resolving project references. It takes the part of Orders.Api before the first dot and puts it in _ArchModule: Orders. Then it goes through the referenced project names. Orders.Infrastructure starts with “Orders.” and satisfies the policy. Billing.Infrastructure goes into the _ArchIllegalRef list. If the list has any entries, the Error task stops the build.
+[click] The diagnostic names the module and the rejected reference. I’d find this target harder to discover and maintain than a named architecture test. If someone renames a project, they also need to revisit the prefix convention.
+[click] This reference is unused, so the agent can remove it. So far we’ve written the check ourselves. What rules already come with the analyzer your team uses?
 
 ## sonar-in-build
-⏱ 1:00 · This is where you can tell your Sonar story. Teams using another analyzer will recognize the situation. The global reference loads SonarAnalyzer.CSharp into Roslyn at build time. Look at app.Run().
-[click] S6966 points to the call and asks for the async alternative. With our configuration the build fails.
-[click] The agent can use await app.RunAsync() and rebuild. What happens when our team has its own convention?
+⏱ 0:55 · This is where your Sonar story fits. Other teams might use another analyzer. Here we bring it in as a shared package and the agent gets its diagnostics when it runs dotnet build. Look at app.Run().
+[click] S6966 flags the call and asks for the async alternative. The build fails.
+[click] The agent changes the call, awaits RunAsync and rebuilds. What happens when our team has its own convention?
 
 ## in-build
 ⏱ 1:15 · In Lighthouse, command handlers must be internal sealed. Show the public declaration and let someone spot what’s missing.

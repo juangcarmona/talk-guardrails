@@ -46,27 +46,31 @@
 [click] Mirad el interrogante de string?. Le he dicho al compilador que label puede ser null y en esa misma línea le pido su longitud. Con el análisis de nulabilidad activo, me avisa con CS8602. Mirad el exit 0. Si al agente le he pedido que deje la build verde, ya la tiene verde.
 [click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
 
+## conventions
+⏱ 0:15 · Ya hemos decidido qué pasa cuando aparece un warning. ¿Qué convenciones podemos forzar?
+[click] Estos son los cuatro ficheros. Acabamos de usar los props para los warnings. Vamos a abrir .editorconfig.
+
 ## editorconfig
-⏱ 1:30 · Con el posible null ya hemos tomado una decisión. ¿Pararíais también la build por unas llaves en un namespace?
-[click] En Directory.Build.props ya hemos visto qué pasa con los warnings. Ahora vamos a elegir una convención de C#, decidir dónde se escriben las versiones de los paquetes y comprobar una referencia entre proyectos.
-[click] En .editorconfig elegimos namespaces de archivo. A IDE0161 le damos severidad de warning. En los props tenemos activados EnforceCodeStyleInBuild y TreatWarningsAsErrors. Mirad qué pasa con estas llaves.
-[click] La build devuelve error IDE0161 en la primera línea de OrderStyle.cs. Es el aviso que acabamos de elegir, convertido en error por la política de la 10.
-[click] El agente puede quitar las llaves del namespace, terminar la declaración con punto y coma y recompilar. Ahora mirad una convención del proyecto de tests.
+⏱ 1:15 · ¿Alguno tiene este fichero en un repo sin una sola línea de C#? Mirad el ejemplo de CSS. Los dos espacios vienen de la sección [*.css]. Un editor compatible puede aplicar esa sangría cuando escribo. Las secciones me permiten elegir convenciones distintas según el fichero.
+[click] Ahora abrimos un .cs. Aquí el equipo prefiere el namespace de archivo. El analizador de C# entiende estas dos opciones y señala el namespace con llaves con IDE0161. ¿Qué hará nuestra build?
+[click] Ahí está el fichero y la línea. En los props activamos EnforceCodeStyleInBuild para comprobar esta regla al compilar y TreatWarningsAsErrors para que ese warning pare la build.
+[click] El agente puede declarar el namespace al principio, cerrarlo con punto y coma y quitar las llaves que envolvían los tipos. Volvemos a compilar. Y las versiones de los paquetes, ¿dónde las decide el equipo?
 
 ## central-version
-⏱ 1:00 · Hemos acordado una sola versión de xUnit en Directory.Packages.props y activado ManagePackageVersionsCentrally. El agente ha puesto exactamente la misma versión en el proyecto de tests. ¿Pasa?
-[click] NuGet para la build durante el restore con NU1008. Las versiones coinciden. El problema es que el proyecto ha vuelto a declarar quién elige esa versión.
-[click] El agente quita Version de la referencia local. El proyecto sigue usando xUnit y toma la versión del fichero central. Al repetir el mismo dotnet build, pasa.
+⏱ 0:45 · Directory.Packages.props nos permite fijar la versión de xUnit en un sitio para todos estos proyectos. Tenemos activada la gestión central de versiones. El agente añade al proyecto de tests la misma versión. ¿Pasa?
+[click] NuGet para el restore con NU1008. Fijaos en Version. Hemos declarado la versión dos veces.
+[click] El agente conserva la referencia a xUnit y quita el atributo Version del proyecto. Repetimos la build y pasa. Vamos a mirar ahora las referencias entre proyectos.
 
 ## module-reference
-⏱ 1:00 · Ahora miramos a quién referencia Orders.Api. Este target recoge las referencias de proyecto que quedan fuera de la familia Orders.*. El agente ha añadido Billing.Infrastructure. ¿Hace falta usar una sola clase de Billing para que falle?
-[click] Basta la referencia. MSBuild ejecuta el target antes de resolver los proyectos y el mensaje identifica Orders y Billing.Infrastructure. Este fallo lo emite la tarea Error del target.
-[click] En esta demo la referencia está sin usar. El agente puede quitarla de Orders.Api.csproj y recompilar. Si necesitara datos de Billing, tocaría averiguar por dónde permite acceder el equipo. ¿Y si vuestra organización ya usa un analizador?
+⏱ 1:20 · Seguid las dos flechas desde Orders.Api. La primera va a su propia infraestructura. La segunda es el atajo que se ha colado en el .csproj. En la 9 buscábamos tipos que usaban EF Core. Aquí basta con declarar una referencia a un proyecto de otro módulo, aunque el código todavía no lo use.
+[click] Leamos el target con esos nombres. MSBuild lo ejecuta antes de resolver los ProjectReference. De Orders.Api toma lo que precede al primer punto y lo guarda en _ArchModule: Orders. Después recorre los nombres de las referencias. Orders.Infrastructure empieza por «Orders.» y pasa el filtro de la política. Billing.Infrastructure acaba en la lista _ArchIllegalRef. Si esa lista tiene algún elemento, la tarea Error para la build.
+[click] El mensaje identifica el módulo y la referencia rechazada. A mí este target me costaría más descubrirlo y mantenerlo que un test de arquitectura con nombre propio. Si mañana alguien renombra un proyecto, también tiene que revisar esta convención de prefijos.
+[click] En la demo sobra la referencia y el agente puede quitarla. Hasta aquí hemos escrito la comprobación nosotros. ¿Qué reglas trae ya el analizador que usáis en vuestro equipo?
 
 ## sonar-in-build
-⏱ 1:00 · Aquí puedes contar tu experiencia con Sonar. Quien use otro analizador reconocerá el caso. La referencia global hace que Roslyn cargue SonarAnalyzer.CSharp al compilar. Mirad app.Run().
-[click] S6966 señala la llamada y pide la alternativa asíncrona. Con nuestra configuración la build falla.
-[click] El agente puede usar await app.RunAsync() y recompilar. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
+⏱ 0:55 · Aquí entra tu anécdota de Sonar. El equipo puede usar otro analizador. En este repo lo incorporamos como paquete compartido y el agente recibe sus diagnósticos al ejecutar dotnet build. Mirad app.Run().
+[click] S6966 señala la llamada y pide la alternativa asíncrona. La build falla.
+[click] El agente cambia esa línea, espera RunAsync y recompila. ¿Qué hacemos cuando la convención la ha inventado nuestro equipo?
 
 ## in-build
 ⏱ 1:15 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
