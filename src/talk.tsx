@@ -234,22 +234,22 @@ export const talk: Scene[] = [
       <h2>{t('And many more', 'Y muchos más')}</h2>
       <p className="small-note">{t('Each group opens its page in the catalogue, with an example of every guardrail.', 'Cada grupo abre su página del catálogo, con un ejemplo de cada guardarraíl.')}</p>
       <div className="many">
-        <Group t={t} kind="soft" href={catalog('1-instructions-and-context')} title={['Context', 'Contexto']} items={[
+        <Group t={t} kind="soft" href={catalog('1')} title={['Context', 'Contexto']} items={[
           ['AGENTS.md · CLAUDE.md', ''], ['Skills', ''], ['ADRs', ''], ['Specs and acceptance criteria', 'Specs y criterios de aceptación'], ['Advisory AI review', 'Review con IA, consultiva'],
         ]} />
-        <Group t={t} kind="hard" href={catalog('5-language-and-compiler')} title={['Code', 'Código']} items={[
+        <Group t={t} kind="hard" href={catalog('5')} title={['Code', 'Código']} items={[
           ['Nullable, warnings as errors', 'Nullable, warnings como error'], ['Roslyn analyzers', 'Analizadores Roslyn'], ['Banned APIs', 'APIs prohibidas'], ['Module boundaries in MSBuild', 'Fronteras entre módulos en MSBuild'],
         ]} />
-        <Group t={t} kind="hard" href={catalog('7-testing-and-functional-verification')} title={['Tests', 'Tests']} items={[
+        <Group t={t} kind="hard" href={catalog('7')} title={['Tests', 'Tests']} items={[
           ['Architecture tests', 'Tests de arquitectura'], ['Authorization tests', 'Tests de autorización'], ['Mutation testing', 'Tests de mutación'], ['Property-based tests', 'Tests de propiedades'],
         ]} />
-        <Group t={t} kind="hard" href={catalog('10-hooks-and-action-mediation')} title={['Harness', 'Arnés']} items={[
+        <Group t={t} kind="hard" href={catalog('10')} title={['Harness', 'Arnés']} items={[
           ['Permissions and deny rules', 'Permisos y reglas deny'], ['PreToolUse and Stop hooks', 'Hooks PreToolUse y Stop'], ['Sandbox and containers', 'Sandbox y contenedores'], ['Restricted network', 'Red restringida'],
         ]} />
-        <Group t={t} kind="hard" href={catalog('12-git-and-delivery')} title={['Pipeline', 'Pipeline']} items={[
+        <Group t={t} kind="hard" href={catalog('12')} title={['Pipeline', 'Pipeline']} items={[
           ['Required checks', 'Checks obligatorios'], ['Protected branches', 'Ramas protegidas'], ['CODEOWNERS', ''], ['NuGet Audit, lock files', 'NuGet Audit, lock files'],
         ]} />
-        <Group t={t} kind="amber" href={catalog('13-runtime-and-observability')} title={['Production', 'Producción']} items={[
+        <Group t={t} kind="amber" href={catalog('13')} title={['Production', 'Producción']} items={[
           ['Feature flags', ''], ['Progressive rollout', 'Despliegue progresivo'], ['Rollback', ''], ['Observability and alerts', 'Observabilidad y alertas'],
         ]} />
       </div>

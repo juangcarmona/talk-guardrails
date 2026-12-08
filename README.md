@@ -17,7 +17,7 @@ Same deck engine and conventions as [*Aligned*](../talk-aligned): a fixed 1920×
 | [`content/open-questions.md`](content/open-questions.md) | Decisions still open |
 | [`research/`](research/) | Text extracted from the original concept decks |
 | `src/scenes.tsx`, `src/talk.tsx` | The sixteen sheets and the stage labels; mirrors `outline.md` |
-| `catalogo/index.html`, `src/catalog/` | The catalogue page next to the deck: `research/guardrails-catalog.md` rendered, one example per guardrail |
+| `catalogo/index.html`, `src/catalog/` | The catalogue page next to the deck: `research/guardrails-catalog.es.md` rendered (the English original with `?lang=en`), one example per guardrail; `#5` opens family 5 |
 | `src/kit.tsx` | The pieces the sheets are built from |
 | `research/snippets/invoices/` | The sample .NET solution and `run.py`, which breaks it and saves the real outputs |
 | `src/road/` | The glyph mountain pass (Canvas 2D), its forms and its light |
