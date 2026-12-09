@@ -1,6 +1,7 @@
 import label from '../research/snippets/dotnet/fixtures/OrderLabel.cs.txt?raw'
 import hookPolicy from '../research/snippets/hook/no-piped-verdicts.mjs?raw'
 import preCommit from '../research/snippets/workflow/.husky/pre-commit?raw'
+import rejectedCommitLog from '../research/snippets/output/netcoreconf/commit-rejected.txt?raw'
 import invoiceRun from '../research/snippets/output/invoices/tamper.txt?raw'
 import { At, Code, type Lang } from './components'
 import type { T } from './i18n'
@@ -16,6 +17,7 @@ import localVersion from '../research/snippets/dotnet/fixtures/local-package-ver
 import invoiceShortcut from '../research/snippets/dotnet/fixtures/OrderInvoicesController.cs.txt?raw'
 import targets from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
+import lighthouseCatalog from '../research/snippets/lighthouse-probe/Catalog/Catalog.csproj?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
 import rawColor from '../research/snippets/workflow/fixtures/OrderBadge.ts.txt?raw'
@@ -86,8 +88,8 @@ export const practiceScenes: Scene[] = [
   </>),
   practice('conventions', 3, ['Which conventions can we enforce?', '¿Qué convenciones podemos forzar?'], 1, t => <>
     <At at={1} className="instruction-list">
-      <div><code>Directory.Build.props</code><span>{t('Shared build settings', 'Configuración común de la build')}</span></div>
       <div><code>.editorconfig</code><span>{t('Rules and severity', 'Reglas y severidad')}</span></div>
+      <div><code>Directory.Build.props</code><span>{t('Shared build settings', 'Configuración común de la build')}</span></div>
       <div><code>Directory.Packages.props</code><span>{t('Package versions', 'Versiones de paquetes')}</span></div>
       <div><code>Directory.Build.targets</code><span>{t('Custom build steps', 'Pasos propios de la build')}</span></div>
     </At>
@@ -133,60 +135,82 @@ export const practiceScenes: Scene[] = [
     <At at={3}><Output id="sonar" t={t} label="dotnet build" filter={/error S6966/} /></At>
     <At at={4}><AgentLine t={t} copy={['I’ll replace app.Run() with await app.RunAsync() and rebuild.', 'Cambiaré app.Run() por await app.RunAsync() y volveré a compilar.']} /></At>
   </>),
-  practice('in-build', 3, ['A public handler breaks the build', 'Un handler público rompe la build'], 2, t => <>
-    <At at={0} until={2}><Snippet file="SubmitOrderHandler.cs · Lighthouse" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>
-    <At at={1} until={2}><Output id="lighthouse-handler" t={t} label="dotnet build" filter={/error LH1001/} /></At>
-    <At at={2} className="practice-stack">
-      <Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/).map(line => line.replace('public class', 'internal sealed class'))} />
+  practice('in-build', 3, ['What if we wrote the rule in Roslyn?', '¿Y si escribimos la regla con Roslyn?'], 3, t => <>
+    <At at={1}><Snippet file="SubmitOrderHandler.cs" lang="csharp" source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} /></At>
+    <At at={1} until={3}>
+      <Snippet file="BackendContractAnalyzer.cs · CheckHandler" lang="csharp" source={[
+        'if (type.TypeKind != TypeKind.Class || !type.AllInterfaces.Any(IsHandler)) return;',
+        'if (type.DeclaredAccessibility == Accessibility.Internal && type.IsSealed) return;',
+      ]} />
+    </At>
+    <At at={2}><Output id="lighthouse-handler" t={t} label="dotnet build" filter={/error LH1001/} /></At>
+    <At at={3} className="practice-stack">
+      <AgentLine t={t} copy={['I’ll make SubmitOrderHandler internal sealed and rebuild.', 'Lo declararé internal sealed y volveré a compilar.']} />
       <Output id="lighthouse-handler-fixed" t={t} label="dotnet build" />
     </At>
   </>),
-  practice('lighthouse-rehearsal', 3, ['Would we notice a disabled analyzer?', '¿Y si se desactiva el analizador?'], 2, t => <>
-    <p className="demo-cue">{t('Invalid module: public handler + forbidden reference', 'Módulo de prueba: handler público + referencia prohibida')}</p>
-    <At at={1} until={2}><Output id="lighthouse-rejected" t={t} label="dotnet build · Catalog.csproj" filter={/error LH100[12]/} /></At>
-    <At at={2}><Output id="lighthouse-rehearsal" t={t} /></At>
+  practice('lighthouse-rehearsal', 3, ['How do we test the analyzer itself?', '¿Cómo probamos el propio analizador?'], 2, t => <>
+    <Snippet file={t('Test module · SubmitOrderHandler.cs', 'Módulo de prueba · SubmitOrderHandler.cs')} lang="csharp"
+      source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
+    <Snippet file={t('Test module · Catalog.csproj', 'Módulo de prueba · Catalog.csproj')} lang="xml"
+      source={matching(lighthouseCatalog, /Billing\.csproj/).map(line => line.trim())} />
+    <At at={1}><Output id="lighthouse-rejected" t={t} label="dotnet build Catalog/Catalog.csproj" filter={/error LH100[12]/} /></At>
+    <At at={2}><Output id="lighthouse-rehearsal" t={t} label={t('Expected rejection · npm run verify:dotnet', 'Rechazo esperado · npm run verify:dotnet')} /></At>
   </>),
-  practice('commit-ci', 4, ['Git hooks with Husky', 'Hooks de Git con Husky'], 2, t => <>
-    <At at={0} until={1} className="practice-stack">
+  practice('commit-ci', 3, ['What can block a commit?', '¿Qué puede impedir un commit?'], 3, t => <>
+    <At at={1} until={2} className="practice-stack">
       <Snippet file=".husky/pre-commit" lang="bash" source={lines(preCommit)} />
-      <Output id="commit-accepted" t={t} label="git commit · pre-commit · *.cs" filter={/\[COMPLETED\].*dotnet format/} />
+      <Code file='git commit -m "orders"' lang="console" className="practice-code demo-console"
+        lines={matching(rejectedCommitLog, /\[COMPLETED\] (dotnet format|\*\.cs)/)}
+        note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} />
     </At>
-    <At at={1} className="practice-stack">
-      <Snippet file=".husky/commit-msg" lang="bash" source={lines(commitMsg)} />
-      <At at={1} until={2}><Output id="commit-rejected" t={t} label="git commit -m orders" /></At>
-      <At at={2}><Output id="commit-accepted" t={t} label={'git commit -m "feat: add order handler"'} filter={/feat: add order handler/} /></At>
+    <At at={2} until={3}><Snippet file=".husky/commit-msg" lang="bash" source={lines(commitMsg)} /></At>
+    <At at={2}><Output id="commit-rejected" t={t} label='git commit -m "orders"' filter={/subject-empty|type-empty/} /></At>
+    <At at={3} className="practice-stack">
+      <AgentLine t={t} copy={['I’ll use feat as the type and say what I added.', 'Pondré feat como tipo y diré qué he añadido.']} />
+      <Output id="commit-accepted" t={t} label='git commit -m "feat: add order handler"' filter={/feat: add order handler/} />
     </At>
   </>, { form: 'steelAlone', end: 3 }),
-  practice('required-check', 4, ['Design tokens in CI', 'Tokens de diseño en CI'], 3, t => <>
-    <p className="demo-cue">{t('Use a token for component colours', 'Usa tokens para los colores del componente')}</p>
-    <At at={0} until={2}><Snippet file="OrderBadge.ts" lang="javascript" source={lines(rawColor)} /></At>
-    <At at={1} until={2}><Output id="tokens-rejected" t={t} /></At>
-    <At at={2} className="practice-stack">
-      <Snippet file="OrderBadge.ts" lang="javascript" source={matching(namedColor, /orderBadge/)} />
+  practice('required-check', 4, ['Can a colour block a merge?', '¿Puede un color bloquear el merge?'], 3, t => <>
+    <At at={0} until={3} className="practice-stack">
+      <p className="demo-cue">{t('Component colours come from design tokens', 'Los colores del componente salen de los tokens')}</p>
+      <Snippet file="OrderBadge.ts" lang="javascript" source={lines(rawColor)} />
+      <At at={1}><Output id="tokens-rejected" t={t} label="Guardrails · node scripts/check-tokens.mjs ui" filter={/raw hex colour/} /></At>
+    </At>
+    <At at={2}><p className="demo-cue">{t('To merge into main, require the Guardrails check', 'Para fusionar en main, exigir el check Guardrails')}</p></At>
+    <At at={3} className="practice-stack">
+      <AgentLine t={t} copy={['I’ll use the surface token for the badge background.', 'Usaré el token de superficie para el fondo.']} />
+      <Snippet file="OrderBadge.ts" lang="javascript" source={lines(namedColor).filter(Boolean)} />
       <Output id="tokens-accepted" t={t} />
     </At>
-    <At at={3}><p className="demo-cue">{t('Require Guardrails to merge', 'Exigir Guardrails para integrar')}</p></At>
   </>),
-  practice('hook', 5, ['Before the agent runs a command', 'Antes de que el agente ejecute el comando'], 2, t => <>
-    <At at={0} until={2}><Snippet file={t('Agent request', 'Petición del agente')} lang="bash" source={['dotnet test | tail -5']} /></At>
-    <At at={1} until={2} className="practice-stack">
+  practice('hook', 5, ['Did the tests actually pass?', '¿Han pasado los tests de verdad?'], 3, t => <>
+    <Snippet file={t('Agent · “I just want the last five lines”', 'Agente · «Solo quiero ver las últimas cinco líneas»')} lang="bash" source={['dotnet test | tail -5']} />
+    <At at={1} until={2}><Code file={t('If it ran · Bash without pipefail', 'Si se ejecutara · Bash sin pipefail')} lang="console"
+      className="practice-code" lines={[t('dotnet test → 1     tail → 0     Bash returns 0', 'dotnet test → 1     tail → 0     Bash devuelve 0')]} /></At>
+    <At at={2} until={3}>
       <Snippet file="PreToolUse · no-piped-verdicts.mjs" lang="javascript"
         source={matching(hookPolicy, /^if \(runsTests|process\.exit\(2\)|^}/)} />
-      <Output id="hook-rejected" t={t} label="PreToolUse" />
     </At>
-    <At at={2}><Snippet file={t('Next request · verify directly', 'Siguiente petición · verificar directamente')} lang="bash" source={['dotnet test']} /></At>
+    <At at={2}><Output id="hook-rejected" t={t} label={t('PreToolUse · command blocked', 'PreToolUse · comando bloqueado')} /></At>
+    <At at={3} className="practice-stack">
+      <AgentLine t={t} copy={['I’ll run dotnet test directly and check its exit code.', 'Lanzaré dotnet test directamente y comprobaré su código de salida.']} />
+      <Output id="arch-test" t={t} />
+    </At>
   </>, { form: 'stop', end: 'halt' }),
-  practice('evidence', 5, ['Two passing tests', 'Dos tests en verde'], 2, t => <>
-    <Code file="dotnet test · Billing.Tests" lang="console" className="practice-code"
-      lines={matching(invoiceRun, /Passed!|exit 0/)} note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} />
-    <At at={1}><Snippet file="TenantA_CannotRead_TenantB_Invoice" lang="csharp" source={[
+  practice('evidence', 0, ['Who has the final say?', '¿Quién tiene la última palabra?'], 4, t => <>
+    <At at={1}><Code file="dotnet test · Billing.Tests" lang="console" className="practice-code demo-console test-verdict"
+      lines={matching(invoiceRun, /Passed!|exit 0/)} note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} /></At>
+    <At at={1} until={2}><p className="demo-cue">{t('Would you approve this PR?', '¿Aprobaríais esta PR?')}</p></At>
+    <At at={2}><Snippet file="TenantA_CannotRead_TenantB_Invoice · 403 → 200" lang="csharp" source={[
       '- Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);',
       '+ Assert.Equal(HttpStatusCode.OK, response.StatusCode);',
     ]} /></At>
-    <At at={2}><p className="demo-cue">{t('Require owner approval for changes to this test', 'Exigir aprobación del equipo al cambiar este test')}</p></At>
+    <At at={3} until={4}><p className="demo-cue">{t(
+      'CODEOWNERS requests a review from the access rule owner',
+      'CODEOWNERS pide revisión a quien responde de la regla de acceso')}</p></At>
+    <At at={4}><p className="demo-cue">{t(
+      'Merge blocked until the rule owner approves',
+      'Merge bloqueado hasta que apruebe la persona responsable')}</p></At>
   </>),
-  practice('greenfield', 6, ['Where to start on Monday', 'Por dónde empezar el lunes'], 1, t => <div className="instruction-list">
-    <div><b>{t('New repo', 'Repo nuevo')}</b><span>{t('One check from the first PR', 'Un comando desde la primera PR')}</span></div>
-    <At at={1}><b>{t('Existing repo', 'Repo existente')}</b><span>{t('The review comment you keep writing', 'El comentario de review que siempre repetís')}</span></At>
-  </div>),
 ]

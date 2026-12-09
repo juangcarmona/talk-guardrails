@@ -28,7 +28,9 @@ export function Stage({ index, step, lang, still = false, onLang }: Props) {
   const scene = scenes[index]
   const t = translator(lang)
   const showsWarningPolicy = scene.id === 'dotnet-kit' || scene.id === 'sonar-in-build'
-  const chapterAct = showsWarningPolicy ? [0, 2][step] ?? scene.act : scene.act
+  const chapterAct = scene.id === 'evidence' ? [0, 0, 0, 2, 3][step] ?? scene.act
+    : scene.id === 'required-check' && step >= 2 ? 3
+    : showsWarningPolicy ? [0, 2][step] ?? scene.act : scene.act
   const chapter = t(...(scene.chapter ?? acts[chapterAct]))
   const official = scene.layout === 'event-cover' || scene.layout === 'sponsors'
   const { shot, at, sheet, hold } = shotFor(index, step)

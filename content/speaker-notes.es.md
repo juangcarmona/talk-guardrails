@@ -48,7 +48,7 @@
 
 ## conventions
 ⏱ 0:15 · Ya hemos decidido qué pasa cuando aparece un warning. ¿Qué convenciones podemos forzar?
-[click] Estos son los cuatro ficheros. Acabamos de usar los props para los warnings. Vamos a abrir .editorconfig.
+[click] Empezamos por .editorconfig. Aquí elegimos las reglas y su severidad. Vamos a ver un ejemplo.
 
 ## editorconfig
 ⏱ 1:15 · Yo odiaba EditorConfig. Y StyleCop también. Ahora llevo varios proyectos en paralelo y no quiero discutir en cada PR lo que ya decidimos como equipo. Lo escribo una vez y cada herramienta sabe qué convención le toca comprobar. Mirad los dos bloques del fichero: arriba CSS, abajo C#.
@@ -74,39 +74,53 @@
 [click] El agente puede hacer el cambio y comprobarlo en el acto. ¿Y cuando la regla que nos interesa solo existe en nuestro equipo?
 
 ## in-build
-⏱ 1:00 · En Lighthouse los handlers de comandos deben ser internal sealed. Enseña la declaración pública y deja que alguien diga qué le falta.
-[click] LH1001 nombra el handler y pide los dos modificadores. Ahora la convención tiene una implementación ejecutable.
-[click] Cambia la declaración y señala la build corregida. Con este mensaje el agente puede corregir el tipo y repetir el mismo comando.
+⏱ 1:00 · La de RunAsync ya venía escrita. ¿Y si quiero que la build entienda una decisión que hemos tomado nosotros? En un framework que estoy probando en casa, los handlers se quedan dentro del módulo. No quiero que otro proyecto los use directamente ni que nadie herede de ellos.
+[click] Mirad SubmitOrderHandler. Para C# esto es perfectamente válido. En nuestro analizador, Roslyn nos da el tipo y sus interfaces. La primera línea selecciona las clases que implementan una interfaz de handler. La segunda deja pasar las que son internal y sealed. Esta es pública, así que el analizador señala la declaración.
+[click] Ahí está LH1001. El identificador y el mensaje los hemos escrito nosotros. El agente recibe el nombre del tipo, el fichero y los dos modificadores que le faltan.
+[click] Cambia la declaración, repite dotnet build y pasa. Tenemos otra regla del mismo analizador: Catalog puede referenciar Billing.Contracts, pero apuntar directamente a Billing dispara LH1002. Con esas dos reglas, ¿cómo sabríamos que siguen funcionando si mañana se deja de cargar el analizador?
 
 ## lighthouse-rehearsal
-⏱ 1:15 · Imagina que en el próximo cambio de paquetes dejamos de cargar el analizador. ¿Cómo nos enteramos si todo el código bueno sigue compilando? Guardamos un módulo deliberadamente incorrecto.
-[click] El módulo tiene dos defectos conocidos. Compilarlo debe fallar por LH1001 y LH1002. Un error ajeno, por sí solo, no satisface el ensayo.
-[click] La salida de verify:dotnet es verde porque observó el rechazo esperado. Si la build inválida pasa o falta un diagnóstico, el verificador falla. Quien mantenga la regla puede revisar el registro del analizador antes de tocar el módulo de prueba.
+⏱ 1:15 · En la 16 arreglamos el handler. Aquí lo dejamos público a propósito. Mirad la segunda línea: Catalog apunta directamente a Billing y se salta Billing.Contracts. Son dos decisiones que nuestro analizador debería detectar. Antes de compilar, ¿qué dos errores esperamos?
+[click] LH1001 señala el handler: tiene que ser internal sealed. LH1002 señala la referencia: para cruzar de módulo hay que pasar por los contratos. La build devuelve 1. Si solo mirásemos ese 1, nos valdría hasta un punto y coma olvidado.
+[click] El verificador exige que la build falle y que aparezcan los dos diagnósticos. Aquí los ha encontrado: la prueba pasa. Si mañana desaparece LH1002, la build puede seguir fallando por el handler y la prueba se pondrá roja. Entonces le pediría al agente que averigüe por qué ha dejado de saltar LH1002 y repita la prueba. Estos dos defectos se quedan en el módulo de prueba.
 
 ## commit-ci
-⏱ 3:00 · Hasta aquí hemos comprobado código. Git también tiene puntos donde intervenir. Husky instala los hooks en esta demo. En pre-commit, lint-staged selecciona los .cs preparados y lanza dotnet format sobre esos archivos. Señala la línea COMPLETED del commit aceptado.
-[click] En commit-msg Git entrega la ruta del mensaje a commitlint. «orders» no trae tipo ni asunto según esta convención. El hook devuelve 1 y ese commit local no se crea. Esta es la regla que a mí se me olvidaba.
-[click] El agente corrige el mensaje y Git crea el commit. Otros clientes pueden saltarse los hooks locales. En la PR, CI puede verificar el rango de commits entre base y head y la rama puede exigir ese check.
+⏱ 3:00 · El handler ya compila, el analizador funciona y el agente quiere guardar el cambio. ¿Quién decide ahora si se puede crear el commit? Git nos da dos momentos para intervenir. En este repo los hooks se instalan con Husky.
+[click] El agente intenta hacer un commit con el mensaje «orders». Primero entra pre-commit. lint-staged selecciona los .cs preparados y dotnet format aplica el formato a esos ficheros. Aquí solo entra SubmitOrderHandler.cs. COMPLETED: Git puede seguir hasta el mensaje. Si falla la tarea, el commit se detiene aquí.
+[click] Mismo intento. Ahora Git pasa a commit-msg la ruta del fichero que contiene «orders». commitlint espera un mensaje del tipo «feat: add order handler». ¿Qué tipo de cambio es «orders»? ¿Qué hemos hecho con los pedidos? Faltan el tipo y el asunto. El hook devuelve 1 y Git no crea el commit.
+[click] El agente vuelve a intentarlo con «feat: add order handler». Se ejecutan los hooks de nuevo, aparece el hash y ahora sí hay commit. Los dos hooks son guardarraíles duros para esta operación local. Cuando se ejecutan, un fallo bloquea el commit. Para exigir una regla a todo el equipo al integrar, ¿dónde la pondríais? Pasamos a CI.
 
 ## required-check
-⏱ 3:00 · Volvemos a la skill. El diseño pide tokens. Mirad el fondo del componente. El script de esta demo inspecciona literales hexadecimales en TS y TSX fuera de la carpeta de tokens. Podríais aplicar una regla equivalente a CSS con el analizador adecuado.
-[click] OrderBadge.ts:1. Ahí está el #ffffff que la guía pedía evitar. El comando de CI devuelve 1.
-[click] El agente sustituye el literal por tokens.surface. Mismo comando, exit 0. Dejad que se lean ambos estados.
-[click] Para que el rojo anterior frene la integración, el ruleset de la rama tiene que exigir Guardrails. La captura es del script. La obligatoriedad es una decisión del equipo en el servidor.
+⏱ 3:00 · El hook nos ha dejado crear el commit. Ahora abrimos una PR. Mirad el fondo de este componente: blanco, tal como pide diseño. ¿Qué pasará el día que diseño cambie el color de las superficies? Ese #ffffff escrito a mano se quedará blanco. Por eso la guía pide usar el token.
+[click] Al abrir o actualizar la PR, el job Guardrails ejecuta este script. Busca colores hexadecimales en los TS y TSX de la interfaz, fuera de la carpeta de tokens. Marca OrderBadge.ts, línea 1, y devuelve 1. La pregunta para el público: con ese check en rojo, ¿se puede fusionar todavía?
+[click] Depende de la rama de destino. Para impedir el merge en main, en un ruleset activo que se aplique a main exigimos que pase Guardrails. El workflow ejecuta la comprobación y el ruleset le da esa consecuencia. Señala la barrera roja mientras el diagnóstico sigue en pantalla.
+[click] El agente encuentra tokens.surface, lo importa y lo usa para el fondo. Hoy ese token también vale #ffffff. Si diseño lo cambia mañana, el componente seguirá el cambio. El mismo script devuelve 0. Al subir la corrección, CI vuelve a comprobar la PR. Si el resto del job pasa, este check deja de bloquear el merge.
 
 ## hook
-⏱ 2:30 · En el hook de Git, Git estaba a punto de crear un commit. Aquí el agente está a punto de usar una herramienta. Propone dotnet test con tail para leer solo las últimas líneas. Sin pipefail, el estado del pipe es el de tail.
-[click] El host consulta PreToolUse antes de lanzar el shell. Este hook reconoce ese patrón y devuelve 2. En esta integración el host deniega la llamada y el agente recibe el motivo. Todavía no se han ejecutado los tests.
-[click] El agente puede solicitar dotnet test directamente. Para aceptar la PR, CI ejecuta los tests sobre el commit candidato y guarda su propio resultado. El hook solo cubre el patrón de texto mostrado.
+⏱ 2:30 · Venimos de exigir un check verde para fusionar. ¿Y si llevamos días fiándonos del verde equivocado? Creo recordar que en un proyecto el agente añadió ese «tail menos cinco» para ver cómo habían acabado los tests. Tiene sentido: el log es largo y el resumen suele estar al final. El comando se quedó ahí. Creo que estuvimos una semana o más pensando que todo pasaba.
+[click] Mirad los dos números. El test ha fallado y devuelve 1. ¿Y tail? Le pedimos cinco líneas, nos da cinco líneas y devuelve 0. En Bash, sin pipefail, ese último cero es el que recibe quien lanzó el comando. En el texto puede poner «Failed!» y el paso seguir en verde.
+[click] Volvemos a la petición, antes de arrancar Bash. El arnés pasa el comando al hook PreToolUse. Este hook reconoce el patrón y devuelve 2. El arnés bloquea la llamada y entrega el motivo al agente. Ese 2 es del hook: todavía no hay resultado de los tests.
+[click] El mensaje sugiere pipefail. Aquí el agente elige algo más sencillo: pide dotnet test directamente sobre la solución ya compilada. Volvemos al controlador de la nueve. Ahora el 1 sí viene de los tests y tenemos el nombre del controlador para investigar. Para enlazar con la siguiente: «Ya sabemos de dónde sale el resultado. Si mañana vemos dos tests en verde, ¿qué nos habrán demostrado?».
 
 ## evidence
-⏱ 3:30 · Un caso de la demo de facturas. La regla es que A no puede leer una factura de B. El verificador devuelve dos tests verdes. Dadles un momento. ¿Aprobaríais el cambio?
-[click] En esta variante se ha quitado la comprobación del tenant y se ha cambiado lo esperado de Forbidden a OK. Lee el nombre del test en voz alta. El proceso comprobó exactamente lo que decía la aserción modificada.
-[click] Una medida que podemos tomar: exigir revisión del propietario al cambiar estos tests y el workflow que los ejecuta. En el IDE puedo mirar el diff. En un comando supervisado puedo pedir aprobación. Para una software factory desatendida delimito permisos, fijo un máximo de intentos y asigno a alguien el caso pendiente. CI verifica el commit y entregamos el artefacto de esa ejecución.
+⏱ 3:30 · Imaginad que le pedimos al agente que refactorice la consulta de facturas. Puede reorganizar el código. Los clientes deberían poder seguir viendo exactamente las mismas facturas. El agente nos abre una PR.
+[click] Señala el resultado: dos tests ejecutados, dos en verde. ¿Quién aprobaría esta PR? ¿Quién quiere ver el diff? Espera a que levanten la mano.
+[click] Leed el nombre: A no puede leer la factura de B. Antes el test esperaba un 403. Durante el refactor se pierde la comprobación del tenant y el endpoint devuelve 200. Imaginad que el agente interpreta el fallo como un test desactualizado y cambia el valor esperado a OK. Ahora A recibe la factura de B y el test pasa precisamente por eso. ¿En qué momento del refactor autorizamos ese cambio?
+[click] ¿Quién responde en vuestro proyecto de qué facturas puede ver cada cliente? En CODEOWNERS asignamos este fichero de tests a esa persona. Si la PR cambia la aserción, le llega una petición de revisión. Mientras sea opcional, se puede fusionar sin su visto bueno.
+[click] Ahora main exige su aprobación. Los dos tests siguen verdes y el merge espera. La persona responsable puede preguntar: «Pedimos un refactor. ¿Quién autorizó cambiar lo que puede leer un cliente?». Si la regla sigue vigente, pide restaurar la comprobación de acceso y el 403 esperado, y volver a ejecutar los tests.
 
-## greenfield
-⏱ 2:00 · Si el repo nace el lunes, elegid un límite del primer cambio y dejad un comando que cualquiera pueda ejecutar, también CI y el agente. Probadlo con un caso que deba fallar.
-[click] Si lleváis años con el repo, abrid el historial de PR. ¿Qué comentario os habéis cansado de escribir? Guardad el ejemplo, ejecutad el check en un módulo y mirad si el mensaje ayuda a corregirlo. Cuando os fiéis de él, exigidlo donde deba bloquear.
+## roadmap
+⏱ 3:00 · Volvamos a las facturas. ¿Dónde habríamos podido pillar lo del 403? Empecemos en producto. La spec dice quién puede ver cada factura. Una skill le enseña al agente dónde leerla y cómo proponer un cambio. Podemos exigir que la persona responsable apruebe los cambios de alcance antes de integrar la spec.
+[click] En el backlog, la plantilla pregunta «¿Qué pasa si intento abrir una factura de otro cliente?». Podemos exigir a cualquiera que rellene los criterios y reservar a un rol el paso a Ready. Comprobar que hay texto es fácil. Juzgar si el criterio sirve lleva una revisión. Eso forma parte de nuestra Definition of Ready si así lo acordamos.
+[click] ¿Dónde busca el agente la arquitectura? Si usamos arc42, la vista de módulos vive en la documentación de arquitectura y los ADR recogen decisiones concretas. Podemos indicar ambas rutas en las instrucciones. Si acordamos que Orders solo accede a Billing por sus contratos, ya sabemos escribir el test que lo comprueba.
+[click] Contexto. ¿Qué queremos cambiar? Le damos el número de ticket y le pedimos que lea el criterio de aceptación. Sigue las instrucciones del repo. En este refactor, el cliente debe seguir viendo solo sus facturas.
+[click] Desarrollo. Las skills y las instrucciones específicas también forman parte del contexto. Recogen nuestras decisiones de arquitectura y diseño y los estándares del equipo. Al escribir la consulta, ¿en qué capa la ponemos?
+[click] Tooling. ¿Os acordáis del tail? El hook bloqueó ese comando y explicó por qué. El agente corrigió la llamada. También podemos limitar los reintentos para que el agente pare si insiste con el mismo error.
+[click] Build and test. Un warning puede dejar la build en verde. Con warnings as errors, ese mismo diagnóstico la detiene. Si falla el test de arquitectura, movemos la consulta y volvemos a probar.
+[click] Commits. En la demo usamos Husky para instalar los hooks de Git. También se pueden configurar directamente. pre-commit comprueba el formato y commit-msg revisa el mensaje. Si rechaza «orders», corregimos el mensaje y repetimos el commit.
+[click] Abrimos la pull request. CI repite las comprobaciones. Para integrar exigimos los checks en verde y, si cambia el test de acceso, la aprobación de quien responde por esa regla. Volvemos al 403 de hace un momento.
+[click] Tras el merge vienen los gates de despliegue. En preproducción, un smoke test comprueba que la API responde a una petición básica. Si falla, paramos ahí. Si pasa, queda el segundo gate de este ejemplo. ¿Quién autoriza el paso a producción?
+[click] Con tráfico real, una alerta nos avisa de que suben los errores. Si el despliegue progresivo está configurado para detenerse al superar ese umbral, la siguiente tanda de usuarios espera. Del incidente puede salir un test de regresión o una tarea de mantenimiento. Avanza al mirador.
 
 ## contact
-⏱ 2:00 · Mientras el coche llega al mirador, deja la pregunta y el QR en pantalla. Elige un caso de la sala si sobra tiempo de charla. Este tramo absorbe hasta dos minutos de margen; al minuto 40 empiezan los cinco minutos de preguntas.
+⏱ 1:00 · «Pensad en la última vez que un agente os dejó un cambio que parecía bueno. ¿Qué os habría ayudado ahí? ¿Bastaba con que os avisara o tenía que parar?». Deja que miren la carretera y cierra con la pregunta de la pantalla. El QR lleva al catálogo. Deja el mirador proyectado durante los cinco minutos de preguntas.

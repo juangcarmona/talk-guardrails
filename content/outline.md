@@ -19,14 +19,15 @@
 | 18:30–19:15 | `central-version` | xUnit y la versión central de NuGet |
 | 19:15–20:30 | `module-reference` | Verificar el aislamiento entre Orders y Billing |
 | 20:30–21:45 | `sonar-in-build` | Las reglas de Sonar antes de la PR |
-| 21:45–22:45 | `in-build` | Lighthouse y LH1001 |
+| 21:45–22:45 | `in-build` | Una regla propia con Roslyn |
 | 22:45–24:00 | `lighthouse-rehearsal` | Probar que el analizador rechaza |
 | 24:00–27:00 | `commit-ci` | Pre-commit y commit-msg |
 | 27:00–30:00 | `required-check` | La guía de diseño en CI |
-| 30:00–32:30 | `hook` | La llamada antes de ejecutarse |
-| 32:30–36:00 | `evidence` | Dos tests en verde |
-| 36:00–38:00 | `greenfield` | El primer cambio del lunes |
-| 38:00–40:00 | `contact` | Mirador y paso a preguntas |
-| 40:00–45:00 | `contact` | Preguntas y QR del catálogo |
+| 30:00–32:30 | `hook` | ¿Han pasado los tests de verdad? |
+| 32:30–36:00 | `evidence` | ¿Quién tiene la última palabra? |
+| 36:00–38:00 | `roadmap` | Producto, criterios para pasar a Ready, decisiones de arquitectura y recorrido de Desarrollo hasta el commit |
+| 38:00–39:00 | `roadmap` | PR e integración, despliegue, operación y mantenimiento |
+| 39:00–40:00 | `contact` | Mirador y pregunta final |
+| 40:00–45:00 | `contact` | Preguntas con el QR del catálogo en pantalla |
 
 Las [notas ES](speaker-notes.es.md) y [EN](speaker-notes.md) acompañan cada clic. Las demos .NET y de CI usan [capturas del repo](../research/snippets/output/netcoreconf/). La [captura de facturas](../research/snippets/output/invoices/tamper.txt) procede del [ensayo de la rama de Barcelona](https://github.com/juangcarmona/talk-guardrails/blob/d6ed6bc/research/snippets/invoices/run.py). El [catálogo](../research/guardrails-catalog.es.md) amplía MSBuild, OpenSpec y otras reglas.

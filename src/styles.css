@@ -157,6 +157,7 @@ code, pre, kbd { font-family: var(--mono); }
 .code.practice-code figcaption { font-size: 19px; padding: 7px 16px; overflow-wrap: anywhere; }
 .code.practice-code .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code.demo-console .term-line { animation: none; clip-path: none; }
+.test-verdict .term-line:first-child { color: #4ec98a; font-weight: 700; }
 .build-warning { --build-accent: var(--soft); }
 .build-error { --build-accent: var(--hard); }
 .build-warning .demo-console figcaption, .build-error .demo-console figcaption {
