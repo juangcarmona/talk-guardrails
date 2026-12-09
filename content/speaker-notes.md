@@ -99,9 +99,18 @@
 [click] This variant removed the tenant check and changed the expected response from Forbidden to OK. Read the name of the test aloud. The runner checked exactly what the edited assertion said.
 [click] One policy we can choose: require owner review for edits to these tests and the workflow that runs them. In the IDE I can inspect the diff. A supervised command can ask for approval. For an unattended software factory I scope permissions, cap retries and assign unresolved work to someone. CI verifies the commit and we ship the artifact from that run.
 
-## greenfield
-⏱ 2:00 · If the repo starts on Monday, pick a boundary in the first change and provide one check everyone can run, including CI and the agent. Try it on a case that should fail.
-[click] If the repo has been around for years, open the PR history. Which comment are you tired of writing? Keep the example, run a check in one module and see whether its message helps fix the code. Once you trust it, require it at the step you want to block.
+## roadmap
+⏱ 3:00 · Back to the invoices. Where could we have caught that 403? Start with product. The spec says who can see each invoice. A skill shows the agent where to read it and how to propose a change. We can require the person responsible for scope to approve a change before the new spec merges.
+[click] In the backlog, the template asks, “What happens if I try to open another customer’s invoice?” We can require everyone to fill in acceptance criteria and give one role permission to move work to Ready. Checking for text is easy. Deciding whether the criterion is any good takes a review. That can be part of our Definition of Ready.
+[click] Where does the agent look for the architecture? If we use arc42, the architecture docs contain the module view and ADRs record individual decisions. The repo instructions can point to both. If Orders must go through Billing’s contracts, we already know how to test that boundary.
+[click] Context. What are we changing? Give the agent the ticket number and ask it to read the acceptance criterion. It follows the repo instructions. In this refactor, customers must still see only their own invoices.
+[click] Development. Skills and task-specific instructions are part of the context too. They capture our architecture and design decisions and our coding standards. When we write the query, which layer does it belong in?
+[click] Tooling. Remember tail? The hook blocked that command and explained why. The agent corrected the call. We can also cap retries so the agent stops if it keeps hitting the same error.
+[click] Build and test. A warning can leave the build green. With warnings as errors, that same diagnostic stops it. If the architecture test fails, move the query and try again.
+[click] Commits. In the demo we use Husky to install Git hooks. You can also configure them directly. pre-commit checks formatting and commit-msg checks the message. If it rejects “orders”, fix the message and retry the commit.
+[click] Open the pull request. CI runs the checks again. Merging requires green checks and, if the access test changes, approval from the person responsible for that rule. That brings us back to the 403.
+[click] After the merge come the deployment gates. In staging, a smoke test checks that the API responds to a basic request. If it fails, we stop there. If it passes, there’s a second gate in this example. Who approves the production deployment?
+[click] With live traffic, an alert tells us errors are rising. If the rollout is configured to stop at that threshold, the next group of users waits. The incident might give us a regression test or a maintenance task. Advance to the lookout.
 
 ## contact
-⏱ 2:00 · As the car arrives at the lookout, leave the question and QR up. Take one example from the room if there is speaking time left. This stretch absorbs up to two minutes of slack. Start the five-minute Q&A at minute 40.
+⏱ 1:00 · “Think of the last time an agent gave you a change that looked right. What would have helped you catch it? Would a warning have been enough, or should something have stopped?” Give the room a moment, then ask the question on screen. The QR code opens the catalogue. Leave the lookout up for the five minutes of Q&A.

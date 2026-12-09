@@ -167,8 +167,4 @@ export const practiceScenes: Scene[] = [
     ]} /></At>
     <At at={2}><p className="demo-cue">{t('Require owner approval for changes to this test', 'Exigir aprobación del equipo al cambiar este test')}</p></At>
   </>),
-  practice('greenfield', 6, ['Where to start on Monday', 'Por dónde empezar el lunes'], 1, t => <div className="instruction-list">
-    <div><b>{t('New repo', 'Repo nuevo')}</b><span>{t('One check from the first PR', 'Un comando desde la primera PR')}</span></div>
-    <At at={1}><b>{t('Existing repo', 'Repo existente')}</b><span>{t('The review comment you keep writing', 'El comentario de review que siempre repetís')}</span></At>
-  </div>),
 ]
