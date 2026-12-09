@@ -140,6 +140,14 @@ code, pre, kbd { font-family: var(--mono); }
 .demo-cue { margin: 0; padding: 16px 25px; width: fit-content; color: var(--ink); background: rgb(13 15 18 / 96%); border-left: 6px solid var(--act); font-size: 38px; }
 .agent-cue { display: flex; align-items: baseline; gap: 24px; border-left-color: var(--soft); }
 .agent-cue strong { color: var(--soft-strong); }
+.invoice-boundary { display: grid; align-items: center; gap: 24px; }
+.invoice-boundary img { display: block; width: min(100%, 1120px); margin-inline: auto; }
+.invoice-evidence:not(.on) { display: none; }
+.invoice-boundary:has(.invoice-evidence.on) { grid-template-columns: 42% minmax(0, 1fr); }
+.invoice-evidence { display: grid; gap: 18px; }
+.invoice-evidence .code.practice-code pre { font-size: 30px; }
+.scene[data-scene='editorconfig'] .practice-stack { gap: 14px; }
+.scene[data-scene='editorconfig'] .code.practice-code pre { font-size: 30px; }
 .practice-note {
   margin: 0; padding: 14px 20px; background: rgb(13 15 18 / 97%);
   font-size: 31px; line-height: 1.2;
@@ -149,6 +157,7 @@ code, pre, kbd { font-family: var(--mono); }
 .code.practice-code figcaption { font-size: 19px; padding: 7px 16px; overflow-wrap: anywhere; }
 .code.practice-code .term-line { white-space: pre-wrap; overflow-wrap: anywhere; }
 .code.demo-console .term-line { animation: none; clip-path: none; }
+.test-verdict .term-line:first-child { color: #4ec98a; font-weight: 700; }
 .build-warning { --build-accent: var(--soft); }
 .build-error { --build-accent: var(--hard); }
 .build-warning .demo-console figcaption, .build-error .demo-console figcaption {

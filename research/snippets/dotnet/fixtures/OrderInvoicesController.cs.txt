@@ -1,0 +1,12 @@
+using Billing.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Orders.Api.Controllers;
+
+[ApiController]
+[Route("orders/{orderId:int}/invoiced")]
+public sealed class OrderInvoicesController : ControllerBase
+{
+    [HttpGet]
+    public bool Get(int orderId) => InvoiceStore.ExistsForOrder(orderId);
+}

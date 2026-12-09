@@ -147,7 +147,7 @@
   "sonar": {
     "command": "dotnet build Shop.sln --no-restore -t:Rebuild --nologo",
     "lines": [
-      "src\\Orders.Api\\Program.cs(23,1): error S6966: Await RunAsync instead. [src\\Orders.Api\\Orders.Api.csproj]",
+      "src\\Orders.Api\\Program.cs(26,1): error S6966: Await RunAsync instead. [src\\Orders.Api\\Orders.Api.csproj]",
       "Build FAILED."
     ],
     "exitCode": 1

@@ -3,6 +3,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddHttpClient("Billing", client =>
+    client.BaseAddress = new Uri(builder.Configuration["Billing:BaseUrl"]
+        ?? throw new InvalidOperationException("Set Billing:BaseUrl to the Billing API address.")));
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
