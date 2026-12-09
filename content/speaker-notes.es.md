@@ -99,9 +99,18 @@
 [click] En esta variante se ha quitado la comprobación del tenant y se ha cambiado lo esperado de Forbidden a OK. Lee el nombre del test en voz alta. El proceso comprobó exactamente lo que decía la aserción modificada.
 [click] Una medida que podemos tomar: exigir revisión del propietario al cambiar estos tests y el workflow que los ejecuta. En el IDE puedo mirar el diff. En un comando supervisado puedo pedir aprobación. Para una software factory desatendida delimito permisos, fijo un máximo de intentos y asigno a alguien el caso pendiente. CI verifica el commit y entregamos el artefacto de esa ejecución.
 
-## greenfield
-⏱ 2:00 · Si el repo nace el lunes, elegid un límite del primer cambio y dejad un comando que cualquiera pueda ejecutar, también CI y el agente. Probadlo con un caso que deba fallar.
-[click] Si lleváis años con el repo, abrid el historial de PR. ¿Qué comentario os habéis cansado de escribir? Guardad el ejemplo, ejecutad el check en un módulo y mirad si el mensaje ayuda a corregirlo. Cuando os fiéis de él, exigidlo donde deba bloquear.
+## roadmap
+⏱ 3:00 · Volvamos a las facturas. ¿Dónde habríamos podido pillar lo del 403? Empecemos en producto. La spec dice quién puede ver cada factura. Una skill le enseña al agente dónde leerla y cómo proponer un cambio. Podemos exigir que la persona responsable apruebe los cambios de alcance antes de integrar la spec.
+[click] En el backlog, la plantilla pregunta «¿Qué pasa si intento abrir una factura de otro cliente?». Podemos exigir a cualquiera que rellene los criterios y reservar a un rol el paso a Ready. Comprobar que hay texto es fácil. Juzgar si el criterio sirve lleva una revisión. Eso forma parte de nuestra Definition of Ready si así lo acordamos.
+[click] ¿Dónde busca el agente la arquitectura? Si usamos arc42, la vista de módulos vive en la documentación de arquitectura y los ADR recogen decisiones concretas. Podemos indicar ambas rutas en las instrucciones. Si acordamos que Orders solo accede a Billing por sus contratos, ya sabemos escribir el test que lo comprueba.
+[click] Contexto. ¿Qué queremos cambiar? Le damos el número de ticket y le pedimos que lea el criterio de aceptación. Sigue las instrucciones del repo. En este refactor, el cliente debe seguir viendo solo sus facturas.
+[click] Desarrollo. Las skills y las instrucciones específicas también forman parte del contexto. Recogen nuestras decisiones de arquitectura y diseño y los estándares del equipo. Al escribir la consulta, ¿en qué capa la ponemos?
+[click] Tooling. ¿Os acordáis del tail? El hook bloqueó ese comando y explicó por qué. El agente corrigió la llamada. También podemos limitar los reintentos para que el agente pare si insiste con el mismo error.
+[click] Build and test. Un warning puede dejar la build en verde. Con warnings as errors, ese mismo diagnóstico la detiene. Si falla el test de arquitectura, movemos la consulta y volvemos a probar.
+[click] Commits. En la demo usamos Husky para instalar los hooks de Git. También se pueden configurar directamente. pre-commit comprueba el formato y commit-msg revisa el mensaje. Si rechaza «orders», corregimos el mensaje y repetimos el commit.
+[click] Abrimos la pull request. CI repite las comprobaciones. Para integrar exigimos los checks en verde y, si cambia el test de acceso, la aprobación de quien responde por esa regla. Volvemos al 403 de hace un momento.
+[click] Tras el merge vienen los gates de despliegue. En preproducción, un smoke test comprueba que la API responde a una petición básica. Si falla, paramos ahí. Si pasa, queda el segundo gate de este ejemplo. ¿Quién autoriza el paso a producción?
+[click] Con tráfico real, una alerta nos avisa de que suben los errores. Si el despliegue progresivo está configurado para detenerse al superar ese umbral, la siguiente tanda de usuarios espera. Del incidente puede salir un test de regresión o una tarea de mantenimiento. Avanza al mirador.
 
 ## contact
-⏱ 2:00 · Mientras el coche llega al mirador, deja la pregunta y el QR en pantalla. Elige un caso de la sala si sobra tiempo de charla. Este tramo absorbe hasta dos minutos de margen; al minuto 40 empiezan los cinco minutos de preguntas.
+⏱ 1:00 · «Pensad en la última vez que un agente os dejó un cambio que parecía bueno. ¿Qué os habría ayudado ahí? ¿Bastaba con que os avisara o tenía que parar?». Deja que miren la carretera y cierra con la pregunta de la pantalla. El QR lleva al catálogo. Deja el mirador proyectado durante los cinco minutos de preguntas.
