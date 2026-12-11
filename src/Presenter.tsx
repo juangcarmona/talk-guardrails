@@ -5,7 +5,8 @@ import { channel, next, toHash, type Message } from './nav'
 import { notes, notesEs } from './notes'
 import { acts, scenes } from './scenes'
 
-const TALK_SECONDS = 40 * 60
+import { paceAt, resetClock, TALK_SECONDS, toggleClock, useTalkClock } from './talk-clock'
+
 const SESSION_SECONDS = 45 * 60
 
 function clock(seconds: number) {
@@ -16,14 +17,12 @@ function clock(seconds: number) {
 /** Speaker view in a second window: notes for the current step, timer, current and next position. */
 export function Presenter() {
   const { position, go, ref } = usePosition({ broadcast: true, transitions: false })
-  // The timer starts when the presenter window opens, including the title beat.
-  // Starting only after leaving the title made the declared opening time invisible.
-  const [started, setStarted] = useState<number>(() => Date.now())
-  const [now, setNow] = useState(Date.now())
+  const { elapsed, now } = useTalkClock(false)
   const [, setBlackout] = useState(false)
   const [lang, setLang] = useLang()
   const t = translator(lang)
   const extra = useCallback((action: string) => {
+    if (action === 'clock') toggleClock()
     if (action === 'blackout') setBlackout(on => { channel?.postMessage({ type: 'blackout', on: !on } satisfies Message); return !on })
     if (action === 'pause') channel?.postMessage({ type: 'pause' } satisfies Message)
   }, [])
@@ -37,13 +36,11 @@ export function Presenter() {
     channel?.postMessage({ type: 'hello' } satisfies Message)
     return () => channel?.removeEventListener('message', onMessage)
   }, [])
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(timer) }, [])
   useEffect(() => { document.title = `Presenter · ${t(...scenes[position.index].title)}` }, [position.index, t])
 
   const scene = scenes[position.index]
   const upcoming = next(position)
   const segments = (lang === 'es' ? notesEs : notes)[scene.id] ?? ['(no notes)']
-  const elapsed = (now - started) / 1000
   const inQuestions = elapsed >= TALK_SECONDS
   const remaining = (inQuestions ? SESSION_SECONDS : TALK_SECONDS) - elapsed
   const base = location.pathname
@@ -51,16 +48,12 @@ export function Presenter() {
   return <main className="presenter">
     <header>
       <span className="p-scene">{position.index + 1}/{scenes.length} · {t(...(scene.chapter ?? acts[scene.act])) || '—'} · <b>{scene.kind === 'scene' ? '▶ ' : ''}{t(...scene.title)}</b> · <code>{scene.id}</code> · step {position.step}/{scene.steps}</span>
-      <span className={`p-timer ${remaining < (inQuestions ? 60 : 300) ? 'warn' : ''}`}>
+      <span className="p-timer" data-pace={paceAt(scene.id, elapsed)}>
         {clock(elapsed)} <small>/ 45:00 · {inQuestions ? t('Q&A', 'Preguntas') : t('Talk', 'Charla')} {clock(remaining)}</small>
       </span>
       <span className="p-clock">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
       <button type="button" onClick={() => setLang(lang === 'en' ? 'es' : 'en')}>{lang === 'en' ? 'ES' : 'EN'}</button>
-      <button type="button" onClick={() => {
-        const resetAt = Date.now()
-        setStarted(resetAt)
-        setNow(resetAt)
-      }}>{t('Reset timer', 'Reiniciar reloj')}</button>
+      <button type="button" onClick={() => resetClock(position.index === 0)}>{t('Reset timer', 'Reiniciar reloj')}</button>
     </header>
     <section className="p-current"><iframe title="Current" src={`${base}?embed&lang=${lang}${toHash(position)}`} /></section>
     <section className="p-next">
@@ -70,6 +63,6 @@ export function Presenter() {
     <section className="p-notes">
       {segments.map((text, k) => <p key={k} className={k === position.step ? 'now' : k < position.step ? 'done' : ''}>{text}</p>)}
     </section>
-    <footer>→ / PageDown next · ← / PageUp back · B blackout · M start, then pause the road · keys work in either window</footer>
+    <footer>→ / PageDown next · ← / PageUp back · B blackout · M start, then pause the road · T {t('show/hide projected clock', 'mostrar/ocultar reloj proyectado')} · keys work in either window</footer>
   </main>
 }

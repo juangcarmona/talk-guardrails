@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { channel, keyAction, next, parseHash, previous, same, toHash, type Message, type Position } from './nav'
 import { initialLang, storeLang, translator, type Lang } from './i18n'
 import { scenes } from './scenes'
+import { startClock, toggleClock } from './talk-clock'
 import { Stage } from './Stage'
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -36,6 +37,7 @@ export function usePosition({ broadcast, transitions }: { broadcast: boolean; tr
     const rearrangesGuardrailCards = !sceneChanges && scenes[source.index].id === 'two-kinds'
       && (source.step < 2) !== (target.step < 2)
     const followsOpening = scenes[source.index].id === 'title' && scenes[target.index].id === 'three-roads' && target.step === 0
+    if (announce && source.index === 0 && target.index > 0) startClock()
     ref.current = target
     history.replaceState(null, '', toHash(target))
     const apply = () => flushSync(() => setPosition(target))
@@ -115,6 +117,7 @@ export function Deck() {
   const toggleFullscreen = useCallback(() => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen() }, [])
 
   const extra = useCallback((action: string) => {
+    if (action === 'clock') toggleClock()
     if (action === 'presenter') window.open(`${location.pathname}?presenter&lang=${lang}${toHash(ref.current)}`, 'guardrails-presenter', 'width=1400,height=860')
     if (action === 'blackout') setBlackout(on => { channel?.postMessage({ type: 'blackout', on: !on } satisfies Message); return !on })
     if (action === 'fullscreen') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
