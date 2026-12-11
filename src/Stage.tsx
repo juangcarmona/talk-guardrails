@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { StepContext } from './components'
+import { paceAt, useTalkClock } from './talk-clock'
 import { Field } from './Field'
 import { translator, type Lang } from './i18n'
 import { acts, scenes, type Shot } from './scenes'
@@ -44,9 +45,14 @@ export function Stage({ index, step, lang, still = false, onLang }: Props) {
     {index === 0 && onLang && <nav className="lang-toggle" aria-label={t('Presentation language', 'Idioma de la presentación')}>
       {(['en', 'es'] as const).map(value => <button key={value} type="button" lang={value} aria-pressed={lang === value} onClick={() => onLang(value)}>{value.toUpperCase()}</button>)}
     </nav>}
-    <p className="sheet-block" aria-hidden="true">
-      {/* The audience sees only the kilometre post; the id and the clock live in the presenter window. */}
-      <span className="pk"><i>PK</i>{String(index + 1).padStart(2, '0')}<small>/{scenes.length}</small></span>
-    </p>
+    {!still && <PaceClock scene={scene.id} lang={lang} />}
   </div>
+}
+
+function PaceClock({ scene, lang }: { scene: string; lang: Lang }) {
+  const { elapsed, visible } = useTalkClock(true)
+  if (!visible) return null
+  const minutes = Math.floor(elapsed / 60)
+  return <span className="pace-clock" role="timer" data-pace={paceAt(scene, elapsed)}
+    aria-label={translator(lang)(`${minutes} minutes elapsed`, `${minutes} minutos transcurridos`)}>{minutes}</span>
 }

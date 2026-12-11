@@ -51,7 +51,6 @@ code, pre, kbd { font-family: var(--mono); }
 }
 .field { position: absolute; inset: 0; width: 100%; height: 100%; view-transition-name: field; }
 .sheet[data-layout='event-cover']::after, .sheet[data-layout='sponsors']::after { display: none; }
-.sheet[data-layout='event-cover'] .sheet-block, .sheet[data-layout='sponsors'] .sheet-block { display: none; }
 .sheet[data-layout='event-cover'] .scene, .sheet[data-layout='sponsors'] .scene { inset: 0; }
 .event-cover, .sponsors-art { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 .event-cover-art, .sponsors-art { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -95,7 +94,8 @@ code, pre, kbd { font-family: var(--mono); }
 .guardrail-comparison thead th:first-child { width: 22%; font-size: 38px; }
 .guardrail-comparison thead th:first-child { view-transition-name: guardrail-evaluation; }
 .guardrail-comparison tbody tr:first-child { view-transition-name: guardrail-model; }
-.guardrail-comparison tbody th { font-size: 53px; }
+.guardrail-comparison tbody th { font-size: 42px; line-height: 1.1; }
+.guardrail-comparison tbody th small { display: block; margin-top: 9px; color: var(--muted); font-size: 26px; font-weight: 450; }
 .guardrail-comparison ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: start; gap: 14px; }
 .guardrail-comparison li { padding: 10px 24px; border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--pill-edge); font-size: 36px; line-height: 1.15; font-weight: 600; }
 .guardrail-comparison tbody tr { border-top: 2px solid var(--line); }
@@ -180,12 +180,10 @@ code, pre, kbd { font-family: var(--mono); }
 .chapter-label { position: absolute; left: 72px; top: 60px; margin: 0; font: 600 24px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--act); }
 
 /* Sheet block: the drawing's title block, with a kilometre post for the sheet number */
-.sheet-block { position: absolute; right: 28px; bottom: 28px; margin: 0; display: flex; align-items: stretch; font: 500 17px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; background: rgb(8 9 11 / 70%); }
-.sheet-block span { padding: 8px 16px; border-left: 1.5px solid rgb(255 178 28 / 25%); border-top: 1.5px solid rgb(255 178 28 / 25%); display: flex; align-items: center; }
-.sheet-block .pk { gap: 8px; color: var(--paper); background: linear-gradient(var(--hard) 0 7px, var(--paint) 7px); padding-top: 13px; font-weight: 800; }
-.sheet-block .pk i { font-style: normal; font-weight: 600; font-size: 13px; }
-.sheet-block .pk small { font-size: 13px; color: #5a616c; }
-.sheet-block .elapsed { color: var(--ink); font-weight: 700; }
+.pace-clock { position: absolute; right: 32px; bottom: 28px; display: flex; align-items: center; gap: 9px; padding: 3px 8px; border-radius: 4px; background: rgb(13 15 18 / 76%); color: var(--muted); font: 500 21px var(--mono); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pace-clock::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--pace-color, var(--steel)); }
+[data-pace='amber'] { --pace-color: var(--amber); }
+[data-pace='red'] { --pace-color: #ff8190; }
 .lang-toggle { position: absolute; left: 28px; bottom: 28px; z-index: 2; display: flex; border-top: 1.5px solid rgb(255 178 28 / 30%); border-right: 1.5px solid rgb(255 178 28 / 30%); background: rgb(8 9 11 / 70%); }
 .lang-toggle button { font: 600 20px var(--mono); letter-spacing: .1em; padding: 8px 20px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
 .lang-toggle button + button { border-left: 1.5px solid rgb(255 178 28 / 30%); }
@@ -323,8 +321,7 @@ blockquote { margin: 0; font-size: 50px; line-height: 1.2; font-weight: 650; bor
 .presenter { height: 100vh; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr auto auto; gap: 14px; padding: 14px; font-size: 18px; }
 .presenter header { grid-column: 1 / -1; display: flex; gap: 24px; align-items: baseline; font-family: var(--mono); }
 .presenter header button { margin-left: auto; font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; }
-.p-timer { font-size: 34px; font-weight: 700; color: var(--soft-strong); }
-.p-timer.warn { color: var(--amber); }
+.p-timer { font-size: 34px; font-weight: 700; color: var(--pace-color, var(--muted)); }
 .p-timer small { font-size: 16px; color: var(--muted); font-weight: 400; }
 .p-clock { color: var(--muted); }
 .presenter iframe { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--paper); pointer-events: none; }

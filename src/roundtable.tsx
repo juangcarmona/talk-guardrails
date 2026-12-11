@@ -20,29 +20,32 @@ function GuardrailTypes({ t }: { t: T }) {
   const comparisons = [
     {
       judge: 'LLM',
-      soft: [t('Suggest a PR change', 'Sugiere un cambio en la PR'), t('Flag a spec risk', 'Señala un riesgo en la spec')],
-      hard: [t('PR held for review', 'PR en pausa hasta revisión'), t('Workflow rejects the spec', 'El workflow rechaza la spec')],
+      detail: t('Judgment can vary', 'El juicio puede variar'),
+      soft: [t('Flags a risk in the PR', 'Comenta un riesgo en la PR'), t('Flags a gap in the spec', 'Señala una laguna en la spec')],
+      hard: [t('PR waits for review', 'PR pendiente de revisión'), t('Spec returned for revision', 'Spec devuelta para corrección')],
     },
     {
       judge: t('Person', 'Persona'),
-      soft: [t('Review comment', 'Comentario de review'), t('QA feedback', 'Observación de QA')],
-      hard: [t('Merge needs owner approval', 'Merge exige aprobación del owner'), t('Release needs QA sign-off', 'Release exige visto bueno de QA')],
+      detail: t('Professional judgment', 'Criterio profesional'),
+      soft: [t('Owner review requested', 'Se pide revisión al responsable'), t('QA feedback', 'Observación de QA')],
+      hard: [t('Merge needs owner approval', 'Merge pendiente de aprobación'), t('Release needs QA sign-off', 'Release pendiente de QA')],
     },
     {
-      judge: t('Rule or CLI', 'Regla o CLI'),
-      soft: [t('Build warning', 'Warning de compilación'), t('Coverage report', 'Informe de cobertura')],
-      hard: [t('Build error', 'Error de build'), t('Coverage floor to merge', 'Cobertura mínima para integrar')],
+      judge: t('Deterministic rule', 'Regla determinista'),
+      detail: t('Same inputs, same result', 'Mismas entradas, mismo resultado'),
+      soft: [t('CS8602 warns', 'CS8602 avisa'), t('Invoice test changed: notify', 'Cambio en test de facturas → aviso')],
+      hard: [t('CS8602 fails the build', 'CS8602 detiene la build'), t('Invoice test changed: require review', 'Mismo cambio → revisión obligatoria')],
     },
   ]
-  return <table className="guardrail-comparison" aria-label={t('Who evaluates and what happens', 'Quién evalúa y qué ocurre')}>
+  return <table className="guardrail-comparison" aria-label={t('Evaluation and consequence', 'Evaluación y consecuencia')}>
     <thead><tr>
-      <th scope="col">{t('Who evaluates?', '¿Quién evalúa?')}</th>
+      <th scope="col">{t('How is it evaluated?', '¿Cómo se evalúa?')}</th>
       <th scope="col" className="soft">{t('Soft', 'Blandos')}</th>
       <th scope="col" className="hard">{t('Hard', 'Duros')}</th>
     </tr></thead>
     <tbody>{comparisons.map((row, i) =>
       <At key={row.judge} at={i + 2} as="tr">
-        <th scope="row">{row.judge}</th>
+        <th scope="row">{row.judge}<small>{row.detail}</small></th>
         {[row.soft, row.hard].map(examples => <td key={examples[0]}>
           <ul>{examples.map(example => <li key={example}>{example}</li>)}</ul>
         </td>)}

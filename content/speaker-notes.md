@@ -22,9 +22,9 @@
 ## two-kinds
 ⏱ 2:50 · Soft guardrails. The paint and the sign give me enough information to steer back. Who has to react? The driver.
 [click] Hard guardrails. When I reach the steel, the barrier intervenes. In software, name the operation: build, commit, merge or run a command.
-[click] Reveal one row per click. Talk through the first example in each pair and leave the second on screen. Imagine an LLM reviewing a diff and flagging a suspicious query. One workflow posts a suggestion. Another interprets the same verdict and waits for review. The judgment may vary. The workflow applies the pause.
-[click] A PR changes CI. CODEOWNERS identifies Platform as the team to ask. If the branch ruleset requires their approval, the merge waits for an authorized owner to approve.
-[click] The compiler finds a possible null. A warning lets the build finish; an error fails it. Same evaluation, different consequence. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
+[click] An agent can read the same diff twice and disagree with itself. Say it flags a suspicious query. One workflow posts a comment and we carry on. Another holds the PR for review as soon as it gets that verdict. Who made the judgment? Who stopped the merge?
+[click] A reviewer brings their own judgment to the change. CODEOWNERS can request a review. If the branch requires that person’s approval, the PR waits. The same goes for QA signing off on a release.
+[click] With the same code and settings, the compiler flags the same possible null. CS8602 can warn me every time and let me build every time. Change the severity and that diagnostic stops the build. Kerman gave me another example. A script checks the paths in the diff. If someone touches the invoice access test, it can post a warning or require its owner to review the change before merge. The script recognises the file. What changed inside it? Hold that question for slide 21. “Do good engineering, add AI.” If we shipped a ZIP by hand on Friday and had no tests, an agent can get that ZIP ready faster. How do we know what’s in it?
 
 ## guidance
 ⏱ 2:00 · “Read issue #42.” At the start the model has the system prompt, my request and the history retained by the harness. Depending on the configuration, it may also receive repo instructions, tool descriptions and metadata such as the names and descriptions of discovered skills. So far it has the issue number.
@@ -44,7 +44,7 @@
 ## dotnet-kit
 ⏱ 3:00 · Show of hands. Who has zero warnings? Who has more than a hundred? And who would have to open the log to find out? Give people a moment to raise their hands. If one more shows up tomorrow, how will you know?
 [click] Look at the question mark in string?. I’ve told the compiler that label might be null, and on that same line I ask for its length. With nullable analysis enabled, it flags CS8602. Look at exit 0. If I asked the agent to leave the build green, it’s already green.
-[click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. If a warning can stop the build, what do we want to count as a warning in this project?
+[click] We turn on TreatWarningsAsErrors in Directory.Build.props and build again. Same line, same CS8602. The first run exits with 0. The second exits with 1. Now the agent can check whether the method accepts null, fix the code to match that contract and rebuild. Before we make a rule mandatory, how much time will it add to each build? How often would it stop us over something we’d accept in review? If a warning can stop the build, what do we want to count as a warning in this project?
 
 ## conventions
 ⏱ 0:15 · We’ve decided what happens when we get a warning. Which conventions can we enforce?
@@ -106,7 +106,7 @@
 ⏱ 3:30 · Suppose we ask the agent to refactor the invoice query. It can reorganize the code. Each customer should still have access to exactly the same invoices. The agent opens a PR.
 [click] Point to the result: two tests ran, both passed. Who would approve this PR? Who wants to see the diff? Wait for a show of hands.
 [click] Read the name: A cannot read B’s invoice. The test used to expect 403. The tenant check gets lost during the refactor and the endpoint returns 200. Suppose the agent sees the failure, assumes the test is out of date and changes the expected value to OK. A now gets B’s invoice, and that is exactly why the test passes. When did we authorize that change?
-[click] Who is responsible for deciding which invoices each customer can see in your project? Assign this test file to that person in CODEOWNERS. When a PR changes the assertion, they get a review request. As long as that review is optional, the PR can merge without their approval.
+[click] Remember the path rule on slide 6? It flagged the very file where we just saw 403 turn into 200. Who is responsible for deciding which invoices each customer can see in your project? Assign this test file to that person in CODEOWNERS. When a PR changes the assertion, they get a review request. As long as that review is optional, the PR can merge without their approval.
 [click] Now main requires their approval. Both tests are still green and the merge waits. The person responsible can ask, “We asked for a refactor. Who authorized a change to what a customer can read?” If the rule still stands, they ask for the access check and the original 403 assertion to be restored and the tests rerun.
 
 ## roadmap

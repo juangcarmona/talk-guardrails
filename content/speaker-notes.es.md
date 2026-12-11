@@ -22,9 +22,9 @@
 ## two-kinds
 ⏱ 2:50 · Blandos. La pintura y la señal me dan suficiente información para corregir el rumbo. ¿Quién tiene que reaccionar? El que conduce.
 [click] Duros. Cuando alcanzo el acero, la barrera interviene. En software conviene precisar el paso: compilar, crear el commit, integrar o ejecutar un comando.
-[click] Aparece una fila por clic. Cuenta el primer ejemplo de cada pareja; deja el segundo a la vista. Imaginad un LLM que revisa un diff y encuentra una consulta sospechosa. Un workflow publica su sugerencia como comentario. Otro interpreta ese mismo veredicto y se queda esperando revisión. El juicio puede variar. Quien pausa la ejecución es el workflow.
-[click] Una PR cambia la CI. CODEOWNERS identifica al equipo de Plataforma para pedirle revisión. En una rama cuyo ruleset exige esa aprobación, el botón de merge queda bloqueado hasta que alguien autorizado apruebe.
-[click] El compilador encuentra un posible nulo. Con un warning acabas de compilar; como error, esa build falla. Misma evaluación, consecuencia distinta. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
+[click] El agente puede leer dos veces el mismo diff y discrepar consigo mismo. Encuentra una consulta sospechosa. Un workflow publica su comentario y podemos seguir. Otro deja la PR pendiente de revisión en cuanto recibe ese veredicto. ¿Quién ha hecho el juicio? ¿Quién ha parado el merge?
+[click] Una persona revisa el mismo cambio y aplica su criterio. Si CODEOWNERS le pide una revisión, puede comentar. Si la rama exige su aprobación, la PR espera. Lo mismo pasa con el visto bueno de QA antes de una release.
+[click] Con el mismo código y la misma configuración, el compilador detecta el mismo posible nulo. CS8602 puede avisarme todas las veces y dejarme compilar todas las veces. Si cambio la severidad, ese diagnóstico detiene la build. Kerman me ponía otro ejemplo. Un script mira las rutas del diff. Si alguien toca el test de acceso a facturas, puede avisar en la PR o exigir que lo revise su responsable antes del merge. El script reconoce el fichero. ¿Qué ha cambiado dentro? Guardad esa pregunta para la 21. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
 
 ## guidance
 ⏱ 2:00 · «Lee la issue #42». Al empezar, el modelo tiene el prompt del sistema, mi petición y el historial que conserva el arnés. Según la configuración, también recibe instrucciones del repo, descripciones de tools y metadatos de las skills descubiertas, como nombre y descripción. De la issue, por ahora, tiene el número.
@@ -44,7 +44,7 @@
 ## dotnet-kit
 ⏱ 3:00 · A mano alzada. ¿Quién tiene cero warnings? ¿Quién tiene más de cien? ¿Y quién tendría que abrir el log para saberlo? Deja tiempo para que levanten la mano. Si mañana aparece uno más, ¿cómo os enteráis?
 [click] Mirad el interrogante de string?. Le he dicho al compilador que label puede ser null y en esa misma línea le pido su longitud. Con el análisis de nulabilidad activo, me avisa con CS8602. Mirad el exit 0. Si al agente le he pedido que deje la build verde, ya la tiene verde.
-[click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
+[click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Antes de hacer obligatoria una regla, ¿cuánto tiempo añade a cada build? ¿Cuántas veces nos pararía por algo que aceptaríamos en revisión? Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
 
 ## conventions
 ⏱ 0:15 · Ya hemos decidido qué pasa cuando aparece un warning. ¿Qué convenciones podemos forzar?
@@ -106,7 +106,7 @@
 ⏱ 3:30 · Imaginad que le pedimos al agente que refactorice la consulta de facturas. Puede reorganizar el código. Los clientes deberían poder seguir viendo exactamente las mismas facturas. El agente nos abre una PR.
 [click] Señala el resultado: dos tests ejecutados, dos en verde. ¿Quién aprobaría esta PR? ¿Quién quiere ver el diff? Espera a que levanten la mano.
 [click] Leed el nombre: A no puede leer la factura de B. Antes el test esperaba un 403. Durante el refactor se pierde la comprobación del tenant y el endpoint devuelve 200. Imaginad que el agente interpreta el fallo como un test desactualizado y cambia el valor esperado a OK. Ahora A recibe la factura de B y el test pasa precisamente por eso. ¿En qué momento del refactor autorizamos ese cambio?
-[click] ¿Quién responde en vuestro proyecto de qué facturas puede ver cada cliente? En CODEOWNERS asignamos este fichero de tests a esa persona. Si la PR cambia la aserción, le llega una petición de revisión. Mientras sea opcional, se puede fusionar sin su visto bueno.
+[click] ¿Os acordáis de la regla por ruta de la 6? Ha señalado justo el fichero donde acabamos de ver el 403 convertido en 200. ¿Quién responde en vuestro proyecto de qué facturas puede ver cada cliente? En CODEOWNERS asignamos este fichero de tests a esa persona. Si la PR cambia la aserción, le llega una petición de revisión. Mientras sea opcional, se puede fusionar sin su visto bueno.
 [click] Ahora main exige su aprobación. Los dos tests siguen verdes y el merge espera. La persona responsable puede preguntar: «Pedimos un refactor. ¿Quién autorizó cambiar lo que puede leer un cliente?». Si la regla sigue vigente, pide restaurar la comprobación de acceso y el 403 esperado, y volver a ejecutar los tests.
 
 ## roadmap

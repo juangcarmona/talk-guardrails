@@ -39,6 +39,7 @@ npm run dev
 | ← ↑ PageUp Backspace | previous |
 | Home / End | first / last scene |
 | P | presenter window |
+| T | show or hide elapsed minutes on the projected slide (the presenter clock stays visible) |
 | B or . | blackout |
 | F | fullscreen |
 
