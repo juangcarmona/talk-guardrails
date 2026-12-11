@@ -1,0 +1,4 @@
+$ dotnet test tests/Lighthouse.Analyzers.Tests/Lighthouse.Analyzers.Tests.csproj --nologo --filter "FullyQualifiedName~HandlerContractReportsVisibilityOrInheritanceExposure&DisplayName~public sealed class Save"
+Exit: 0
+
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 617 ms - Lighthouse.Analyzers.Tests.dll (net10.0)

@@ -77,12 +77,12 @@
 ⏱ 1:00 · La de RunAsync ya venía escrita. ¿Y si quiero que la build entienda una decisión que hemos tomado nosotros? En un framework que estoy probando en casa, los handlers se quedan dentro del módulo. No quiero que otro proyecto los use directamente ni que nadie herede de ellos.
 [click] Mirad SubmitOrderHandler. Para C# esto es perfectamente válido. En nuestro analizador, Roslyn nos da el tipo y sus interfaces. La primera línea selecciona las clases que implementan una interfaz de handler. La segunda deja pasar las que son internal y sealed. Esta es pública, así que el analizador señala la declaración.
 [click] Ahí está LH1001. El identificador y el mensaje los hemos escrito nosotros. El agente recibe el nombre del tipo, el fichero y los dos modificadores que le faltan.
-[click] Cambia la declaración, repite dotnet build y pasa. Tenemos otra regla del mismo analizador: Catalog puede referenciar Billing.Contracts, pero apuntar directamente a Billing dispara LH1002. Con esas dos reglas, ¿cómo sabríamos que siguen funcionando si mañana se deja de cargar el analizador?
+[click] Cambiamos la declaración, repetimos dotnet build y pasa. Si mañana alguien modifica nuestro analizador, ¿cómo sabremos que sigue detectando un handler público?
 
 ## lighthouse-rehearsal
-⏱ 1:15 · En la 16 arreglamos el handler. Aquí lo dejamos público a propósito. Mirad la segunda línea: Catalog apunta directamente a Billing y se salta Billing.Contracts. Son dos decisiones que nuestro analizador debería detectar. Antes de compilar, ¿qué dos errores esperamos?
-[click] LH1001 señala el handler: tiene que ser internal sealed. LH1002 señala la referencia: para cruzar de módulo hay que pasar por los contratos. La build devuelve 1. Si solo mirásemos ese 1, nos valdría hasta un punto y coma olvidado.
-[click] El verificador exige que la build falle y que aparezcan los dos diagnósticos. Aquí los ha encontrado: la prueba pasa. Si mañana desaparece LH1002, la build puede seguir fallando por el handler y la prueba se pondrá roja. Entonces le pediría al agente que averigüe por qué ha dejado de saltar LH1002 y repita la prueba. Estos dos defectos se quedan en el módulo de prueba.
+⏱ 1:15 · En la anterior arreglábamos el handler. En este test lo dejamos público a propósito. Mirad Save. Ya es sealed, pero sigue siendo público. ¿Qué diagnóstico esperamos?
+[click] xUnit le pasa esa declaración al test. Compile la compila en memoria junto con la interfaz y Analyze ejecuta nuestro analizador. La aserción espera exactamente un diagnóstico con el código LH1001 y severidad de error.
+[click] Hemos ejecutado solo el caso del handler público. Un test en verde. Si mañana el analizador deja pasar ese handler, faltará LH1001 y esta aserción fallará. Ya sabemos comprobar el código. ¿Qué podemos comprobar cuando el agente intenta hacer commit?
 
 ## commit-ci
 ⏱ 3:00 · El handler ya compila, el analizador funciona y el agente quiere guardar el cambio. ¿Quién decide ahora si se puede crear el commit? Git nos da dos momentos para intervenir. En este repo los hooks se instalan con Husky.
