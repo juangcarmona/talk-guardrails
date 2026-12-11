@@ -20,7 +20,7 @@
 | 19:15–20:30 | `module-reference` | Verificar el aislamiento entre Orders y Billing |
 | 20:30–21:45 | `sonar-in-build` | Las reglas de Sonar antes de la PR |
 | 21:45–22:45 | `in-build` | Una regla propia con Roslyn |
-| 22:45–24:00 | `lighthouse-rehearsal` | Probar que el analizador rechaza |
+| 22:45–24:00 | `lighthouse-rehearsal` | Test xUnit que espera LH1001 al analizar un handler público |
 | 24:00–27:00 | `commit-ci` | Pre-commit y commit-msg |
 | 27:00–30:00 | `required-check` | La guía de diseño en CI |
 | 30:00–32:30 | `hook` | ¿Han pasado los tests de verdad? |

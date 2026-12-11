@@ -77,12 +77,12 @@
 ⏱ 1:00 · The RunAsync rule was already written for us. What if I want the build to understand a decision we made ourselves? In a framework I’m trying out at home, handlers stay inside their module. I don’t want another project to use them directly or anyone to subclass them.
 [click] Look at SubmitOrderHandler. This is perfectly valid C#. In our analyzer, Roslyn gives us the type and its interfaces. The first line picks out classes that implement a handler interface. The second lets them through if they’re internal and sealed. This one is public, so the analyzer flags its declaration.
 [click] There’s LH1001. We wrote that diagnostic ID and message ourselves. The agent gets the type name, the file and the two modifiers it needs.
-[click] It changes the declaration, reruns dotnet build and it passes. The same analyzer has another rule. Catalog can reference Billing.Contracts, but going straight to Billing triggers LH1002. How would we know those two rules still worked if the analyzer stopped loading tomorrow?
+[click] We change the declaration, run dotnet build again and it passes. If someone edits our analyzer tomorrow, how will we know it still catches a public handler?
 
 ## lighthouse-rehearsal
-⏱ 1:15 · On the last slide we fixed the handler. Here we leave it public on purpose. Look at the second line. Catalog references Billing directly, bypassing Billing.Contracts. Our analyzer should catch both. Before we build, which two errors do we expect?
-[click] LH1001 points to the handler: it needs to be internal sealed. LH1002 flags the reference: modules must go through contracts to cross that boundary. The build exits with 1. If all we checked was that 1, even a missing semicolon would do.
-[click] The verifier requires the build to fail and both diagnostics to appear. It found them, so the test passes. If LH1002 disappears tomorrow, the handler can still break the build and the test will go red. I’d ask the agent to find out why LH1002 stopped firing and rerun the test. Both defects belong in the test module.
+⏱ 1:15 · On the last slide we fixed the handler. In this test we leave it public on purpose. Look at Save. It’s already sealed, but it’s still public. Which diagnostic do we expect?
+[click] xUnit passes that declaration to the test. Compile builds it in memory along with the interface, and Analyze runs our analyzer. The assertion expects exactly one diagnostic with ID LH1001 and severity Error.
+[click] We ran just the public handler case. One test passed. If the analyzer lets that handler through tomorrow, LH1001 will be missing and this assertion will fail. We can check the code. What can we check when the agent tries to commit?
 
 ## commit-ci
 ⏱ 3:00 · The handler builds, the analyzer works and the agent wants to commit the change. Who decides whether that commit can be created? Git gives us two places to intervene. This repo installs the hooks with Husky.

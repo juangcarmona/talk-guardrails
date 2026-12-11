@@ -17,7 +17,7 @@ import localVersion from '../research/snippets/dotnet/fixtures/local-package-ver
 import invoiceShortcut from '../research/snippets/dotnet/fixtures/OrderInvoicesController.cs.txt?raw'
 import targets from '../research/snippets/dotnet/Directory.Build.targets?raw'
 import lighthouseHandler from '../research/snippets/lighthouse-probe/Catalog/SubmitOrderHandler.cs?raw'
-import lighthouseCatalog from '../research/snippets/lighthouse-probe/Catalog/Catalog.csproj?raw'
+import handlerTestOutput from '../research/snippets/output/netcoreconf/handler-xunit.txt?raw'
 import archTest from '../research/snippets/dotnet/tests/Orders.ArchTests/ControllerRules.cs?raw'
 import commitMsg from '../research/snippets/workflow/.husky/commit-msg?raw'
 import rawColor from '../research/snippets/workflow/fixtures/OrderBadge.ts.txt?raw'
@@ -149,13 +149,17 @@ export const practiceScenes: Scene[] = [
       <Output id="lighthouse-handler-fixed" t={t} label="dotnet build" />
     </At>
   </>),
-  practice('lighthouse-rehearsal', 3, ['How do we test the analyzer itself?', '¿Cómo probamos el propio analizador?'], 2, t => <>
-    <Snippet file={t('Test module · SubmitOrderHandler.cs', 'Módulo de prueba · SubmitOrderHandler.cs')} lang="csharp"
-      source={matching(lighthouseHandler, /public class SubmitOrderHandler/)} />
-    <Snippet file={t('Test module · Catalog.csproj', 'Módulo de prueba · Catalog.csproj')} lang="xml"
-      source={matching(lighthouseCatalog, /Billing\.csproj/).map(line => line.trim())} />
-    <At at={1}><Output id="lighthouse-rejected" t={t} label="dotnet build Catalog/Catalog.csproj" filter={/error LH100[12]/} /></At>
-    <At at={2}><Output id="lighthouse-rehearsal" t={t} label={t('Expected rejection · npm run verify:dotnet', 'Rechazo esperado · npm run verify:dotnet')} /></At>
+  practice('lighthouse-rehearsal', 3, ['What if a public handler slips through?', '¿Y si mañana se nos cuela un handler público?'], 2, t => <>
+    <Snippet file={t('xUnit input · declaration', 'Entrada de xUnit · declaration')} lang="csharp"
+      source={['public sealed class Save : JuanGCarmona.Lighthouse.Cqrs.ICommandHandler<int, int> {}']} />
+    <At at={1}><Snippet file="BackendContractTests.cs · [Theory]" lang="csharp" source={[
+      'var diagnostics = await Analyze(Compile(Contracts + declaration));',
+      'Assert.Single(diagnostics, d =>',
+      '    d.Id == "LH1001" && d.Severity == DiagnosticSeverity.Error);',
+    ]} /></At>
+    <At at={2}><Code file={t('dotnet test · public handler case', 'dotnet test · caso del handler público')} lang="console"
+      className="practice-code demo-console test-verdict" lines={[matching(handlerTestOutput, /^Passed!/)[0].split(', Duration:')[0]]}
+      note={{ text: t('REAL OUTPUT · EXCERPT', 'SALIDA REAL · EXTRACTO'), real: true }} /></At>
   </>),
   practice('commit-ci', 3, ['What can block a commit?', '¿Qué puede impedir un commit?'], 3, t => <>
     <At at={1} until={2} className="practice-stack">
