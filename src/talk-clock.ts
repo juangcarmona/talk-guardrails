@@ -11,8 +11,12 @@ for (const row of outline.matchAll(/^\| \d+:\d+–(\d+):(\d+) \| `([\w-]+)`/gm))
   if (end <= TALK_SECONDS) deadlines.set(row[3], end)
 }
 
+export function sceneDeadline(scene: string) {
+  return deadlines.get(scene) ?? TALK_SECONDS
+}
+
 export function paceAt(scene: string, elapsed: number) {
-  const late = elapsed - (deadlines.get(scene) ?? TALK_SECONDS)
+  const late = elapsed - sceneDeadline(scene)
   if (elapsed >= TALK_SECONDS || late >= 180) return 'red'
   return late > 60 ? 'amber' : 'neutral'
 }
