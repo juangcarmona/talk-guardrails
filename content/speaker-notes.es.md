@@ -1,126 +1,220 @@
-# Notas del ponente
+# OutRun · Notas de escenario
 
-40 minutos de charla y 5 de preguntas.
+Los tiempos cuentan desde el saludo. La palabra SALIR marca el minuto al que pasar a la escena siguiente. Cada clic indica lo que acaba de aparecer.
 
 ## event-cover
-⏱ 0:40 · ¿Qué guardarraíles tiene ya vuestro repo? Pensad en el último cambio que se quedó esperando en una PR. Guardad ese ejemplo.
+0:40 · SALIR 00:40
+Transformación de la ingeniería → autonomía creciente → mecanismos ya conocidos → autonomía sin perder control → conexión con los proyectos del público
+Buenas tardes a todos. Soy Juan García Carmona, arquitecto de software, y hoy quiero hablaros de algo que considero fundamental en este momento de transformación que estamos viviendo en la ingeniería del software. Estamos dando cada vez más autonomía a los agentes de código. Y quiero compartir con vosotros algunos mecanismos, muchos de ellos conocidos desde hace años, que nos permiten proporcionarles esa autonomía sin perder el control sobre el software que construimos. Mientras avanzamos en la charla, quiero que penséis también en vuestros propios proyectos, en vuestros repositorios y en los problemas que os estáis encontrando al trabajar con estos agentes.
 
 ## sponsors
-⏱ 0:30 · Agradece a NetCoreConf y a los patrocinadores. Avanza al coche.
+0:30 · SALIR 01:10
+Agradecimiento: organización, patrocinadores y personas. → Transformación: está cambiando nuestra profesión. → Comunidad: compartir experiencias y aprender unos de otros. → Reflexión: cómo hacemos ingeniería del software.
+Antes de empezar, quiero dar las gracias a la organización, a los patrocinadores y a todas las personas que hacen posible eventos como este.
+Creo que, precisamente ahora, que están cambiando tantas cosas en nuestra profesión, es más importante que nunca que tengamos espacios en los que compartir experiencias, aprender unos de otros y reflexionar juntos sobre cómo hacemos ingeniería del software.
 
 ## title
-⏱ 0:50 · Con el coche parado: «Le pido un cambio al agente. Dos minutos después tengo un diff y una build verde. ¿Qué sé ya de ese cambio?». Pulsa M, deja que arranque y sigue hasta la curva.
+0:50 · SALIR 02:00
+Llegar lejos en menos tiempo → M → agentes en paralelo → velocidad y control
+Con el coche parado: «Voy a usar OutRun como metáfora. Aquí quiero llegar lo más lejos posible en el menor tiempo. Se parece bastante a lo que buscamos cuando aplicamos la IA al desarrollo de software: queremos llegar más lejos y entregar antes».
+Pulsar M. En marcha, decirlo seguido: «Implementan funcionalidades, corrigen errores, ejecutan pruebas y entregan cambios. Podemos tener varios agentes trabajando a la vez. Cada vez les damos más autonomía. Cada vez vamos más deprisa».
+La primera curva entra sola. Lanzar la pregunta mientras el coche se acerca, antes de la caída.
+Transición · ¿Cómo mantenemos el control sin renunciar a esa velocidad?
 
 ## three-roads
-⏱ 2:00 · Deja entrar el camión. Espera al golpe antes de hablar. «La vamos a tomar otra vez. Lo único que vamos a cambiar es la carretera».
-[click] Señala la línea y la señal triangular con el coche inclinado. Es la P-30 de escalón lateral: a la derecha hay un desnivel. Un STOP también da una orden muy clara. El conductor puede seguir de largo. Deja que se vea la caída.
-[click] Mismo camión, mismo volantazo. Ahora se oyen casi las chispas. La valla te indica dónde acaba el carril y te contiene cuando llegas a él.
+2:00 · SALIR 04:00
+GAME OVER → misma curva → más contexto → barrera
+Esperar a que el coche caiga y aparezca GAME OVER. «Tarde o temprano, algo va a salir mal». Pausa. «¿Qué mecanismos tenemos para limitar las consecuencias cuando eso sucede? Vamos a tomar exactamente la misma curva. Lo único que voy a cambiar es la carretera». Ahora, primer clic.
+[click] 1 · Señalar la línea y después la señal vertical. «La línea me dice dónde termina la carretera. La señal me avisa de que hay un escalón lateral. Tengo más información para decidir qué hacer cuando venga el camión».
+Esperar a la caída. «Las señales pueden ayudarme a evitar el error, pero sigue dependiendo de que las interprete y reaccione a tiempo. Si sigo girando, cruzo la línea y me caigo igual. Vamos a probar una tercera vez». Ahora, segundo clic.
+[click] 2 · «Misma curva, mismo camión, mismo volantazo». Dejar que se vea el roce. «He cometido el mismo error. Esta vez la barrera metálica me ha mantenido en la carretera. También me indica por dónde circular y, cuando llego al límite, interviene».
+Transición · Con los agentes de código también podemos dar información o hacer cumplir una restricción. ¿Qué queremos proteger?
 
 ## definition
-⏱ 0:40 · En el repo también hay un límite: lo que el equipo acepta que entre. Una instrucción ayuda a mantenerse dentro. Una protección puede intervenir al cruzarlo. Vamos a poner nombre a las dos cosas.
+0:40 · SALIR 04:40
+Mismo volantazo → otras consecuencias → qué protegemos → frase central → definición
+Mirar a la sala: «¿Qué protege realmente un guardarraíl?» Recordar la última pasada. El conductor ha cometido el mismo error. Esta vez la barrera ha limitado sus consecuencias.
+Llevarlo al repo: arquitectura y código · datos y seguridad · comportamiento del producto.
+Frase central. «No necesitamos agentes infalibles». Pausa. «Necesitamos sistemas en los que los errores de nuestros agentes no tengan consecuencias inaceptables».
+Cerrar con la definición. «Podemos definir un guardarraíl como un mecanismo que orienta o restringe el comportamiento de un agente para preservar determinadas propiedades y límites de nuestro sistema».
+Transición · Dejar en el aire los dos verbos, «orienta o restringe». Avanzar a blandos y duros.
 
 ## two-kinds
-⏱ 2:50 · Blandos. La pintura y la señal me dan suficiente información para corregir el rumbo. ¿Quién tiene que reaccionar? El que conduce.
-[click] Duros. Cuando alcanzo el acero, la barrera interviene. En software conviene precisar el paso: compilar, crear el commit, integrar o ejecutar un comando.
-[click] El agente puede leer dos veces el mismo diff y discrepar consigo mismo. Encuentra una consulta sospechosa. Un workflow publica su comentario y podemos seguir. Otro deja la PR pendiente de revisión en cuanto recibe ese veredicto. ¿Quién ha hecho el juicio? ¿Quién ha parado el merge?
-[click] Una persona revisa el mismo cambio y aplica su criterio. Si CODEOWNERS le pide una revisión, puede comentar. Si la rama exige su aprobación, la PR espera. Lo mismo pasa con el visto bueno de QA antes de una release.
-[click] Con el mismo código y la misma configuración, el compilador detecta el mismo posible nulo. CS8602 puede avisarme todas las veces y dejarme compilar todas las veces. Si cambio la severidad, ese diagnóstico detiene la build. Kerman me ponía otro ejemplo. Un script mira las rutas del diff. Si alguien toca el test de acceso a facturas, puede avisar en la PR o exigir que lo revise su responsable antes del merge. El script reconoce el fichero. ¿Qué ha cambiado dentro? Guardad esa pregunta para la 21. «Do good engineering, add AI». Si el viernes desplegábamos un ZIP a mano y no teníamos tests, el agente puede prepararlo más deprisa. ¿Cómo sabemos qué va dentro?
+2:50 · SALIR 07:30
+Pintura → barrera → quién evalúa → qué pasa con un 82
+Señalar el azul. «La señal me avisa del desnivel. Para que sirva de algo, tengo que verla y corregir el rumbo. Eso hacemos cuando le damos instrucciones al agente».
+[click] 1 · Señalar el rojo. «La barrera también me guía, pero al llegar al borde interviene. En un repo, ¿qué paso quiero poder parar? Puede ser un comando que el agente intenta ejecutar o el merge de una PR».
+[click] 2 · Modelo. «Ahora le paso a un modelo el diff y la regla de arquitectura. Le pregunto: “¿Ves algún cambio que se la salte?”. Si encuentra uno, puedo publicar su comentario y seguir, o dejar la PR en espera hasta que alguien lo revise».
+[click] 3 · Persona. «Esto lo conocéis. Un compañero me recomienda un cambio y yo decido si lo incorporo. Si la rama exige su aprobación, la PR espera. Con QA podemos hacer lo mismo antes de una release».
+[click] 4 · Regla. «El compilador detecta un posible nulo: CS8602. Puedo ignorarlo o hacer que rompa la build. Kerman me ponía otro ejemplo: si toco el test de facturas, un script puede avisar o exigir que alguien revise el cambio».
+Dejar la tabla quieta. Señalar modelo/duro y regla/blando. «En Plain hemos debatido esto: ¿por qué damos por hecho que un modelo solo puede aconsejar y que una regla siempre tiene que bloquear?»
+«Imaginad que el modelo puntúa el cambio. Con 90 o más seguimos. De 70 a menos de 90 pedimos revisión. Por debajo de 70 paramos. Hoy me da un 82. Mañana podría darme otra nota, pero cada vez que llegue un 82 la política pide revisión y el merge espera».
+Pausa. «¿Quién ha puesto la nota? El modelo. ¿Quién ha decidido qué hacemos con un 82? Nosotros, al fijar los umbrales. ¿Quién lo hace cumplir? El workflow que impide fusionar».
+Si hay tiempo, recordar el ZIP que seguimos desplegando a mano y que ahora el agente prepara más deprisa.
+Cerrar: «Do good engineering, add AI. O, como lo diría yo: primero ingeniería, luego IA».
+Transición · Cuando le pido un cambio al agente, ¿con qué información arranca?
 
 ## guidance
-⏱ 2:00 · «Lee la issue #42». Al empezar, el modelo tiene el prompt del sistema, mi petición y el historial que conserva el arnés. Según la configuración, también recibe instrucciones del repo, descripciones de tools y metadatos de las skills descubiertas, como nombre y descripción. De la issue, por ahora, tiene el número.
-[click] Si tiene acceso al gestor, puede consultar la issue. El gestor devuelve «Rechazar pedidos vacíos» y ese requisito entra en el contexto. Igual con el código: puede abrir un archivo o consultar CodeGraph si está conectado y tiene permiso. Abrirá un ADR pertinente si existe, las instrucciones completas de una skill cuando la seleccione o la spec si trabajamos con SDD y la tarea lo pide. Pasemos a una instrucción concreta del repo: dejar EF Core fuera del controlador.
+2:00 · SALIR 09:30
+Issue 42 → solo el número → requisito recuperado → instrucciones que guían
+«Vamos a empezar por los guardarraíles blandos. Imaginad que le digo a un agente de código: “Lee la issue 42”. ¿Qué sabe ahora mismo de esa issue?» Dejar un momento para que contesten.
+Señalar «De inicio». «Tiene el prompt del sistema, mi petición y el historial de la conversación que conserva el arnés. Según la herramienta y cómo la tengamos configurada, también puede tener instrucciones del repo, descripciones de las herramientas disponibles y los nombres y descripciones de las skills que ha descubierto. Pero de la issue, fijaos, solo tiene el número». Clic.
+[click] 1 · Señalar «Bajo demanda». «Si tiene acceso al gestor de tareas, puede pedirle la issue. El gestor le devuelve “rechazar pedidos vacíos”. Ahora sí tiene un requisito con el que trabajar».
+«Con el código pasa igual. Puede abrir un fichero o consultar CodeGraph si lo tiene disponible. Si necesita entender una decisión de arquitectura, puede leer el ADR. Si encuentra una skill para escribir controladores, puede cargar la receta completa. Y si el diseño está en una spec, puede ir a consultarla».
+«Eso es preparar el contexto: decidimos qué entra de inicio y qué puede ir a buscar el agente según la tarea. Ahí viven muchos de nuestros guardarraíles blandos: el patrón que usamos para un controlador, una convención del equipo o una decisión de diseño. Le dan criterio para implementar el cambio».
+Transición · Vamos a ver qué sucede cuando le damos una de esas instrucciones: «Deja la persistencia en infraestructura».
 
 ## written
-⏱ 1:30 · Le damos una regla al agente. Luego seguimos hablando, abre ficheros, ejecuta comandos… El contexto crece y a veces pierde de vista aquella regla. En Plain teníamos un proyecto hecho con spec-driven development. Fue un poco la semilla de lo que hoy es nuestra plataforma agéntica. Un día entré a mirarlo por casualidad. Abrías la solución y tenía muy buena pinta: los proyectos, las carpetas, todo organizado por vertical slices. Luego abrí los ficheros. En uno había varias clases de modelo juntas; en otro me encontré un mapeo que tomaba un atajo. Eso, mirando el árbol de carpetas, se me había pasado. Tuve que ponerme el gorro de desarrollador, que cada vez llevo menos tiempo puesto. Os pongo un ejemplo que seguro que os suena. En este repo le hemos pedido al agente que deje la persistencia en infraestructura.
-[click] Mirad qué recibe el controlador por el constructor: OrdersDbContext. Y unas líneas más abajo ya está consultando los pedidos. ¿Qué creéis que va a decir la build?
-[click] Compila. Ya sabíamos qué atajo queríamos evitar y se lo habíamos dejado por escrito. La próxima vez que ocurra, ¿cómo nos enteramos sin tener que abrir el controlador por casualidad?
+1:30 · SALIR 11:00
+Regla escrita → contexto creciente → gorro de desarrollador → DbContext → build verde
+Señalar AGENTS.md. «Deja la persistencia en infraestructura». Luego vienen más peticiones, ficheros, comandos y resultados de tests. Al crecer el contexto, el agente puede perder de vista esa regla.
+Plain Concepts · spec-driven development · semilla de la plataforma agéntica. Abrí la solución por casualidad: vertical slices, proyectos y carpetas en su sitio. «¿Cómo habrán hecho esto?» Al abrir ficheros: modelos juntos, un mapeo con un atajo. Tiré del hilo: clases de dominio en infraestructura, capas mezcladas. «Ahí me volví a poner el gorro de desarrollador, que últimamente llevo menos tiempo puesto». Pasar al ejemplo del controlador.
+[click] 1 · Señalar el constructor de OrdersController: recibe OrdersDbContext. Bajar a FirstOrDefaultAsync: el propio controlador consulta los pedidos. «Se lo habíamos pedido por escrito. ¿Qué creéis que va a decir la build?» Pausa y clic.
+[click] 2 · Build succeeded, exit 0. Para el compilador, ese código es válido. Un atajo así pasa desapercibido. Se acumulan unos cuantos y acabamos con la bola de barro.
+Transición · ¿Cómo detectamos ese atajo sin esperar a que alguien abra el fichero por casualidad?
 
 ## as-test
-⏱ 3:00 · Acabamos de ver que el controlador compila. ¿Cómo hacemos que el próximo atajo se vea en cuanto alguien ejecute los tests?
-[click] Para este test de arquitectura he usado NetArchTest. Mirad las dos líneas del medio. La primera selecciona los tipos de Orders.Api.Controllers. La segunda dice que ninguno debe depender de EF Core. Por eso esperamos una lista vacía.
-[click] Ejecutamos dotnet test sobre la misma build. ¿Qué hay en la lista? OrdersController. Ese es el dato que recibe el agente para saber qué fichero abrir.
-[click] En azul veis un posible siguiente paso del agente. Abre el Get de OrdersController, mueve la consulta a db.Orders a infraestructura y vuelve a ejecutar dotnet test con compilación. Antes de aceptar el cambio, comprobaría que el endpoint sigue devolviendo el pedido si existe y un 404 si falta.
+3:00 · SALIR 14:00
+Decisión en AGENTS.md → test ejecutable → nombre del infractor → pedido o 404 → CI obligatoria
+Solo el título. «Ya sabemos qué decisión queremos respetar. ¿Cómo la comprobamos cada vez que cambia el código?» Pasar al test.
+[click] 1 · xUnit + NetArchTest. Seguir el test con el dedo: en el ensamblado de OrdersController, seleccionar los tipos del namespace Orders.Api.Controllers. Ninguno debe depender de Microsoft.EntityFrameworkCore. «Si se cumple la regla de AGENTS.md, ¿cuántos nombres habrá en la lista?» Cero: Assert.Empty.
+[click] 2 · Misma build, ya compilada. Ejecutar dotnet test Shop.sln --no-build. Leer la salida: Assert.Empty falla y la lista contiene Orders.Api.Controllers.OrdersController. Exit 1. El agente tiene las dos pistas: qué regla se incumplió y qué controlador abrir.
+[click] 3 · Señalar la respuesta azul. Mover la consulta a infraestructura, recompilar y volver a probar. «Podría hacer desaparecer el error quitando la consulta. ¿Qué pasaría entonces con el endpoint?» Comprobar ambos casos: si existe, devuelve el pedido. Si falta, un 404.
+Antes, el agente tenía que acordarse de la instrucción. Ahora puede ejecutar el test y corregir el cambio a partir del resultado. Si CI exige ese test en verde para integrar, el fallo bloquea el merge.
+Transición · Vamos a algo que ya tenéis en vuestros proyectos. ¿Cuántos warnings tiene vuestra build?
 
 ## dotnet-kit
-⏱ 3:00 · A mano alzada. ¿Quién tiene cero warnings? ¿Quién tiene más de cien? ¿Y quién tendría que abrir el log para saberlo? Deja tiempo para que levanten la mano. Si mañana aparece uno más, ¿cómo os enteráis?
-[click] Mirad el interrogante de string?. Le he dicho al compilador que label puede ser null y en esa misma línea le pido su longitud. Con el análisis de nulabilidad activo, me avisa con CS8602. Mirad el exit 0. Si al agente le he pedido que deje la build verde, ya la tiene verde.
-[click] Activamos TreatWarningsAsErrors en Directory.Build.props y volvemos a compilar. Misma línea, mismo CS8602. Arriba veis exit 0. Abajo, exit 1. Ahora el agente puede comprobar si el método admite null, corregirlo según ese contrato y repetir la build. Antes de hacer obligatoria una regla, ¿cuánto tiempo añade a cada build? ¿Cuántas veces nos pararía por algo que aceptaríamos en revisión? Si un warning nos va a parar la build, ¿qué queremos que sea un warning en este proyecto?
+3:00 · SALIR 17:00
+Encuesta → verde con warning → mismo diagnóstico en rojo → coste de parar
+«Vamos a hacer una pequeña encuesta. ¿Quién tiene cero warnings en la build? ¿Quién tiene más de diez? ¿Y quién tendría que abrir ahora mismo el log para saberlo?» Dar tiempo a las manos.
+«Si ya hay varios cientos, ¿cómo os enteráis mañana de que ha aparecido uno nuevo? Y si al agente le pido “déjame la build en verde”, ¿qué le estoy pidiendo exactamente?» Clic.
+[click] 1 · Azul. Señalar primero el interrogante de string? y luego el punto de label.Length. «El parámetro puede ser null y aquí le estoy pidiendo su longitud». Señalar warning CS8602 y exit 0. «¿Qué le queda por hacer al agente si solo le he pedido que compile? Según ese criterio, ya ha terminado».
+[click] 2 · Rojo. Señalar TreatWarningsAsErrors en Directory.Build.props y comparar las dos salidas. Mismo código, misma línea, mismo CS8602. Antes, warning y exit 0. Ahora, error y exit 1. El aviso se ha convertido en una barrera para la build.
+«Ahora el agente tiene que mirar el contrato de Length. ¿Qué debería pasar si llega null?» Si se admite, tratar ese caso. Si no se admite, revisar el contrato y las llamadas. Corregir y recompilar.
+Cierre: podemos elegir qué diagnósticos deben bloquear y dejar excepciones. «¿Cuánto tiempo añade la comprobación a cada build? ¿Cuántos falsos positivos genera? ¿Cuántas veces va a interrumpirnos por algo que aceptaríamos en revisión?» Hacerla obligatoria es una decisión del equipo.
+Transición · ¿Qué convenciones y qué propiedades queremos proteger en este proyecto?
 
 ## conventions
-⏱ 0:15 · Ya hemos decidido qué pasa cuando aparece un warning. ¿Qué convenciones podemos forzar?
-[click] Empezamos por .editorconfig. Aquí elegimos las reglas y su severidad. Vamos a ver un ejemplo.
+0:15 · SALIR 17:15
+Reglas → build → paquetes → pasos
+«¿Qué convenciones podemos forzar? En .NET tenemos dónde dejar por escrito esas decisiones». Clic.
+[click] 1 · Recorrer las filas con el puntero: .editorconfig para reglas y severidad, Directory.Build.props para ajustes comunes, Directory.Packages.props para versiones y Directory.Build.targets para pasos de la build.
+Transición · Vamos a ver ejemplos. Empiezo por .editorconfig.
 
 ## editorconfig
-⏱ 1:15 · Yo odiaba EditorConfig. Y StyleCop también. Ahora llevo varios proyectos en paralelo y no quiero discutir en cada PR lo que ya decidimos como equipo. Lo escribo una vez y cada herramienta sabe qué convención le toca comprobar. Mirad los dos bloques del fichero: arriba CSS, abajo C#.
-[click] Aquí comprobamos C#. El analizador marca esas llaves con IDE0161. Con EnforceCodeStyleInBuild y TreatWarningsAsErrors, el aviso acaba en error al compilar. Para la sangría de CSS podríamos poner en CI un comprobador que lea .editorconfig y hacer que su comando falle si encuentra diferencias. Cada lenguaje necesita quien ejecute la comprobación.
-[click] El agente recibe el fichero, la línea y la regla. Puede cambiar la declaración y recompilar. ¿Y si lo que queremos compartir entre proyectos es la versión de un paquete?
+1:15 · SALIR 18:30
+Normas ajenas → acuerdo del equipo → IDE0161 → corrección del agente
+«Yo odiaba EditorConfig. Y StyleCop también. Llegaba a un proyecto con mis manías de código limpio, de SOLID, y las normas que me imponían eran las de otro. Ahora llevo varios proyectos en paralelo, quizá demasiados. ¿Voy a discutir en cada PR algo que ya hemos decidido como equipo?»
+Señalar arriba CSS: sangría de dos espacios. Abajo C#: namespace de fichero. Comparar esa regla con la llave de OrderStyle.cs. «¿Qué dirá la build?»
+[click] 1 · Señalar OrderStyle.cs(1,1) y el error IDE0161. EnforceCodeStyleInBuild hace que el analizador compruebe el estilo al compilar. Con TreatWarningsAsErrors, ese aviso detiene la build: exit 1.
+Apunte oral si hay tiempo: para exigir la sangría de CSS en CI, hace falta una herramienta o un script que la compruebe. Para las convenciones de los documentos podemos usar markdownlint con sus propias reglas. También importa cómo escribimos el Markdown que leerá el agente.
+[click] 2 · Voz del agente: «Tengo el fichero, la línea y la regla. Declaro namespace Orders.Api; al principio, quito las llaves del namespace y vuelvo a compilar». La preferencia del equipo ya está en el repo y se puede comprobar en cada cambio.
+Transición · ¿Y si lo que queremos decidir una sola vez es la versión de un paquete?
 
 ## central-version
-⏱ 0:45 · Si mañana actualizamos xUnit, ¿cuántos proyectos queremos editar? Uno puede tener cinco proyectos de tests y decidir la versión en un solo sitio. Aquí usamos Directory.Packages.props con gestión central de versiones. El agente copia esa misma versión al proyecto. ¿Pasa?
-[click] NU1008 detiene el restore. Las dos versiones coinciden. NuGet señala el atributo Version porque la solución ya tiene un sitio para fijarlo.
-[click] El proyecto conserva la referencia a xUnit. Al quitar el atributo local, usa la versión de Directory.Packages.props y la build pasa. Ahora imaginad una tarea concreta de negocio.
+0:45 · SALIR 19:15
+Cinco proyectos → una versión → restore → quitar Version
+«Si tenemos cinco proyectos de tests y mañana actualizamos xUnit, ¿en cuántos sitios queremos tocar la versión?» Señalar Directory.Packages.props y la referencia local: el agente ha copiado exactamente el mismo número. «¿Pasa?»
+[click] 1 · Señalar NU1008. NuGet se detiene durante el restore: con gestión centralizada, la versión se declara en Directory.Packages.props. El número coincide, pero la declaración está en dos sitios.
+[click] 2 · El agente quita Version del .csproj y conserva el PackageReference. Seguimos usando xUnit y ahora podemos actualizarlo para toda la solución en un solo sitio.
+Transición · Además de paquetes, nuestros proyectos se referencian entre sí. ¿Hasta dónde queremos permitirlo?
 
 ## module-reference
-⏱ 1:15 · En la pantalla de pedidos nos piden saber si un pedido ya se ha facturado. Seguid el camino azul. Orders pregunta a Billing por HTTP y Billing consulta sus facturas. ¿Qué atajo podría tomar el agente?
-[click] Esta es la implementación que propone. Para devolver el mismo sí o no, importa Billing.Infrastructure, llama directamente a InvoiceStore y añade el ProjectReference que necesita para compilar. La cruz del diagrama marca justo ese salto.
-[click] En la 9 buscábamos tipos con una dependencia. Aquí MSBuild inspecciona las referencias del proyecto antes de compilar el C#. El target obtiene Orders del nombre Orders.Api y guarda las referencias ajenas a la familia Orders.* en la lista _ArchIllegalRef. Billing.Infrastructure entra en esa lista y la tarea Error para la build. Un cambio en esta convención de nombres puede pasar más desapercibido que un cambio en un test de arquitectura.
-[click] Si solo quito el ProjectReference, dejo una llamada a InvoiceStore que ya no compila. El agente tiene que conservar la consulta: cambia la llamada por un GET a Billing.Api y entonces puede retirar la dependencia. El target comprueba esa frontera entre proyectos. ¿Y si ya tenemos reglas en CI y queremos que el agente las compruebe antes de abrir la PR?
+1:15 · SALIR 20:30
+Pedido facturado → ruta HTTP → atajo → frontera → misma funcionalidad
+«Nos piden mostrar si un pedido ya se ha facturado». Recorrer el diagrama con el dedo: Orders pregunta a Billing.Api por HTTP y Billing accede a sus datos.
+[click] 1 · Señalar InvoiceStore. El agente importa Billing.Infrastructure, consulta el almacén directamente y añade el ProjectReference. Puede acertar con el sí o el no y aun así saltarse la frontera.
+[click] 2 · Directory.Build.targets. Antes de compilar el C#, MSBuild revisa las referencias del proyecto. La convención de nombres identifica a qué módulo pertenece cada proyecto. Leer la referencia rechazada: Billing.Infrastructure. En la 9 buscábamos dependencias entre tipos; aquí miramos referencias entre proyectos.
+[click] 3 · «¿Qué pasa si solo borro la referencia?» Queda una llamada a InvoiceStore. El agente tiene que conservar la respuesta: consultar Billing.Api por HTTP y entonces retirar la dependencia directa.
+Transición · ¿Y si ya tenemos una regla en CI y queremos el diagnóstico antes de abrir la PR?
 
 ## sonar-in-build
-⏱ 1:15 · En un proyecto que arrancamos de cero con agentes, primero definimos el producto, luego la arquitectura y nos pusimos a construir. Llevábamos dos o tres PR de puro scaffolding. Conectamos la integración continua con SonarCloud y ya empezaron a fallar. Todavía estábamos montando el esqueleto y las reglas del perfil ya nos pillaban cosas.
-[click] En las instrucciones del repo y en las decisiones de arquitectura dejamos por escrito que los cambios tenían que cumplir las reglas de Sonar del proyecto. Eso orienta al agente. Seguíamos queriendo que se enterara del fallo antes de abrir la PR.
-[click] Tomamos el perfil que usábamos en SonarCloud como referencia y llevamos las reglas de C# a la build. Os enseño cómo se ve con una sola regla en esta demo. El paquete aporta el analizador. En .editorconfig elegimos S6966 como warning. Mirad app.Run().
-[click] En la misma máquina del agente, dotnet build dice «Await RunAsync instead» y devuelve 1. Es el TreatWarningsAsErrors que ya habéis visto.
-[click] El agente puede hacer el cambio y comprobarlo en el acto. ¿Y cuando la regla que nos interesa solo existe en nuestro equipo?
+1:15 · SALIR 21:45
+Producto y arquitectura → scaffolding → SonarCloud → feedback local
+Proyecto nuevo con agentes. «Definimos el producto, luego la arquitectura. Llevábamos dos o tres PR de puro scaffolding. Conectamos CI con SonarCloud y ya nos fallaban reglas del perfil. ¡Y eso que todavía estábamos montando el esqueleto!»
+[click] 1 · AGENTS.md. Escribimos que los cambios debían cumplir las reglas de Sonar del proyecto. El agente podía leerlo, pero el primer diagnóstico aún llegaba después de abrir la PR.
+[click] 2 · Seguir la pantalla de arriba abajo: SonarAnalyzer.CSharp aporta el analizador, .editorconfig configura S6966 como warning y en Program.cs tenemos app.Run(). Traemos a la build las reglas de C# del perfil que se pueden ejecutar localmente.
+[click] 3 · «Await RunAsync instead». Con TreatWarningsAsErrors, ese aviso termina en exit 1. El agente ya tiene el diagnóstico en su máquina.
+[click] 4 · Cambiar a await app.RunAsync() y recompilar. SonarCloud conserva el resto de sus comprobaciones. Esta corrección ya se puede verificar antes de la PR.
+Transición · ¿Y cuando la regla solo existe en nuestro equipo?
 
 ## in-build
-⏱ 1:00 · La de RunAsync ya venía escrita. ¿Y si quiero que la build entienda una decisión que hemos tomado nosotros? En un framework que estoy probando en casa, los handlers se quedan dentro del módulo. No quiero que otro proyecto los use directamente ni que nadie herede de ellos.
-[click] Mirad SubmitOrderHandler. Para C# esto es perfectamente válido. En nuestro analizador, Roslyn nos da el tipo y sus interfaces. La primera línea selecciona las clases que implementan una interfaz de handler. La segunda deja pasar las que son internal y sealed. Esta es pública, así que el analizador señala la declaración.
-[click] Ahí está LH1001. El identificador y el mensaje los hemos escrito nosotros. El agente recibe el nombre del tipo, el fichero y los dos modificadores que le faltan.
-[click] Cambia la declaración, repite dotnet build y pasa. Tenemos otra regla del mismo analizador: Catalog puede referenciar Billing.Contracts, pero apuntar directamente a Billing dispara LH1002. Con esas dos reglas, ¿cómo sabríamos que siguen funcionando si mañana se deja de cargar el analizador?
+1:00 · SALIR 22:45
+Decisión propia → inspeccionar el tipo → LH1001 → corregir
+«En Lighthouse, un proyecto con el que experimento en casa, quiero que los handlers queden dentro del módulo. De ahí salen los dos modificadores: internal para limitar el acceso y sealed para impedir que alguien herede del handler».
+[click] 1 · Señalar public en SubmitOrderHandler. Para C# es válido. Roslyn nos dice qué interfaces implementa el tipo y cuáles son sus modificadores. Con eso reconocemos un handler y comprobamos nuestra regla.
+[click] 2 · Señalar LH1001 y su mensaje. «Ese identificador lo hemos elegido nosotros. Ahora el agente sabe qué decisión del equipo se ha saltado y en qué clase».
+[click] 3 · El agente declara el handler internal sealed, recompila y obtiene exit 0. Mencionar de palabra LH1002: Catalog llega a Billing por sus contratos.
+Transición · ¿Cómo sé que mañana sigue funcionando el propio analizador?
 
 ## lighthouse-rehearsal
-⏱ 1:15 · En la 16 arreglamos el handler. Aquí lo dejamos público a propósito. Mirad la segunda línea: Catalog apunta directamente a Billing y se salta Billing.Contracts. Son dos decisiones que nuestro analizador debería detectar. Antes de compilar, ¿qué dos errores esperamos?
-[click] LH1001 señala el handler: tiene que ser internal sealed. LH1002 señala la referencia: para cruzar de módulo hay que pasar por los contratos. La build devuelve 1. Si solo mirásemos ese 1, nos valdría hasta un punto y coma olvidado.
-[click] El verificador exige que la build falle y que aparezcan los dos diagnósticos. Aquí los ha encontrado: la prueba pasa. Si mañana desaparece LH1002, la build puede seguir fallando por el handler y la prueba se pondrá roja. Entonces le pediría al agente que averigüe por qué ha dejado de saltar LH1002 y repita la prueba. Estos dos defectos se quedan en el módulo de prueba.
+1:15 · SALIR 24:00
+Analizador bajo prueba → dos cebos → dos errores → verificación verde
+«El analizador también es software. Puede tener un error, dejar de cargarse o recibir un cambio de un agente». Señalar los defectos plantados en la muestra: handler público y referencia de Catalog a Billing sin pasar por Billing.Contracts. Aquí interesa dejarlos tal cual.
+[click] 1 · Leer LH1001 junto al handler y LH1002 junto a la referencia. Build de Catalog, exit 1. «¿Me bastaría con ese uno para saber que la barrera funciona? Un punto y coma olvidado también rompería la build».
+[click] 2 · Señalar ahora el exit 0. En el repositorio de Lighthouse, npm run verify:dotnet compila un módulo inválido equivalente. Exige que se rechace y que aparezcan los dos diagnósticos. Si desaparece LH1002, el handler seguirá rompiendo la build, pero la verificación detectará que hemos perdido una protección.
+Transición · La barrera sigue ahí. El agente ya quiere hacer commit.
 
 ## commit-ci
-⏱ 3:00 · El handler ya compila, el analizador funciona y el agente quiere guardar el cambio. ¿Quién decide ahora si se puede crear el commit? Git nos da dos momentos para intervenir. En este repo los hooks se instalan con Husky.
-[click] El agente intenta hacer un commit con el mensaje «orders». Primero entra pre-commit. lint-staged selecciona los .cs preparados y dotnet format aplica el formato a esos ficheros. Aquí solo entra SubmitOrderHandler.cs. COMPLETED: Git puede seguir hasta el mensaje. Si falla la tarea, el commit se detiene aquí.
-[click] Mismo intento. Ahora Git pasa a commit-msg la ruta del fichero que contiene «orders». commitlint espera un mensaje del tipo «feat: add order handler». ¿Qué tipo de cambio es «orders»? ¿Qué hemos hecho con los pedidos? Faltan el tipo y el asunto. El hook devuelve 1 y Git no crea el commit.
-[click] El agente vuelve a intentarlo con «feat: add order handler». Se ejecutan los hooks de nuevo, aparece el hash y ahora sí hay commit. Los dos hooks son guardarraíles duros para esta operación local. Cuando se ejecutan, un fallo bloquea el commit. Para exigir una regla a todo el equipo al integrar, ¿dónde la pondríais? Pasamos a CI.
+3:00 · SALIR 27:00
+Un intento de commit → ficheros preparados → mensaje → hash → alcance local
+«La build pasa y los tests también. Ahora el agente quiere guardar el cambio. ¿Quién puede intervenir antes de que exista el commit?» Git ofrece dos momentos distintos. En este repo configuramos los hooks con Husky.
+[click] 1 · Primer intento: git commit -m "orders". En pre-commit, lint-staged selecciona los ficheros C# preparados. dotnet format aplica el formato a SubmitOrderHandler.cs. Señalar COMPLETED: Git continúa. Si falla esta tarea, el commit se detiene aquí.
+[click] 2 · Sigue siendo el mismo intento. commit-msg comprueba «orders» con commitlint. «¿Qué hemos hecho con los pedidos: añadir una funcionalidad, corregir un error, refactorizar?» Conventional Commits pide tipo y asunto. Faltan ambos, exit 1. Git aún no ha creado el commit.
+[click] 3 · «feat: add order handler». El agente aprovecha el diagnóstico y corrige el mensaje por su cuenta. Vuelven a ejecutarse los hooks. Señalar el hash: esta vez sí hay commit.
+El límite es local. Cuando los hooks se ejecutan, su fallo impide el commit. En otra máquina pueden faltar o se pueden omitir.
+Transición · ¿Dónde hacemos cumplir la regla a todo el equipo al integrar?
 
 ## required-check
-⏱ 3:00 · El hook nos ha dejado crear el commit. Ahora abrimos una PR. Mirad el fondo de este componente: blanco, tal como pide diseño. ¿Qué pasará el día que diseño cambie el color de las superficies? Ese #ffffff escrito a mano se quedará blanco. Por eso la guía pide usar el token.
-[click] Al abrir o actualizar la PR, el job Guardrails ejecuta este script. Busca colores hexadecimales en los TS y TSX de la interfaz, fuera de la carpeta de tokens. Marca OrderBadge.ts, línea 1, y devuelve 1. La pregunta para el público: con ese check en rojo, ¿se puede fusionar todavía?
-[click] Depende de la rama de destino. Para impedir el merge en main, en un ruleset activo que se aplique a main exigimos que pase Guardrails. El workflow ejecuta la comprobación y el ruleset le da esa consecuencia. Señala la barrera roja mientras el diagnóstico sigue en pantalla.
-[click] El agente encuentra tokens.surface, lo importa y lo usa para el fondo. Hoy ese token también vale #ffffff. Si diseño lo cambia mañana, el componente seguirá el cambio. El mismo script devuelve 0. Al subir la corrección, CI vuelve a comprobar la PR. Si el resto del job pasa, este check deja de bloquear el merge.
+3:00 · SALIR 30:00
+Blanco correcto → token ausente → check rojo → ruleset → merge
+Pasar del backend al frontend. «Diseño pide un fondo blanco y el agente pone #ffffff en OrderBadge.ts. Hoy se ve perfecto. ¿Qué pasará mañana si cambia el color de las superficies?» Ese blanco seguirá ahí. Por eso el sistema de diseño tiene tokens.
+[click] 1 · CI busca colores hexadecimales en TS y TSX fuera de la carpeta de tokens. Señala OrderBadge.ts, línea 1. Exit 1, Guardrails en rojo. «¿Podemos fusionar esta PR?» Pausa. Dejar que contesten antes de avanzar.
+[click] 2 · «Depende de la rama». Un ruleset activo que se aplique a main exige que pase el check Guardrails. Recuperar la 6: el script detecta el color y la política de la rama impide el merge mientras falle.
+[click] 3 · El agente importa tokens.surface. Hoy sigue siendo blanco. Cuando diseño cambie el token, el componente heredará el cambio. El script devuelve 0 y CI vuelve a comprobar la PR. Si el resto del job pasa, este check deja de bloquear.
+Transición · Tenemos todos esos controles. Veamos dos formas de tener un verde y estar equivocándonos.
 
 ## hook
-⏱ 2:30 · Venimos de exigir un check verde para fusionar. ¿Y si llevamos días fiándonos del verde equivocado? Creo recordar que en un proyecto el agente añadió ese «tail menos cinco» para ver cómo habían acabado los tests. Tiene sentido: el log es largo y el resumen suele estar al final. El comando se quedó ahí. Creo que estuvimos una semana o más pensando que todo pasaba.
-[click] Mirad los dos números. El test ha fallado y devuelve 1. ¿Y tail? Le pedimos cinco líneas, nos da cinco líneas y devuelve 0. En Bash, sin pipefail, ese último cero es el que recibe quien lanzó el comando. En el texto puede poner «Failed!» y el paso seguir en verde.
-[click] Volvemos a la petición, antes de arrancar Bash. El arnés pasa el comando al hook PreToolUse. Este hook reconoce el patrón y devuelve 2. El arnés bloquea la llamada y entrega el motivo al agente. Ese 2 es del hook: todavía no hay resultado de los tests.
-[click] El mensaje sugiere pipefail. Aquí el agente elige algo más sencillo: pide dotnet test directamente sobre la solución ya compilada. Volvemos al controlador de la nueve. Ahora el 1 sí viene de los tests y tenemos el nombre del controlador para investigar. Para enlazar con la siguiente: «Ya sabemos de dónde sale el resultado. Si mañana vemos dos tests en verde, ¿qué nos habrán demostrado?».
+2:30 · SALIR 32:30
+Cinco líneas → exit de tail → hook antes de Bash → exit del test
+«Esto nos pasó en un proyecto. Creo recordar que un agente añadió tail -5 para ver el final de un log larguísimo. Tiene sentido si solo quieres leer el resumen. El problema es que el comando se quedó ahí. Creo que estuvimos una semana o más pensando que los tests pasaban».
+[click] 1 · Separar los dos resultados con el dedo. dotnet test falla y devuelve 1. tail entrega las cinco líneas que le pedimos y devuelve 0. En Bash sin pipefail prevalece el último código: el log puede decir «Failed» y el paso seguir verde.
+[click] 2 · Volver al momento anterior a la ejecución. PreToolUse inspecciona el comando, devuelve 2 y este arnés bloquea la llamada a Bash. El agente recibe el motivo. Todavía no se ha ejecutado ningún test: ese 2 es del hook.
+[click] 3 · El mensaje sugiere pipefail. Aquí el agente ejecuta dotnet test directamente sobre la solución compilada. Reaparece OrdersController, el de la 9: este exit 1 sí viene del test.
+Transición · Ya sabemos de dónde sale el resultado. Si mañana vemos dos tests en verde, ¿qué nos habrán demostrado?
 
 ## evidence
-⏱ 3:30 · Imaginad que le pedimos al agente que refactorice la consulta de facturas. Puede reorganizar el código. Los clientes deberían poder seguir viendo exactamente las mismas facturas. El agente nos abre una PR.
-[click] Señala el resultado: dos tests ejecutados, dos en verde. ¿Quién aprobaría esta PR? ¿Quién quiere ver el diff? Espera a que levanten la mano.
-[click] Leed el nombre: A no puede leer la factura de B. Antes el test esperaba un 403. Durante el refactor se pierde la comprobación del tenant y el endpoint devuelve 200. Imaginad que el agente interpreta el fallo como un test desactualizado y cambia el valor esperado a OK. Ahora A recibe la factura de B y el test pasa precisamente por eso. ¿En qué momento del refactor autorizamos ese cambio?
-[click] ¿Os acordáis de la regla por ruta de la 6? Ha señalado justo el fichero donde acabamos de ver el 403 convertido en 200. ¿Quién responde en vuestro proyecto de qué facturas puede ver cada cliente? En CODEOWNERS asignamos este fichero de tests a esa persona. Si la PR cambia la aserción, le llega una petición de revisión. Mientras sea opcional, se puede fusionar sin su visto bueno.
-[click] Ahora main exige su aprobación. Los dos tests siguen verdes y el merge espera. La persona responsable puede preguntar: «Pedimos un refactor. ¿Quién autorizó cambiar lo que puede leer un cliente?». Si la regla sigue vigente, pide restaurar la comprobación de acceso y el 403 esperado, y volver a ejecutar los tests.
+3:30 · SALIR 36:00
+Refactor → dos verdes → 403 a 200 → responsable → autoridad
+«Le pido al agente que refactorice la consulta de facturas. Puede reorganizar el código. Cada cliente tiene que seguir viendo exactamente las mismas facturas que antes: las suyas». El agente abre una PR.
+[click] 1 · Dos ejecutados, dos en verde. «¿Quién aprobaría esta PR? ¿Quién quiere ver el diff antes de aprobarla?» Esperar las manos con el resultado en pantalla. Solo después, clic.
+[click] 2 · Leer el nombre: TenantA_CannotRead_TenantB_Invoice. Señalar la aserción, 403 Forbidden → 200 OK. Se ha perdido la comprobación de acceso y el endpoint entrega a A la factura de B. El agente puede haber interpretado el fallo como una expectativa desactualizada y haber cambiado el test. Ahora pasa precisamente cuando se rompe el aislamiento.
+«¿En qué momento de aquel refactor le autorizamos a cambiar esa regla?» Pausa. Recordar el fichero crítico de Kerman.
+[click] 3 · La ruta permite detectar que se ha tocado el test. CODEOWNERS pide revisión a quien responde de la regla de acceso. Si basta con solicitarla, la PR aún se puede fusionar.
+[click] 4 · main exige la aprobación de ese responsable. Los dos tests siguen verdes y el merge espera. Si la regla sigue vigente, restauramos la comprobación de acceso, volvemos a esperar un 403 y repetimos los tests.
+«Le hemos dado autonomía para resolver el refactor. ¿Quién tiene autoridad para cambiar qué facturas puede ver un cliente?» Esa decisión corresponde a la persona responsable del sistema.
+Transición · Sigamos esa misma factura por el ciclo de vida completo.
 
 ## roadmap
-⏱ 3:00 · Volvamos a las facturas. ¿Dónde habríamos podido pillar lo del 403? Empecemos en producto. La spec dice quién puede ver cada factura. Una skill le enseña al agente dónde leerla y cómo proponer un cambio. Podemos exigir que la persona responsable apruebe los cambios de alcance antes de integrar la spec.
-[click] En el backlog, la plantilla pregunta «¿Qué pasa si intento abrir una factura de otro cliente?». Podemos exigir a cualquiera que rellene los criterios y reservar a un rol el paso a Ready. Comprobar que hay texto es fácil. Juzgar si el criterio sirve lleva una revisión. Eso forma parte de nuestra Definition of Ready si así lo acordamos.
-[click] ¿Dónde busca el agente la arquitectura? Si usamos arc42, la vista de módulos vive en la documentación de arquitectura y los ADR recogen decisiones concretas. Podemos indicar ambas rutas en las instrucciones. Si acordamos que Orders solo accede a Billing por sus contratos, ya sabemos escribir el test que lo comprueba.
-[click] Contexto. ¿Qué queremos cambiar? Le damos el número de ticket y le pedimos que lea el criterio de aceptación. Sigue las instrucciones del repo. En este refactor, el cliente debe seguir viendo solo sus facturas.
-[click] Desarrollo. Las skills y las instrucciones específicas también forman parte del contexto. Recogen nuestras decisiones de arquitectura y diseño y los estándares del equipo. Al escribir la consulta, ¿en qué capa la ponemos?
-[click] Tooling. ¿Os acordáis del tail? El hook bloqueó ese comando y explicó por qué. El agente corrigió la llamada. También podemos limitar los reintentos para que el agente pare si insiste con el mismo error.
-[click] Build and test. Un warning puede dejar la build en verde. Con warnings as errors, ese mismo diagnóstico la detiene. Si falla el test de arquitectura, movemos la consulta y volvemos a probar.
-[click] Commits. En la demo usamos Husky para instalar los hooks de Git. También se pueden configurar directamente. pre-commit comprueba el formato y commit-msg revisa el mensaje. Si rechaza «orders», corregimos el mensaje y repetimos el commit.
-[click] Abrimos la pull request. CI repite las comprobaciones. Para integrar exigimos los checks en verde y, si cambia el test de acceso, la aprobación de quien responde por esa regla. Volvemos al 403 de hace un momento.
-[click] Tras el merge vienen los gates de despliegue. En preproducción, un smoke test comprueba que la API responde a una petición básica. Si falla, paramos ahí. Si pasa, queda el segundo gate de este ejemplo. ¿Quién autoriza el paso a producción?
-[click] Con tráfico real, una alerta nos avisa de que suben los errores. Si el despliegue progresivo está configurado para detenerse al superar ese umbral, la siguiente tanda de usuarios espera. Del incidente puede salir un test de regresión o una tarea de mantenimiento. Avanza al mirador.
+3:00 · SALIR 39:00
+Factura → criterio → frontera → desarrollo → entrega y operación
+Producto. «¿Quién puede ver esta factura?» La spec recoge la regla. Una skill indica dónde leerla y cómo proponer cambios. Si cambia el alcance, podemos exigir aprobación. Seguir una sola factura, una frase por parada. Llegar a la PR a las 38:00.
+[click] 1 · Backlog. La plantilla pide el criterio «¿Qué ocurre si A pide la factura de B?». Un workflow puede impedir el paso a Ready si falta. Que haya texto se comprueba enseguida; su calidad requiere criterio.
+[click] 2 · Arquitectura y diseño. arc42 sitúa los módulos y el ADR explica la decisión. Una frontera verificable puede convertirse en test o analizador.
+[click] 3 · Zoom, contexto. Dar al agente el ticket, las instrucciones del repo y el criterio de aceptación. Durante el refactor, cada cliente debe seguir viendo solo sus facturas.
+[click] 4 · Desarrollo. Skills e instrucciones específicas guían la arquitectura, el diseño y los estándares al escribir el cambio.
+[click] 5 · Tooling. Recordar el tail: el hook puede impedir una llamada. La política de reintentos limita cuántas veces puede insistir el agente.
+[click] 6 · Build and test. Warnings como errores, tests de arquitectura, analizadores y tests funcionales. Si falla una comprobación, el agente recibe el diagnóstico y vuelve al código.
+[click] 7 · Commits. Husky: pre-commit revisa el cambio preparado y commit-msg comprueba el mensaje.
+[click] 8 · 38:00. Volvemos al mapa general. En la PR, CI repite las comprobaciones. Checks obligatorios y aprobación del responsable si se ha tocado el test del 403.
+[click] 9 · Despliegue. Primero, smoke tests en preproducción. Después, visto bueno para producción. Si falta uno de esos dos gates, el despliegue espera.
+[click] 10 · Operación y mantenimiento. Una alerta nos avisa de que suben los errores. Un umbral configurado puede frenar el despliegue progresivo. Del incidente puede salir un test de regresión o una nueva regla.
+Transición · Pensad ahora en un fallo recurrente de vuestro proyecto. Avanzar al mirador.
 
 ## contact
-⏱ 1:00 · «Pensad en la última vez que un agente os dejó un cambio que parecía bueno. ¿Qué os habría ayudado ahí? ¿Bastaba con que os avisara o tenía que parar?». Deja que miren la carretera y cierra con la pregunta de la pantalla. El QR lleva al catálogo. Deja el mirador proyectado durante los cinco minutos de preguntas.
+1:00 · SALIR 40:00 · PREGUNTAS HASTA 45:00
+Último fallo → propiedad → detección → intervención
+«Recordad la última vez que un agente os entregó un cambio que parecía correcto y luego os dio un problema». Pausa. «¿Qué propiedad queríais proteger? ¿Cómo habríais detectado el fallo? ¿En qué momento habría convenido intervenir?»
+«¿Habría bastado con una instrucción mejor, con un aviso, o necesitabais una barrera?» Volver a la carretera: «No se trata de conducir más despacio. Se trata de construir carreteras por las que podamos circular más deprisa sin asumir consecuencias inaceptables».
+Señalar el QR del catálogo. Dejar el mirador en pantalla durante las preguntas.
+Transición · ¿Dónde pondríais vosotros el próximo guardarraíl? Muchas gracias.

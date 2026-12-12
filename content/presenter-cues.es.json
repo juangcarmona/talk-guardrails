@@ -1,0 +1,454 @@
+{
+  "event-cover": {
+    "anchors": [
+      "Transformación de la ingeniería",
+      "Autonomía creciente",
+      "Mecanismos conocidos",
+      "Autonomía sin perder control",
+      "Vuestros proyectos"
+    ],
+    "steps": [
+      {
+        "label": "Portada",
+        "cue": "Soy Juan García Carmona, arquitecto de software. Pensad en un problema que os hayáis encontrado con un agente en vuestro repo."
+      }
+    ],
+    "transition": "Patrocinadores"
+  },
+  "sponsors": {
+    "anchors": [
+      "Agradecimiento",
+      "Transformación",
+      "Comunidad",
+      "Reflexión"
+    ],
+    "steps": [
+      {
+        "label": "Patrocinadores",
+        "cue": "NetCoreConf, patrocinadores y quienes dedican su tiempo a organizarlo. Nuestra profesión cambia deprisa: ¿dónde compartimos lo que aprendemos?"
+      }
+    ],
+    "transition": "La metáfora de OutRun"
+  },
+  "title": {
+    "anchors": [
+      "Llegar lejos en menos tiempo",
+      "Pulsar M",
+      "Agentes en paralelo",
+      "Velocidad y control"
+    ],
+    "steps": [
+      {
+        "label": "Arranque",
+        "cue": "Pulsar M: implementan, corrigen, prueban y entregan. ¿Cómo mantenemos el control sin renunciar a esa velocidad?"
+      }
+    ],
+    "transition": "La curva · automático"
+  },
+  "three-roads": {
+    "steps": [
+      {
+        "label": "GAME OVER",
+        "cue": "Tras la caída: «Tarde o temprano, algo va a salir mal». ¿Cómo limitamos las consecuencias? Repetir la curva."
+      },
+      {
+        "label": "Señalización",
+        "cue": "Línea y señal de desnivel: más contexto. Esperar a la caída: todavía depende de cómo reaccione quien conduce."
+      },
+      {
+        "label": "Barrera",
+        "cue": "Mismo camión, mismo volantazo. Señalar el roce: la barrera guía y, al llegar al límite, interviene."
+      }
+    ],
+    "transition": "De avisar a intervenir"
+  },
+  "definition": {
+    "anchors": [
+      "Mismo volantazo",
+      "Otras consecuencias"
+    ],
+    "steps": [
+      {
+        "label": "Protección",
+        "cue": "¿Qué protegemos? Arquitectura y código · datos y seguridad · comportamiento del producto.\n\n«No necesitamos agentes infalibles». Pausa. «Necesitamos sistemas en los que los errores de nuestros agentes no tengan consecuencias inaceptables».\n\nDefinición: un mecanismo que orienta o restringe el comportamiento de un agente para preservar determinadas propiedades y límites de nuestro sistema."
+      }
+    ],
+    "transition": "Orienta o restringe → blandos y duros"
+  },
+  "two-kinds": {
+    "steps": [
+      {
+        "label": "Pintura",
+        "cue": "La señal avisa del desnivel. ¿Quién corrige el rumbo?"
+      },
+      {
+        "label": "Acero",
+        "cue": "La barrera interviene al llegar al borde. En el repo, ¿qué paso quiero parar?"
+      },
+      {
+        "label": "LLM",
+        "cue": "Diff + regla de arquitectura. El modelo señala un riesgo: comentario o PR en espera."
+      },
+      {
+        "label": "Persona",
+        "cue": "Un compañero recomienda un cambio. Si su aprobación es obligatoria, el merge espera."
+      },
+      {
+        "label": "Regla",
+        "cue": "CS8602 avisa o bloquea. Modelo → 82 → revisión obligatoria. «Primero ingeniería, luego IA»."
+      }
+    ],
+    "transition": "Contexto del agente"
+  },
+  "guidance": {
+    "steps": [
+      {
+        "label": "De inicio",
+        "cue": "«Lee la issue 42»: prompts, historial y, según el arnés, repo, tools y metadatos de skills. De la issue, solo el número."
+      },
+      {
+        "label": "Bajo demanda",
+        "cue": "El gestor devuelve «rechazar pedidos vacíos». Código o CodeGraph, ADR, receta de una skill, spec: ¿qué necesita consultar para implementarlo?"
+      }
+    ],
+    "transition": "Acto II · Persistencia en infraestructura"
+  },
+  "written": {
+    "steps": [
+      {
+        "label": "La regla y el contexto",
+        "cue": "AGENTS.md → más peticiones, ficheros y comandos. Plain (SDD, semilla agéntica): vertical slices → gorro de desarrollador → modelos juntos, mapeos y dominio en infraestructura."
+      },
+      {
+        "label": "DbContext directo",
+        "cue": "Señalar el constructor y después la consulta a los pedidos. ¿Qué creéis que va a decir la build?"
+      },
+      {
+        "label": "Build verde",
+        "cue": "Exit 0: compila con el atajo dentro. ¿Cuántos atajos así hacen falta para acabar con una bola de barro?"
+      }
+    ],
+    "transition": "Detectarlo sin abrir el fichero"
+  },
+  "as-test": {
+    "steps": [
+      {
+        "label": "Regla ejecutable",
+        "cue": "La decisión ya está en AGENTS.md. ¿Cómo la comprobamos en cada cambio?"
+      },
+      {
+        "label": "Lista vacía",
+        "cue": "xUnit + NetArchTest: tipos en Orders.Api.Controllers → ninguna dependencia de EF Core. ¿Cuántos infractores esperamos?"
+      },
+      {
+        "label": "OrdersController",
+        "cue": "La build ya está hecha. dotnet test devuelve 1 y nombra el controlador: el agente sabe qué buscar y dónde."
+      },
+      {
+        "label": "Pedido o 404",
+        "cue": "Mover la consulta a infraestructura, recompilar y probar ambos casos. Si CI exige este test, el fallo bloquea el merge."
+      }
+    ],
+    "transition": "¿Cuántos warnings tenéis?"
+  },
+  "dotnet-kit": {
+    "steps": [
+      {
+        "label": "Manos arriba",
+        "cue": "Manos: cero · más de diez · tendría que abrir el log. Entre cientos, ¿quién ve el warning nuevo?"
+      },
+      {
+        "label": "CS8602 · exit 0",
+        "cue": "string? → label.Length. «Le pedí una build verde. ¿Ha terminado ya?»"
+      },
+      {
+        "label": "CS8602 · exit 1",
+        "cue": "TreatWarningsAsErrors → revisar el contrato de null y recompilar. ¿Merece bloquear? Tiempo, falsos positivos, interrupciones."
+      }
+    ],
+    "transition": "Elegir convenciones"
+  },
+  "conventions": {
+    "steps": [
+      {
+        "label": "¿Qué forzamos?",
+        "cue": "¿Dónde dejamos por escrito las convenciones que queremos exigir en .NET?"
+      },
+      {
+        "label": "Cuatro ficheros",
+        "cue": ".editorconfig → reglas · Build.props → ajustes · Packages.props → versiones · Build.targets → pasos."
+      }
+    ],
+    "transition": ".editorconfig"
+  },
+  "editorconfig": {
+    "steps": [
+      {
+        "label": "Yo odiaba StyleCop",
+        "cue": "EditorConfig y mis manías de estilo. Hoy, demasiados proyectos para discutir lo mismo en cada PR. Señalar CSS arriba y C# abajo."
+      },
+      {
+        "label": "IDE0161",
+        "cue": "Namespace con llaves → IDE0161. EnforceCodeStyleInBuild + TreatWarningsAsErrors → exit 1."
+      },
+      {
+        "label": "Quitar las llaves",
+        "cue": "Fichero, línea, regla. El agente declara namespace Orders.Api; al principio, quita las llaves y recompila."
+      }
+    ],
+    "transition": "Versión central"
+  },
+  "central-version": {
+    "steps": [
+      {
+        "label": "Cinco proyectos",
+        "cue": "Cinco proyectos de tests, una actualización de xUnit. ¿Cuántas versiones queremos editar?"
+      },
+      {
+        "label": "NU1008 · restore",
+        "cue": "El número coincide. NuGet rechaza que haya un Version local."
+      },
+      {
+        "label": "Quitar Version",
+        "cue": "El agente conserva el PackageReference. La versión ya vive en Directory.Packages.props."
+      }
+    ],
+    "transition": "Dependencias entre proyectos"
+  },
+  "module-reference": {
+    "steps": [
+      {
+        "label": "¿Está facturado?",
+        "cue": "Seguir el diagrama: Orders pregunta por HTTP y Billing lee sus propios datos."
+      },
+      {
+        "label": "Atajo a InvoiceStore",
+        "cue": "Mismo sí o no, pero Orders ya depende de Billing.Infrastructure."
+      },
+      {
+        "label": "MSBuild · exit 1",
+        "cue": "El target revisa nombres y referencias de proyecto antes de compilar C#. Señalar la referencia rechazada."
+      },
+      {
+        "label": "Conservar la consulta",
+        "cue": "Cambiar la llamada por HTTP a Billing.Api. Entonces se puede retirar la dependencia."
+      }
+    ],
+    "transition": "Feedback antes de la PR"
+  },
+  "sonar-in-build": {
+    "steps": [
+      {
+        "label": "Scaffolding",
+        "cue": "Producto → arquitectura → dos o tres PR. Conectamos SonarCloud y ya falla el perfil."
+      },
+      {
+        "label": "AGENTS.md",
+        "cue": "«Cumple las reglas de Sonar». Queríamos enterarnos antes de abrir la PR."
+      },
+      {
+        "label": "Perfil en la build",
+        "cue": "SonarAnalyzer.CSharp + S6966. Señalar app.Run()."
+      },
+      {
+        "label": "Await RunAsync",
+        "cue": "El warning se convierte en error. Exit 1 en la máquina del agente."
+      },
+      {
+        "label": "Comprobar ahora",
+        "cue": "await app.RunAsync() y recompilar. Adelantamos las reglas de C# que se pueden ejecutar localmente."
+      }
+    ],
+    "transition": "¿Y una regla nuestra?"
+  },
+  "in-build": {
+    "steps": [
+      {
+        "label": "Decisión propia",
+        "cue": "Lighthouse, mi proyecto en casa: handlers internos al módulo y sin herencia."
+      },
+      {
+        "label": "Handler público",
+        "cue": "C# lo admite. Roslyn identifica el handler por sus interfaces y lee sus modificadores."
+      },
+      {
+        "label": "LH1001",
+        "cue": "Identificador y mensaje nuestros. El agente recibe una decisión de arquitectura en la build."
+      },
+      {
+        "label": "internal sealed",
+        "cue": "Corregir y recompilar. Segunda regla, LH1002: cruzar de módulo por Contracts."
+      }
+    ],
+    "transition": "¿Sigue ahí la barrera?"
+  },
+  "lighthouse-rehearsal": {
+    "steps": [
+      {
+        "label": "Dos cebos",
+        "cue": "El analizador también puede cambiar o dejar de ejecutarse. Dejar mal el handler y la referencia a Billing."
+      },
+      {
+        "label": "LH1001 + LH1002",
+        "cue": "La build devuelve 1. ¿Bastaría ese uno si solo faltase un punto y coma?"
+      },
+      {
+        "label": "Verificador · exit 0",
+        "cue": "verify:dotnet exige rechazo y ambos códigos. Si desaparece LH1002, la prueba lo detecta aunque la build siga roja."
+      }
+    ],
+    "transition": "Del código al commit"
+  },
+  "commit-ci": {
+    "steps": [
+      {
+        "label": "Dos controles",
+        "cue": "Build verde. Husky configura dos momentos en los que Git puede parar el commit."
+      },
+      {
+        "label": "pre-commit",
+        "cue": "lint-staged selecciona el C# preparado y dotnet format lo formatea. COMPLETED: Git continúa."
+      },
+      {
+        "label": "commit-msg",
+        "cue": "«orders»: ¿qué hemos hecho? commitlint echa en falta tipo y asunto. Exit 1, sin commit."
+      },
+      {
+        "label": "Ahora hay hash",
+        "cue": "El agente reintenta con «feat: add order handler». La barrera es local y depende de que se ejecuten los hooks."
+      }
+    ],
+    "transition": "De la máquina local a CI"
+  },
+  "required-check": {
+    "steps": [
+      {
+        "label": "Blanco a mano",
+        "cue": "#ffffff queda perfecto hoy. ¿Qué ocurre si diseño cambia el color de las superficies?"
+      },
+      {
+        "label": "Guardrails rojo",
+        "cue": "OrderBadge.ts, línea 1. «¿Podemos fusionar la PR?» Esperar antes del clic."
+      },
+      {
+        "label": "Check obligatorio",
+        "cue": "El script detecta el color. El ruleset activo en main exige que pase Guardrails."
+      },
+      {
+        "label": "tokens.surface",
+        "cue": "Mismo blanco hoy, token compartido mañana. El script devuelve 0 y CI comprueba el cambio."
+      }
+    ],
+    "transition": "Dos falsos verdes"
+  },
+  "hook": {
+    "steps": [
+      {
+        "label": "Últimas cinco líneas",
+        "cue": "El agente quería leer el resumen. Creo que nos fiamos de aquel verde una semana o más."
+      },
+      {
+        "label": "El cero de tail",
+        "cue": "Tests 1 → tail 0 → Bash 0 sin pipefail. El log puede decir «Failed»."
+      },
+      {
+        "label": "PreToolUse · exit 2",
+        "cue": "Este arnés bloquea Bash antes de ejecutar los tests. El 2 pertenece al hook."
+      },
+      {
+        "label": "El uno del test",
+        "cue": "Ejecutar dotnet test directamente. Vuelven el exit 1 real y el nombre de OrdersController."
+      }
+    ],
+    "transition": "¿Qué demuestran dos verdes?"
+  },
+  "evidence": {
+    "steps": [
+      {
+        "label": "Refactor",
+        "cue": "Reorganizar la consulta. Cada cliente debe seguir viendo solo sus facturas."
+      },
+      {
+        "label": "Dos verdes",
+        "cue": "¿Quién aprobaría? ¿Quién quiere el diff? Esperar las manos."
+      },
+      {
+        "label": "403 → 200",
+        "cue": "A recibe la factura de B y el test pasa precisamente por eso. ¿Quién autorizó cambiar la regla?"
+      },
+      {
+        "label": "CODEOWNERS",
+        "cue": "El fichero de Kerman: la ruta pide revisión al responsable. ¿Es obligatoria su aprobación?"
+      },
+      {
+        "label": "Merge en espera",
+        "cue": "Dos verdes, falta el visto bueno. Autonomía para refactorizar; ¿quién tiene autoridad para cambiar el acceso?"
+      }
+    ],
+    "transition": "La misma factura por el SDLC"
+  },
+  "roadmap": {
+    "steps": [
+      {
+        "label": "Producto",
+        "cue": "Seguir la factura: spec, skill para encontrarla y aprobación si cambia el alcance."
+      },
+      {
+        "label": "Backlog",
+        "cue": "¿Qué pasa si A pide la factura de B? Para llegar a Ready, el criterio debe estar escrito."
+      },
+      {
+        "label": "Arquitectura",
+        "cue": "arc42 sitúa los módulos. El ADR explica la frontera y un test la comprueba."
+      },
+      {
+        "label": "Contexto",
+        "cue": "Ticket + criterio + instrucciones. Conservar el aislamiento entre clientes."
+      },
+      {
+        "label": "Desarrollo",
+        "cue": "Skills, arquitectura, diseño y estándares guían cómo se escribe el cambio."
+      },
+      {
+        "label": "Tooling",
+        "cue": "Un hook detiene el comando. Los reintentos tienen límite."
+      },
+      {
+        "label": "Build y tests",
+        "cue": "Warning, analizador o test fallido → diagnóstico → volver al código."
+      },
+      {
+        "label": "Commits",
+        "cue": "Husky: formato del cambio preparado y mensaje del commit."
+      },
+      {
+        "label": "Pull request",
+        "cue": "Minuto 38. CI obligatoria y aprobación del responsable del 403."
+      },
+      {
+        "label": "Despliegue",
+        "cue": "Smoke tests en preproducción → aprobación → producción."
+      },
+      {
+        "label": "Operación",
+        "cue": "Alerta → umbral que frena el despliegue → incidente que vuelve como test o regla."
+      }
+    ],
+    "transition": "Vuestro último fallo"
+  },
+  "contact": {
+    "steps": [
+      {
+        "label": "Mirador y QR",
+        "cue": "Recordad vuestro último fallo: ¿bastaba un aviso o hacía falta parar? Señalar el QR. «¿Dónde pondríais vosotros el próximo guardarraíl?»"
+      }
+    ],
+    "transition": "Muchas gracias · Preguntas",
+    "anchors": [
+      "Fallo recurrente",
+      "Propiedad",
+      "Detección",
+      "Intervención"
+    ]
+  }
+}

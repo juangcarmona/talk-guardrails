@@ -1,0 +1,454 @@
+{
+  "event-cover": {
+    "anchors": [
+      "Engineering is changing",
+      "Growing autonomy",
+      "Familiar safeguards",
+      "Autonomy with control",
+      "Your projects"
+    ],
+    "steps": [
+      {
+        "label": "Opening",
+        "cue": "We’re giving coding agents more and more autonomy."
+      }
+    ],
+    "transition": "Sponsors"
+  },
+  "sponsors": {
+    "anchors": [
+      "Thanks",
+      "Change",
+      "Community",
+      "Reflection"
+    ],
+    "steps": [
+      {
+        "label": "Sponsors",
+        "cue": "Thank the organisers, sponsors and everyone behind the event. Share experiences and reflect on how we build software."
+      }
+    ],
+    "transition": "Press M"
+  },
+  "title": {
+    "anchors": [
+      "Parked car",
+      "Press M",
+      "Agents in parallel"
+    ],
+    "steps": [
+      {
+        "label": "Start",
+        "cue": "Press M while the car is parked. How do we keep control at speed?"
+      }
+    ],
+    "transition": "The bend · automatic"
+  },
+  "three-roads": {
+    "steps": [
+      {
+        "label": "Bare road",
+        "cue": "Wait for the fruit truck and the crash. Take the same bend again."
+      },
+      {
+        "label": "Road signs",
+        "cue": "Point to the shoulder warning. Did the driver lack information?"
+      },
+      {
+        "label": "Barrier",
+        "cue": "Wait for the scrape. Same swerve, where does the car end up?"
+      }
+    ],
+    "transition": "What are we protecting?"
+  },
+  "definition": {
+    "anchors": [
+      "Error",
+      "Property",
+      "Limit"
+    ],
+    "steps": [
+      {
+        "label": "Protection",
+        "cue": "Agents make mistakes. Which consequence would be unacceptable for the product?"
+      }
+    ],
+    "transition": "Who intervenes?"
+  },
+  "two-kinds": {
+    "steps": [
+      {
+        "label": "Paint",
+        "cue": "Blue. Who has to steer?"
+      },
+      {
+        "label": "Steel",
+        "cue": "Red. Name the step it stops: build, commit or merge."
+      },
+      {
+        "label": "LLM",
+        "cue": "The model scores, the workflow decides: ≥90 proceeds, 70 to under 90 needs review, below 70 blocks."
+      },
+      {
+        "label": "Person",
+        "cue": "QA can comment or hold the release until sign-off."
+      },
+      {
+        "label": "Rule",
+        "cue": "CS8602 and Kerman’s invoice test can warn or block. Recall the ZIP: “Do good engineering, add AI.”"
+      }
+    ],
+    "transition": "Agent context"
+  },
+  "guidance": {
+    "steps": [
+      {
+        "label": "At the start",
+        "cue": "“Read issue 42.” The harness supplies prompts, history, instructions and tools, but all it has of the issue is the number."
+      },
+      {
+        "label": "On demand",
+        "cue": "Fetching the issue adds its acceptance criterion. Code, ADRs, skills and specs enter as they’re read."
+      }
+    ],
+    "transition": "Architecture rule"
+  },
+  "written": {
+    "steps": [
+      {
+        "label": "Tidy folders",
+        "cue": "At Plain, tidy vertical slices hid shortcuts inside the files. AGENTS.md puts persistence in infrastructure."
+      },
+      {
+        "label": "Direct DbContext",
+        "cue": "Point to the OrdersController constructor. What will the build say?"
+      },
+      {
+        "label": "Green build",
+        "cue": "Exit 0. How would I spot this shortcut without opening the file?"
+      }
+    ],
+    "transition": "Make the rule executable"
+  },
+  "as-test": {
+    "steps": [
+      {
+        "label": "The boundary",
+        "cue": "Which test would name the controller that crossed the boundary?"
+      },
+      {
+        "label": "NetArchTest",
+        "cue": "Select controller types and forbid EF Core dependencies. Expect an empty list."
+      },
+      {
+        "label": "OrdersController",
+        "cue": "Assert.Empty fails and names the offender. The agent knows where to look."
+      },
+      {
+        "label": "Move the query",
+        "cue": "Move the query to infrastructure and rerun. Keep the order response and the 404 for a missing order."
+      }
+    ],
+    "transition": "Build warnings"
+  },
+  "dotnet-kit": {
+    "steps": [
+      {
+        "label": "Show of hands",
+        "cue": "Show of hands: who has zero warnings, and who has more than a hundred?"
+      },
+      {
+        "label": "CS8602 · exit 0",
+        "cue": "label may be null. The warning leaves the build green."
+      },
+      {
+        "label": "CS8602 · exit 1",
+        "cue": "TreatWarningsAsErrors changes the consequence. What does stopping for this warning cost?"
+      }
+    ],
+    "transition": "Choose conventions"
+  },
+  "conventions": {
+    "steps": [
+      {
+        "label": "What can we enforce?",
+        "cue": "Ask the question and advance."
+      },
+      {
+        "label": "Four files",
+        "cue": "Point down the list: rules, build settings, package versions and build steps."
+      }
+    ],
+    "transition": ".editorconfig"
+  },
+  "editorconfig": {
+    "steps": [
+      {
+        "label": "Decide once",
+        "cue": "I used to hate EditorConfig and StyleCop. Now I settle conventions once across projects."
+      },
+      {
+        "label": "IDE0161",
+        "cue": "The C# analyzer checks namespace style during the build. CSS needs its own checker."
+      },
+      {
+        "label": "Remove the braces",
+        "cue": "The agent declares a file-scoped namespace and rebuilds."
+      }
+    ],
+    "transition": "Central version"
+  },
+  "central-version": {
+    "steps": [
+      {
+        "label": "Version copied",
+        "cue": "The central and local xUnit versions match. Will restore pass?"
+      },
+      {
+        "label": "NU1008",
+        "cue": "NuGet rejects the local Version attribute even when the numbers match."
+      },
+      {
+        "label": "Keep the reference",
+        "cue": "Remove Version from the project. Directory.Packages.props already specifies it."
+      }
+    ],
+    "transition": "Project boundaries"
+  },
+  "module-reference": {
+    "steps": [
+      {
+        "label": "Allowed route",
+        "cue": "Follow the arrow: Orders asks Billing.Api over HTTP whether the order has been invoiced."
+      },
+      {
+        "label": "Shortcut",
+        "cue": "Calling InvoiceStore introduces a direct reference to Billing.Infrastructure."
+      },
+      {
+        "label": "MSBuild blocks",
+        "cue": "The target checks ProjectReference and finds the other module. This boundary is between projects."
+      },
+      {
+        "label": "Use the API",
+        "cue": "Keep the lookup over HTTP and remove the direct dependency."
+      }
+    ],
+    "transition": "Feedback before CI"
+  },
+  "sonar-in-build": {
+    "steps": [
+      {
+        "label": "Early PRs",
+        "cue": "On a greenfield project, SonarCloud flagged issues in the first few scaffolding PRs."
+      },
+      {
+        "label": "Instruction",
+        "cue": "We wrote the rule in the repo. When does the agent learn it broke the rule?"
+      },
+      {
+        "label": "C# profile",
+        "cue": "Point to SonarAnalyzer.CSharp, S6966 and app.Run()."
+      },
+      {
+        "label": "Exit 1",
+        "cue": "“Await RunAsync instead.” Feedback now arrives in the local build."
+      },
+      {
+        "label": "RunAsync",
+        "cue": "The agent switches to await app.RunAsync() and rebuilds before opening the PR."
+      }
+    ],
+    "transition": "Our own rule"
+  },
+  "in-build": {
+    "steps": [
+      {
+        "label": "Team decision",
+        "cue": "In my framework, handlers must be internal and sealed."
+      },
+      {
+        "label": "Public handler",
+        "cue": "Roslyn recognises the handler by its interfaces and reads its modifiers."
+      },
+      {
+        "label": "LH1001",
+        "cue": "Point to the diagnostic: our decision now shows up in the build."
+      },
+      {
+        "label": "internal sealed",
+        "cue": "The agent fixes the declaration and rebuilds. Introduce LH1002: cross module boundaries through Contracts."
+      }
+    ],
+    "transition": "Test the analyzer"
+  },
+  "lighthouse-rehearsal": {
+    "steps": [
+      {
+        "label": "Two planted defects",
+        "cue": "Deliberately leave the public handler and the direct Billing reference in place."
+      },
+      {
+        "label": "Red build",
+        "cue": "Look for LH1001 and LH1002. A syntax error would also give exit 1."
+      },
+      {
+        "label": "Green verification",
+        "cue": "verify:dotnet requires rejection and both diagnostics. Lose either one and verification fails."
+      }
+    ],
+    "transition": "From code to commit"
+  },
+  "commit-ci": {
+    "steps": [
+      {
+        "label": "Two hooks",
+        "cue": "Husky sets up the local hooks. Can Git stop the commit?"
+      },
+      {
+        "label": "pre-commit",
+        "cue": "lint-staged selects the staged C# files. dotnet format finishes and Git continues."
+      },
+      {
+        "label": "commit-msg",
+        "cue": "“orders” has no type or subject. commitlint returns 1 and Git stops."
+      },
+      {
+        "label": "Commit created",
+        "cue": "“feat: add order handler” passes the hooks. Point to the hash."
+      }
+    ],
+    "transition": "Take the rule to CI"
+  },
+  "required-check": {
+    "steps": [
+      {
+        "label": "Hard-coded white",
+        "cue": "#ffffff looks right today. What if the design changes?"
+      },
+      {
+        "label": "Red check",
+        "cue": "CI points to OrderBadge.ts. Can we still merge?"
+      },
+      {
+        "label": "Ruleset",
+        "cue": "Requiring the Guardrails check on main makes failure block the merge."
+      },
+      {
+        "label": "Token",
+        "cue": "The agent uses tokens.surface. Same white, green check."
+      }
+    ],
+    "transition": "Can we trust green?"
+  },
+  "hook": {
+    "steps": [
+      {
+        "label": "Five lines",
+        "cue": "The agent left tail -5 in place to read the summary. I think we trusted that green for a week or more."
+      },
+      {
+        "label": "The zero from tail",
+        "cue": "Tests return 1, tail returns 0. Without pipefail, Bash returns the last status."
+      },
+      {
+        "label": "PreToolUse",
+        "cue": "The hook returns 2 and this harness blocks Bash before any tests run."
+      },
+      {
+        "label": "The test’s exit 1",
+        "cue": "Running dotnet test directly reveals the actual OrdersController failure."
+      }
+    ],
+    "transition": "What does green prove?"
+  },
+  "evidence": {
+    "steps": [
+      {
+        "label": "Refactor",
+        "cue": "Each tenant must still see only its own invoices."
+      },
+      {
+        "label": "Two green tests",
+        "cue": "Would you approve the PR? Wait for hands before showing the diff."
+      },
+      {
+        "label": "403 → 200",
+        "cue": "A can read B’s invoice and that is why the test passes. Who authorised that change?"
+      },
+      {
+        "label": "CODEOWNERS",
+        "cue": "Recall Kerman’s example: editing that file requests a review from its owner."
+      },
+      {
+        "label": "Required approval",
+        "cue": "Both tests stay green while the merge waits. Who has authority to change access?"
+      }
+    ],
+    "transition": "Follow the invoice"
+  },
+  "roadmap": {
+    "steps": [
+      {
+        "label": "Product",
+        "cue": "Follow one invoice: the spec defines who may see it."
+      },
+      {
+        "label": "Backlog",
+        "cue": "What if A requests B’s invoice? Require the criterion before Ready."
+      },
+      {
+        "label": "Architecture",
+        "cue": "The ADR explains the boundary. The dependency test checks it."
+      },
+      {
+        "label": "Context",
+        "cue": "Read the ticket and repo instructions on entering development."
+      },
+      {
+        "label": "Development",
+        "cue": "Skills and conventions guide the implementation."
+      },
+      {
+        "label": "Tooling",
+        "cue": "A hook can block the command. Retries have a limit."
+      },
+      {
+        "label": "Build and test",
+        "cue": "On failure, return to the code and try again."
+      },
+      {
+        "label": "Commits",
+        "cue": "Formatting and message must pass the hooks."
+      },
+      {
+        "label": "Pull request",
+        "cue": "Minute 38. Require CI and approval from the owner of the 403 rule."
+      },
+      {
+        "label": "Deployment",
+        "cue": "Smoke tests in staging, then approval for production."
+      },
+      {
+        "label": "Operations",
+        "cue": "The threshold stops the rollout. The incident feeds the backlog."
+      }
+    ],
+    "transition": "Your next guardrail"
+  },
+  "contact": {
+    "anchors": [
+      "Recurring failure",
+      "Property",
+      "Detection",
+      "Intervention"
+    ],
+    "steps": [
+      {
+        "label": "Lookout",
+        "cue": "Where would you put the next guardrail? Leave the QR on screen."
+      }
+    ],
+    "transition": "QR · Questions"
+  }
+}
